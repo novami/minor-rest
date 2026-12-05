@@ -11,6 +11,9 @@ Jednoduchý a přehledný REST klient pro macOS (Apple Silicon), napsaný ve Swi
 - Import OpenAPI 3.x / Swagger 2.0, kopírování requestu jako cURL jedním klikem
 - Automatické aktualizace z GitHub Releases
 
+## Stažení
+Poslední verzi `MinorREST-X.Y.Z.zip` stáhněte ze stránky [Releases](https://github.com/novami/minor-rest/releases/latest), rozbalte a přetáhněte `MinorREST.app` do Aplikací. Aplikace se aktualizuje ze stejných releasů.
+
 ## Požadavky
 - macOS 26 nebo novější, **pouze Apple Silicon (arm64)**.
 - Závislosti: [minor-swift-core](https://github.com/novami/minor-swift-core) (logování, Keychain, updater) a [Yams](https://github.com/jpsim/Yams) (YAML, výslovně povolená výjimka). Vše ostatní jsou systémové frameworky.
