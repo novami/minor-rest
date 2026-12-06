@@ -34,7 +34,7 @@ Developer ID + notarizace, aktualizace z GitHub Releases (`MinorUpdater`; ověř
 
 **Release workflow bez repozitářových secrets selže:** `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (lint a testy fungují i bez nich). Do `Config/App.xcconfig` je třeba doplnit `DEVELOPMENT_TEAM`.
 
-Stav: ve vývoji, první vydání zatím neexistuje (viz [CHANGELOG](CHANGELOG.md)).
+Stav: ve vývoji, vydání jsou v [CHANGELOGU](CHANGELOG.md).
 
 ## Licence
 
