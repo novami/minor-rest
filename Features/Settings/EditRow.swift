@@ -59,35 +59,29 @@ struct EditRow: View {
     }
 }
 
-/// Řádek pro celé číslo.
-struct NumberEditRow: View {
-    let title: String
-    @Binding var value: Int
-
-    init(_ title: String, value: Binding<Int>) {
-        self.title = title
-        _value = value
-    }
-
-    var body: some View {
-        EditRow(
-            title: title, value: String(value),
-            isValid: { Int($0.trimmingCharacters(in: .whitespaces)).map { $0 >= 0 } ?? false },
-            save: { if let number = Int($0.trimmingCharacters(in: .whitespaces)) { value = number } }
-        )
-    }
-}
-
-/// Výběr z pevných kroků (nabídka se šipkami nahoru a dolů). Aktuální hodnota mimo kroky se zobrazí také.
+/// Výběr z pevných kroků (nabídka se šipkami nahoru a dolů), volitelně s popisem pod názvem.
+/// Aktuální hodnota mimo kroky se v nabídce zobrazí také.
 struct StepPicker: View {
     let title: String
+    var detail: String?
     @Binding var value: Int
     let steps: [Int]
     let label: (Int) -> String
 
+    private var options: [Int] { (steps + (steps.contains(value) ? [] : [value])).sorted() }
+
     var body: some View {
-        Picker(title, selection: $value) {
-            ForEach((steps + (steps.contains(value) ? [] : [value])).sorted(), id: \.self) { Text(label($0)).tag($0) }
+        LabeledContent {
+            Picker(title, selection: $value) {
+                ForEach(options, id: \.self) { Text(label($0)).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            }
         }
     }
 }

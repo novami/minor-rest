@@ -115,23 +115,28 @@ struct RequestsSettingsTab: View {
 struct ResponsesSettingsTab: View {
     @Environment(AppModel.self) private var model
 
+    /// 0 znamená vždy ručně (automatické formátování vypnuté).
+    private static func sizeLabel(_ megabytes: Int) -> String {
+        switch megabytes {
+        case 0: t("settings.manual")
+        case 1000...: megabytes % 1000 == 0 ? "\(megabytes / 1000) GB" : "\(megabytes) MB"
+        default: "\(megabytes) MB"
+        }
+    }
+
     var body: some View {
         @Bindable var store = model.settings
         Form {
             Section {
-                NumberEditRow(t("settings.maxBody"), value: $store.value.responses.maxBodyMB)
-            } footer: {
-                Text(t("settings.maxBody.hint"))
-            }
-            Section {
-                NumberEditRow(t("settings.historyLimit"), value: $store.value.responses.historyLimit)
-            } footer: {
-                Text(t("settings.historyLimit.hint"))
-            }
-            Section {
-                NumberEditRow(t("settings.autoPretty"), value: $store.value.responses.autoPrettyMB)
-            } footer: {
-                Text(t("settings.autoPretty.hint"))
+                StepPicker(title: t("settings.maxBody"), detail: t("settings.maxBody.hint"),
+                           value: $store.value.responses.maxBodyMB,
+                           steps: [1, 5, 10, 50, 100, 250, 500, 1000], label: Self.sizeLabel)
+                StepPicker(title: t("settings.historyLimit"), detail: t("settings.historyLimit.hint"),
+                           value: $store.value.responses.historyLimit,
+                           steps: [20, 50, 100, 200, 500, 1000], label: String.init)
+                StepPicker(title: t("settings.autoPretty"), detail: t("settings.autoPretty.hint"),
+                           value: $store.value.responses.autoPrettyMB,
+                           steps: [0, 1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)
             }
         }
         .formStyle(.grouped)

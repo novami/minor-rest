@@ -3458,13 +3458,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpověď do této velikosti se zformátuje sama, větší až na vyžádání. 0 = vždy ručně."
+            "value": "Odpověď do této velikosti se zformátuje sama, větší až na vyžádání. Čitelnější, u velkých odpovědí ale pomalejší."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A response up to this size is formatted automatically, a larger one only on request. 0 = always manual."
+            "value": "A response up to this size is formatted automatically, a larger one only on request. Easier to read, but slower for large responses."
           }
         }
       }
@@ -3475,13 +3475,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Počet uložených odeslání na projekt; nejstarší se po překročení smažou."
+            "value": "Počet uložených odeslání na projekt. Nejstarší se po překročení smažou."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Number of stored sends per project; the oldest are deleted once exceeded."
+            "value": "Number of stored sends per project. The oldest are deleted once exceeded."
           }
         }
       }
@@ -7266,13 +7266,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Max. velikost těla (MB)"
+            "value": "Max. velikost odpovědi"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Max body size (MB)"
+            "value": "Max. response size"
           }
         }
       }
@@ -7283,13 +7283,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Délka historie (záznamů)"
+            "value": "Délka historie"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "History length (entries)"
+            "value": "History length"
           }
         }
       }
@@ -7300,13 +7300,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatické formátování do velikosti (MB) – lepší čitelnost"
+            "value": "Automatické formátování"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auto-format up to size (MB) – better readability"
+            "value": "Auto-format"
           }
         }
       }
@@ -7443,6 +7443,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No limit"
+          }
+        }
+      }
+    },
+    "settings.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen ručně"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual only"
           }
         }
       }
