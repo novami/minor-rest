@@ -7378,6 +7378,57 @@
           }
         }
       }
+    },
+    "updates.downloading": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stahuji aktualizaci…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading the update…"
+          }
+        }
+      }
+    },
+    "updates.installing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staženo. Instaluji a restartuji aplikaci…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded. Installing and restarting the app…"
+          }
+        }
+      }
+    },
+    "updates.restartNeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace je nainstalovaná. Ukonči aplikaci, znovu se otevře sama."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update is installed. Quit the app to finish, it will reopen by itself."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
