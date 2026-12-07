@@ -70,6 +70,15 @@ struct GeneralSettingsTab: View {
 struct RequestsSettingsTab: View {
     @Environment(AppModel.self) private var model
 
+    private static func durationLabel(_ seconds: Int) -> String {
+        switch seconds {
+        case 0: t("settings.noLimit")
+        case ..<60: "\(seconds) s"
+        case 60...: seconds % 60 == 0 ? "\(seconds / 60) min" : "\(seconds / 60) min \(seconds % 60) s"
+        default: "\(seconds) s"
+        }
+    }
+
     var body: some View {
         @Bindable var store = model.settings
         let timeoutSeconds = Binding(
@@ -78,11 +87,14 @@ struct RequestsSettingsTab: View {
         Form {
             Section {
                 Toggle(t("settings.followRedirects"), isOn: $store.value.requests.followRedirects)
-                NumberField(t("settings.maxRedirects"), value: $store.value.requests.maxRedirects)
+                StepPicker(title: t("settings.maxRedirects"), value: $store.value.requests.maxRedirects,
+                           steps: [1, 3, 5, 10, 50], label: String.init)
                     .disabled(!store.value.requests.followRedirects)
-                NumberField(t("settings.timeout"), value: timeoutSeconds)
+                StepPicker(title: t("settings.timeout"), value: timeoutSeconds, steps: [5, 10, 30, 60, 300],
+                           label: Self.durationLabel)
                 Toggle(t("settings.cookieJar"), isOn: $store.value.requests.cookieJar)
-                TextField(t("settings.userAgent"), text: $store.value.requests.userAgent, prompt: Text(store.userAgent))
+                EditRow(title: t("settings.userAgent"), value: store.value.requests.userAgent,
+                        placeholder: store.userAgent) { store.value.requests.userAgent = $0 }
             } header: {
                 Text(t("settings.section.requests"))
             } footer: {
@@ -107,37 +119,21 @@ struct ResponsesSettingsTab: View {
         @Bindable var store = model.settings
         Form {
             Section {
-                NumberField(t("settings.maxBody"), value: $store.value.responses.maxBodyMB)
+                NumberEditRow(t("settings.maxBody"), value: $store.value.responses.maxBodyMB)
             } footer: {
                 Text(t("settings.maxBody.hint"))
             }
             Section {
-                NumberField(t("settings.historyLimit"), value: $store.value.responses.historyLimit)
+                NumberEditRow(t("settings.historyLimit"), value: $store.value.responses.historyLimit)
             } footer: {
                 Text(t("settings.historyLimit.hint"))
             }
             Section {
-                NumberField(t("settings.autoPretty"), value: $store.value.responses.autoPrettyMB)
+                NumberEditRow(t("settings.autoPretty"), value: $store.value.responses.autoPrettyMB)
             } footer: {
                 Text(t("settings.autoPretty.hint"))
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-/// Číselné pole, které změnu zapíše po potvrzení.
-private struct NumberField: View {
-    let title: String
-    @Binding var value: Int
-
-    init(_ title: String, value: Binding<Int>) {
-        self.title = title
-        _value = value
-    }
-
-    var body: some View {
-        TextField(title, value: $value, format: .number.grouping(.never))
-            .multilineTextAlignment(.trailing)
     }
 }

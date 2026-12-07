@@ -6,6 +6,10 @@ struct AppCommands: Commands {
     let model: AppModel
 
     var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button(t("settings.title") + "…") { SettingsWindow.shared.show(model: model) }
+                .keyboardShortcut(",")
+        }
         CommandGroup(replacing: .newItem) {
             Button(t("menu.newRequest")) { Task { await model.tree.createRequest(near: nil) } }
                 .keyboardShortcut("n")

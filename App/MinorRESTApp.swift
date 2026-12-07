@@ -15,11 +15,6 @@ struct MinorRESTApp: App {
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)
         .commands { AppCommands(model: model) }
-
-        Settings {
-            SettingsView()
-                .environment(model)
-        }
     }
 }
 

@@ -7181,13 +7181,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timeout (s, 0 = bez limitu)"
+            "value": "Timeout"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timeout (s, 0 = no limit)"
+            "value": "Timeout"
           }
         }
       }
@@ -7426,6 +7426,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "The update is installed. Quit the app to finish, it will reopen by itself."
+          }
+        }
+      }
+    },
+    "settings.noLimit": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez limitu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No limit"
           }
         }
       }
