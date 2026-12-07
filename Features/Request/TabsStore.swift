@@ -42,6 +42,8 @@ final class TabsStore {
     @ObservationIgnored private var restored: Set<String> = []
     /// Po uložení se znovu načte strom (metoda a URL ve stromu).
     @ObservationIgnored var onSaved: (() async -> Void)?
+    /// Po zavření tabů dostane ID všech otevřených (RunStore uvolní odpovědi zavřených).
+    @ObservationIgnored var onClosed: ((Set<String>) -> Void)?
     /// Hlavní okno (Cmd+W v jiném okně zavře to okno).
     @ObservationIgnored weak var mainWindow: NSWindow?
     /// Aktuální strom projektu (názvy tabů, dorovnání `rel`).
@@ -141,6 +143,7 @@ final class TabsStore {
         default: return false
         }
         list.removeAll { $0.projectID == pid }
+        onClosed?(Set(list.map(\.id)))
         return true
     }
 
@@ -231,6 +234,7 @@ final class TabsStore {
     func treeLoaded(_ pid: String, _ root: TreeNode?) async {
         let open = Set(projects.list.map(\.id))
         list.removeAll { !open.contains($0.projectID) }
+        defer { onClosed?(Set(list.map(\.id))) }
         guard !pid.isEmpty, pid == projectID, let root else { return }
         list = list.compactMap { tab in
             guard tab.projectID == pid else { return tab }
@@ -276,6 +280,7 @@ final class TabsStore {
         let tabs = projectTabs
         guard let i = tabs.firstIndex(where: { $0.id == id }) else { return }
         list.removeAll { $0.id == id && $0.projectID == projectID }
+        onClosed?(Set(list.map(\.id)))
         if activeID == id {
             let next = i + 1 < tabs.count ? tabs[i + 1] : (i > 0 ? tabs[i - 1] : nil)
             activate(next?.id ?? "")

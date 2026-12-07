@@ -91,6 +91,12 @@ final class RunStore {
 
     func run(_ tabID: String) -> Run? { runs[tabID] }
 
+    /// Uvolní odpovědi a filtry zavřených tabů (běžící odeslání nechá doběhnout).
+    func prune(keeping open: Set<String>) {
+        for (id, run) in runs where !open.contains(id) && !run.running { runs[id] = nil }
+        for id in filters.keys where !open.contains(id) { filters[id] = nil }
+    }
+
     func isRunning(_ tabID: String) -> Bool { runs[tabID]?.running == true }
 
     func send(_ tab: RequestTab) async {
@@ -170,15 +176,18 @@ final class RunStore {
     private func persist(runID: String, entry: SavedResponse, hasBody: Bool, jar: CookieJar) async {
         let body = hasBody ? try? await engine.rawBody(runID: runID, limit: History.maxBody + 1) : nil
         let history = history
-        let err: (any Error)? = await Task.detached {
+        let (item, err): (HistoryItem?, (any Error)?) = await Task.detached {
             do {
                 try jar.save()
-                try history.add(entry, body: body)
-                return nil
-            } catch { return error }
+                return (try history.add(entry, body: body), nil)
+            } catch { return (nil, error) }
         }.value
         if let err { toasts.show(errorText(err), isError: true) }
-        await loadHistory()
+        if let item, !historyItems.isEmpty {
+            historyItems = Array(([item] + historyItems).prefix(max(history.limit, 0)))
+        } else {
+            await loadHistory()
+        }
     }
 
     func loadHistory() async {

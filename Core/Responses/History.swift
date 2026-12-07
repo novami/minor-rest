@@ -37,7 +37,10 @@ nonisolated struct History: Sendable {
             try FileIO.writeAtomic(
                 body.count > Self.maxBody ? body.prefix(Self.maxBody) : body, to: file(elem.id, "body"))
         }
-        try FileIO.writeYAML(elem, to: file(elem.id, "yaml"))
+        do { try FileIO.writeYAML(elem, to: file(elem.id, "yaml")) } catch {
+            try? FileManager.default.removeItem(at: file(elem.id, "body"))  // bez yaml by tělo zůstalo osiřelé
+            throw error
+        }
         try prune()
         return Self.item(elem)
     }

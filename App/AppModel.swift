@@ -51,6 +51,7 @@ final class AppModel {
         }
         tree.onOpen = { [tabs] rel in await tabs.open(rel) }
         tabs.onSaved = { [tree] in await tree.reload() }
+        tabs.onClosed = { [runs] open in runs.prune(keeping: open) }
         tabs.treeRoot = { [tree] in tree.root }
     }
 
