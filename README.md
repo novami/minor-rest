@@ -1,41 +1,41 @@
 # MinorREST
 
-Jednoduchý a přehledný REST klient pro macOS (Apple Silicon), napsaný ve Swiftu (SwiftUI).
+A simple and clear REST client for macOS (Apple Silicon), written in Swift (SwiftUI).
 
-- Projekty → složky → requesty, uložené jako čitelné YAML soubory (git-friendly)
-- GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS; body raw / form-urlencoded / multipart / binary
-- Proměnné a prostředí, tajné hodnoty v macOS Keychain
-- Autorizace: Basic, Bearer, API Key, OAuth2
-- HTTP/1.1 / HTTP/2 (dle serveru), redirecty, detailní časování, IP adresy, velikosti hlaviček a těla
-- Ukládání odpovědí s automatickým verzováním a porovnáním verzí
-- Import OpenAPI 3.x / Swagger 2.0, kopírování requestu jako cURL jedním klikem
-- Automatické aktualizace z GitHub Releases
+- Projects → folders → requests, stored as readable YAML files (git-friendly)
+- GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, with raw / form-urlencoded / multipart / binary bodies
+- Variables and environments, secret values in the macOS Keychain
+- Authorization: Basic, Bearer, API Key, OAuth2
+- HTTP/1.1 / HTTP/2 (as the server allows), redirects, detailed timing, IP addresses, header and body sizes
+- Saved responses with automatic versioning and a comparison of versions
+- OpenAPI 3.x / Swagger 2.0 import, copy a request as cURL with one click
+- Automatic updates from GitHub Releases
 
-## Stažení
-Poslední verzi `MinorREST-X.Y.Z.zip` stáhněte ze stránky [Releases](https://github.com/novami/minor-rest/releases/latest), rozbalte a přetáhněte `MinorREST.app` do Aplikací. Aplikace se aktualizuje ze stejných releasů.
+## Download
+Get the latest `MinorREST-X.Y.Z.zip` from the [Releases](https://github.com/novami/minor-rest/releases/latest) page, unzip it and drag `MinorREST.app` to Applications. The app updates itself from the same releases.
 
-## Požadavky
-- macOS 26 nebo novější, **pouze Apple Silicon (arm64)**.
-- Závislosti: [minor-swift-core](https://github.com/novami/minor-swift-core) (logování, Keychain, updater) a [Yams](https://github.com/jpsim/Yams) (YAML, výslovně povolená výjimka). Vše ostatní jsou systémové frameworky.
+## Requirements
+- macOS 26 or later, **Apple Silicon (arm64) only**.
+- Dependencies: [minor-swift-core](https://github.com/novami/minor-swift-core) (logging, Keychain, updater) and [Yams](https://github.com/jpsim/Yams) (YAML, an explicitly allowed exception). Everything else is a system framework.
 
-## Sestavení a testy
+## Build and tests
 ```bash
 xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'
 swiftlint lint --strict
 python3 Scripts/check-i18n.py
 ```
-Debug build je podepsaný „to run locally“ (bez certifikátu), updater je v něm vypnutý. Struktura a pravidla: [CONTRIBUTING.md](CONTRIBUTING.md).
+The Debug build is signed "to run locally" (no certificate) and the updater is off in it. Structure and rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Citlivá data
-Tajné proměnné, hesla, tokeny, API klíče a hodnoty `Authorization` / `Cookie` v requestech se ukládají do macOS Keychain (služba `MinorREST`); v YAML souborech zůstává jen značka `{{keychain}}`. Stávající projekty se při otevření automaticky zmigrují. Do logů se hlavičky ani těla nezapisují.
+## Sensitive data
+Secret variables, passwords, tokens, API keys and `Authorization` / `Cookie` values in requests are stored in the macOS Keychain (service `MinorREST`), and only the `{{keychain}}` marker stays in the YAML files. Existing projects are migrated automatically when opened. Headers and bodies are never written to logs.
 
-## Distribuce a aktualizace
-Developer ID + notarizace, aktualizace z GitHub Releases (`MinorUpdater`; ověřuje SHA-256, podpis Developer ID se stejným Team ID, Bundle ID a vyšší verzi). Release vznikne tagem `X.Y.Z` na `main` (`git tag 1.2.3 && git push origin 1.2.3`) a asset se jmenuje `MinorREST-X.Y.Z.zip`.
+## Distribution and updates
+Developer ID and notarization, updates from GitHub Releases (`MinorUpdater` checks the SHA-256, the Developer ID signature with the same Team ID, the Bundle ID and a higher version). A release is made by a tag `X.Y.Z` on `main` (`git tag 1.2.3 && git push origin 1.2.3`) and the asset is named `MinorREST-X.Y.Z.zip`.
 
-**Release workflow bez repozitářových secrets selže:** `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (lint a testy fungují i bez nich). Do `Config/App.xcconfig` je třeba doplnit `DEVELOPMENT_TEAM`.
+**The release workflow fails without the repository secrets:** `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (lint and tests work without them). `DEVELOPMENT_TEAM` must be set in `Config/App.xcconfig`.
 
-Stav: ve vývoji, vydání jsou v [CHANGELOGU](CHANGELOG.md).
+Status: in development, releases are listed in the [CHANGELOG](CHANGELOG.md).
 
-## Licence
+## License
 
 [MIT](LICENSE)

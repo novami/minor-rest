@@ -1,14 +1,14 @@
 # Changelog
 
-Formát dle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verze `MAJOR.MINOR.PATCH`.
+Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
-## [Nevydáno]
+## [Unreleased]
 
 ## [0.1.1] - 2026-12-06
-- Aktualizace se instalují automaticky (aplikace se restartuje), jen když nejsou neuložené taby. Aplikace spuštěná z dočasné kopie jen pro čtení teď napíše, jak to opravit, místo otevření GitHubu.
+- Updates are installed automatically (the app restarts), but only when there are no unsaved tabs. An app that runs from a temporary read-only copy now says how to fix it instead of opening GitHub.
 
 ## [0.1.0] - 2026-12-04
-- Migrace na `minor-swift-core` a šablonu `minor-swift-starter` (xcconfig, CI, release, updater, logování, Keychain).
+- Migration to `minor-swift-core` and the `minor-swift-starter` template (xcconfig, CI, release, updater, logging, Keychain).
 - macOS 26+, hardened runtime, Bundle ID `cz.novami.minor.rest`.
-- Hesla, tokeny a hodnoty `Authorization`/`Cookie` v requestech jsou v Keychainu; stávající projekty se zmigrují.
-- OAuth2 `authorization_code` odstraněn (žádný lokální listener).
+- Passwords, tokens and `Authorization`/`Cookie` values in requests are in the Keychain, and existing projects are migrated.
+- OAuth2 `authorization_code` removed (no local listener).

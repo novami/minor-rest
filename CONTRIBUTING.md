@@ -1,25 +1,25 @@
-# Přispívání
+# Contributing
 
-macOS 26+ na Apple Silicon, Xcode 26+, SwiftLint.
+macOS 26+ on Apple Silicon, Xcode 26+, SwiftLint.
 
-| Příkaz | Účel |
+| Command | Purpose |
 |---|---|
-| `xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'` | testy  |
-| `swiftlint lint --strict` | lint (CI ho spouští také se `--strict`) |
-| `python3 Scripts/check-i18n.py` | překlady: úplné cs/en, shodné `{placeholdery}`, použité klíče existují, žádné natvrdo psané UI texty |
+| `xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'` | tests |
+| `swiftlint lint --strict` | lint (CI runs it with `--strict` too) |
+| `python3 Scripts/check-i18n.py` | translations: complete cs/en, matching `{placeholders}`, used keys exist, no hard-coded UI texts |
 
-Nastavení buildu je jen v `Config/*.xcconfig` (identita aplikace v `App.xcconfig`, verze ve `Version.xcconfig`).
+Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconfig`, the version in `Version.xcconfig`).
 
-## Struktura
-- `App/` – `@main`, `AppDelegate`, model okna, menu, zdroje (lokalizace, assety).
-- `Core/` – logika bez UI (model, YAML, úložiště, HTTP, proměnné, import/export), `nonisolated`.
-- `Features/` – UI po funkcích (`Request`, `Response`, `Sidebar`, `Environment`, `Settings`, `Shared`).
-- `Tests/` – testy, jen hlavní cesta a nejdůležitější okrajové případy; `Fixtures/Go` jsou YAML z Go verze (formát se nemění), `Fixtures/OpenAPI` vzorové specifikace.
-- `Scripts/` – pomocné skripty (`check-i18n.py`).
+## Structure
+- `App/` – `@main`, `AppDelegate`, window model, menu, resources (localization, assets).
+- `Core/` – logic without UI (model, YAML, storage, HTTP, variables, import/export), `nonisolated`.
+- `Features/` – UI by feature (`Request`, `Response`, `Sidebar`, `Environment`, `Settings`, `Shared`).
+- `Tests/` – tests, only the main path and the most important edge cases. `Fixtures/Go` holds YAML from the Go version (the format does not change) and `Fixtures/OpenAPI` sample specifications.
+- `Scripts/` – helper scripts (`check-i18n.py`).
 
-## Pravidla
-- Citlivé hodnoty patří do Keychainu (`Secrets`/`RequestSecrets`), do logů nikdy hlavičky ani těla.
-- Žádné další externí závislosti bez výslovného souhlasu.
-- Verze `MAJOR.MINOR.PATCH`, tag = verze = název GitHub Release.
-- Chyby jádra jsou `CoreError` s kódem, UI texty jen v `App/Localizable.xcstrings` přes `t()`.
-- Postup vydání je popsán jen v [README](README.md#distribuce-a-aktualizace).
+## Rules
+- Sensitive values belong in the Keychain (`Secrets`/`RequestSecrets`), and headers or bodies never go to logs.
+- No further external dependencies without explicit approval.
+- Versions are `MAJOR.MINOR.PATCH`, and tag = version = GitHub Release name.
+- Core errors are `CoreError` with a code, and UI texts live only in `App/Localizable.xcstrings`, through `t()`.
+- The release procedure is described only in the [README](README.md#distribution-and-updates).
