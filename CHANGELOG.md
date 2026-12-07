@@ -2,7 +2,7 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
-## [Unreleased]
+## [0.1.2] - 2026-12-07
 
 ### Changed
 - The Updates tab is the same in every Minor app (automatic updates switch, current version, last check, check-and-update button). The menu item Check for Updates was removed.
