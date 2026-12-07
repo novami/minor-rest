@@ -2,7 +2,9 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
-## [0.1.3] - 2026-12-07
+## [0.1.4] - 2026-12-08
+
+The release 0.1.3 was never published, its changes are here.
 
 ### Changed
 - Update downloads show their progress.
