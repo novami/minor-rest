@@ -2,6 +2,13 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [0.1.3] - 2026-12-07
+
+### Changed
+- Update downloads show their progress.
+- Settings tabs have no hover effect and rows are edited in a sheet.
+- Responses of closed tabs are released from memory, and the history is not reloaded after a request is sent.
+
 ## [0.1.2] - 2026-12-07
 
 ### Changed
