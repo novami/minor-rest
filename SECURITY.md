@@ -1,16 +1,16 @@
-# Zabezpečení
+# Security
 
-## Nahlášení zranitelnosti
+## Reporting a vulnerability
 
-Zranitelnosti nehlaste veřejným issue. Použijte
+Do not report vulnerabilities in a public issue. Use
 [Private vulnerability reporting](https://github.com/novami/minor-rest/security/advisories/new)
-na GitHubu (záložka Security → Report a vulnerability).
+on GitHub (the Security tab → Report a vulnerability).
 
-Podporována je vždy poslední vydaná verze.
+Only the latest released version is supported.
 
-## Principy
+## Principles
 
-- Tajné hodnoty (hesla, tokeny) se ukládají do macOS Keychain, ne do YAML souborů projektu.
-- Aplikace nemá žádnou telemetrii; síťový provoz tvoří jen requesty, které uživatel odešle.
-- Do repozitáře nepatří klíče, certifikáty ani provisioning profily. Podpisové klíče vydání patří do GitHub Secrets.
-- Aktualizace stahuje `MinorUpdater` z GitHub Releases a ověřuje SHA-256, podpis Developer ID (stejné Team ID), Bundle ID a vyšší verzi.
+- Secret values (passwords, tokens) are stored in the macOS Keychain, not in the project YAML files.
+- The app has no telemetry. Network traffic consists only of the requests the user sends.
+- The repository must contain no keys, certificates or provisioning profiles. Release signing keys belong in GitHub Secrets.
+- Updates are downloaded by `MinorUpdater` from GitHub Releases and verified by the SHA-256, the Developer ID signature (same Team ID), the Bundle ID and a higher version.
