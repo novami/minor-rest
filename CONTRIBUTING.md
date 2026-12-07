@@ -4,7 +4,7 @@ macOS 26+ on Apple Silicon, Xcode 26+, SwiftLint.
 
 | Command | Purpose |
 |---|---|
-| `xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'` | tests |
+| `xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'` | tests (before every push, CI runs them only on `main` after the merge and on forks) |
 | `swiftlint lint --strict` | lint (CI runs it with `--strict` too) |
 | `python3 Scripts/check-i18n.py` | translations: complete cs/en, matching `{placeholders}`, used keys exist, no hard-coded UI texts |
 
