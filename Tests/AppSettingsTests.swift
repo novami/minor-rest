@@ -15,7 +15,7 @@ final class AppSettingsTests: XCTestCase {
         var set = AppSettings()
         set.general.language = "en"
         set.requests.timeoutMs = 5_000
-        set.responses.historyLimit = 50
+        set.responses.historyLimit = 20
         set.copy.maskSecrets = true
         try set.save(to: dir)
         XCTAssertEqual(try AppSettings.load(from: dir), set)
@@ -31,7 +31,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(set.general.language, "auto")
         XCTAssertFalse(set.requests.verifyTLS)
         XCTAssertEqual(set.requests.timeoutMs, 30_000)
-        XCTAssertEqual(set.responses.historyLimit, 200)
+        XCTAssertEqual(set.responses.historyLimit, 50)
     }
 
     func testProjectsDirectory() {

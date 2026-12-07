@@ -130,10 +130,10 @@ struct ResponsesSettingsTab: View {
             Section {
                 StepPicker(title: t("settings.maxBody"), detail: t("settings.maxBody.hint"),
                            value: $store.value.responses.maxBodyMB,
-                           steps: [1, 5, 10, 50, 100, 250, 500, 1000], label: Self.sizeLabel)
+                           steps: [1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)
                 StepPicker(title: t("settings.historyLimit"), detail: t("settings.historyLimit.hint"),
                            value: $store.value.responses.historyLimit,
-                           steps: [20, 50, 100, 200, 500, 1000], label: String.init)
+                           steps: [10, 20, 50, 100], label: String.init)
                 StepPicker(title: t("settings.autoPretty"), detail: t("settings.autoPretty.hint"),
                            value: $store.value.responses.autoPrettyMB,
                            steps: [0, 1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)

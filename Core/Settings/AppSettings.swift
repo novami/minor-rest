@@ -36,8 +36,8 @@ nonisolated struct AppSettings: Equatable, Sendable {
 
     struct Responses: Equatable, Sendable {
         /// Největší stažené tělo (MB); větší se ořízne.
-        var maxBodyMB = 100
-        var historyLimit = 200
+        var maxBodyMB = 5
+        var historyLimit = 50
         /// Do této velikosti (MB) se Pretty spouští automaticky.
         var autoPrettyMB = 5
 
