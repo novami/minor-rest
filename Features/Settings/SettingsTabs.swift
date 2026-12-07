@@ -1,4 +1,5 @@
 import AppKit
+import MinorUpdater
 import SwiftUI
 
 /// Záložky okna Nastavení (kap. 9); změny se projeví ihned.
@@ -28,6 +29,15 @@ struct GeneralSettingsTab: View {
             } footer: {
                 Text(t("curl.maskHint"))
             }
+            UpdatesSection(updater: model.updater, labels: .init(
+                title: t("updates.section"),
+                automatic: t("updates.automatic"),
+                currentVersion: t("updates.currentVersion"),
+                lastCheck: t("updates.lastCheck"),
+                never: t("updates.never"),
+                checkNow: t("updates.checkNow"),
+                reason: { $0 == "Updates are disabled for unsigned builds" ? t("updates.devBuild") : $0 }
+            ))
         }
         .formStyle(.grouped)
     }

@@ -1,5 +1,4 @@
 import AppKit
-import MinorUpdater
 import SwiftUI
 
 /// Hlavní menu a zkratky (PLAN 8.7) – jediný zdroj zkratek.
@@ -7,10 +6,6 @@ struct AppCommands: Commands {
     let model: AppModel
 
     var body: some Commands {
-        CommandGroup(after: .appInfo) {
-            Button(t("updates.menuCheck")) { Task { await model.updater.checkForUpdates() } }
-                .disabled(!model.updater.isAvailable)
-        }
         CommandGroup(replacing: .newItem) {
             Button(t("menu.newRequest")) { Task { await model.tree.createRequest(near: nil) } }
                 .keyboardShortcut("n")
