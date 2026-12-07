@@ -70,6 +70,15 @@ struct GeneralSettingsTab: View {
 struct RequestsSettingsTab: View {
     @Environment(AppModel.self) private var model
 
+    private static func durationLabel(_ seconds: Int) -> String {
+        switch seconds {
+        case 0: t("settings.noLimit")
+        case ..<60: "\(seconds) s"
+        case 60...: seconds % 60 == 0 ? "\(seconds / 60) min" : "\(seconds / 60) min \(seconds % 60) s"
+        default: "\(seconds) s"
+        }
+    }
+
     var body: some View {
         @Bindable var store = model.settings
         let timeoutSeconds = Binding(
@@ -78,11 +87,14 @@ struct RequestsSettingsTab: View {
         Form {
             Section {
                 Toggle(t("settings.followRedirects"), isOn: $store.value.requests.followRedirects)
-                NumberField(t("settings.maxRedirects"), value: $store.value.requests.maxRedirects)
+                StepPicker(title: t("settings.maxRedirects"), value: $store.value.requests.maxRedirects,
+                           steps: [1, 3, 5, 10, 50], label: String.init)
                     .disabled(!store.value.requests.followRedirects)
-                NumberField(t("settings.timeout"), value: timeoutSeconds)
+                StepPicker(title: t("settings.timeout"), value: timeoutSeconds, steps: [5, 10, 30, 60, 300],
+                           label: Self.durationLabel)
                 Toggle(t("settings.cookieJar"), isOn: $store.value.requests.cookieJar)
-                TextField(t("settings.userAgent"), text: $store.value.requests.userAgent, prompt: Text(store.userAgent))
+                EditRow(title: t("settings.userAgent"), value: store.value.requests.userAgent,
+                        placeholder: store.userAgent) { store.value.requests.userAgent = $0 }
             } header: {
                 Text(t("settings.section.requests"))
             } footer: {
@@ -103,41 +115,30 @@ struct RequestsSettingsTab: View {
 struct ResponsesSettingsTab: View {
     @Environment(AppModel.self) private var model
 
+    /// 0 znamená vždy ručně (automatické formátování vypnuté).
+    private static func sizeLabel(_ megabytes: Int) -> String {
+        switch megabytes {
+        case 0: t("settings.manual")
+        case 1000...: megabytes % 1000 == 0 ? "\(megabytes / 1000) GB" : "\(megabytes) MB"
+        default: "\(megabytes) MB"
+        }
+    }
+
     var body: some View {
         @Bindable var store = model.settings
         Form {
             Section {
-                NumberField(t("settings.maxBody"), value: $store.value.responses.maxBodyMB)
-            } footer: {
-                Text(t("settings.maxBody.hint"))
-            }
-            Section {
-                NumberField(t("settings.historyLimit"), value: $store.value.responses.historyLimit)
-            } footer: {
-                Text(t("settings.historyLimit.hint"))
-            }
-            Section {
-                NumberField(t("settings.autoPretty"), value: $store.value.responses.autoPrettyMB)
-            } footer: {
-                Text(t("settings.autoPretty.hint"))
+                StepPicker(title: t("settings.maxBody"), detail: t("settings.maxBody.hint"),
+                           value: $store.value.responses.maxBodyMB,
+                           steps: [1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)
+                StepPicker(title: t("settings.historyLimit"), detail: t("settings.historyLimit.hint"),
+                           value: $store.value.responses.historyLimit,
+                           steps: [10, 20, 50, 100], label: String.init)
+                StepPicker(title: t("settings.autoPretty"), detail: t("settings.autoPretty.hint"),
+                           value: $store.value.responses.autoPrettyMB,
+                           steps: [0, 1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-/// Číselné pole, které změnu zapíše po potvrzení.
-private struct NumberField: View {
-    let title: String
-    @Binding var value: Int
-
-    init(_ title: String, value: Binding<Int>) {
-        self.title = title
-        _value = value
-    }
-
-    var body: some View {
-        TextField(title, value: $value, format: .number.grouping(.never))
-            .multilineTextAlignment(.trailing)
     }
 }
