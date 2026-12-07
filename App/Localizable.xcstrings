@@ -7361,6 +7361,23 @@
           }
         }
       }
+    },
+    "updates.postponed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace se nainstaluje, jakmile nebude neuložená práce."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update will be installed once there is no unsaved work."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

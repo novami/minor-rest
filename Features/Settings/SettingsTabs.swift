@@ -36,6 +36,7 @@ struct GeneralSettingsTab: View {
                 lastCheck: t("updates.lastCheck"),
                 never: t("updates.never"),
                 checkNow: t("updates.checkNow"),
+                postponed: t("updates.postponed"),
                 reason: { $0 == "Updates are disabled for unsigned builds" ? t("updates.devBuild") : $0 }
             ))
         }
