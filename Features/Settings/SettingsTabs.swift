@@ -1,5 +1,27 @@
 import AppKit
+import MinorUpdater
 import SwiftUI
+
+/// Záložka Aktualizace, stejná ve všech aplikacích Minor.
+struct UpdatesSettingsTab: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Form {
+            UpdatesSection(updater: model.updater, labels: .init(
+                title: t("updates.section"),
+                automatic: t("updates.automatic"),
+                currentVersion: t("updates.currentVersion"),
+                lastCheck: t("updates.lastCheck"),
+                never: t("updates.never"),
+                checkNow: t("updates.checkNow"),
+                postponed: t("updates.postponed"),
+                reason: { $0 == "Updates are disabled for unsigned builds" ? t("updates.devBuild") : $0 }
+            ))
+        }
+        .formStyle(.grouped)
+    }
+}
 
 /// Záložky okna Nastavení (kap. 9); změny se projeví ihned.
 struct GeneralSettingsTab: View {
