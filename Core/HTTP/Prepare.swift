@@ -87,14 +87,17 @@ nonisolated enum Prepare {
             url += (url.contains("?") ? "&" : "?") + URLBuilder.encodeQuery([que])
         }
 
+        let secrets = sc.flatMap(\.vars).filter { $0.secret && !$0.value.isEmpty }.map(\.value) + applied.secrets
+        var request = PreparedRequest(
+            method: req.method.trimmingCharacters(in: .whitespaces).uppercased(),
+            url: url, headers: headers, body: body, baseDir: input.baseDir, noAuto: noAuto)
+        request.sensitiveHeaders = headers.filter { hdr in secrets.contains { hdr.value.contains($0) } }.map(\.name)
+        if auth.auth.type == AuthType.apiKey, let key = auth.auth.apiKey?.key {
+            request.sensitiveHeaders.append(try resVal.resolve(key).value)
+        }
         return Prepared(
-            request: PreparedRequest(
-                method: req.method.trimmingCharacters(in: .whitespaces).uppercased(),
-                url: url, headers: headers, body: body,
-                baseDir: input.baseDir, noAuto: noAuto),
-            options: options,
-            unresolved: resVal.unresolved, authSource: auth.source,
-            secrets: sc.flatMap(\.vars).filter { $0.secret && !$0.value.isEmpty }.map(\.value) + applied.secrets)
+            request: request, options: options, unresolved: resVal.unresolved, authSource: auth.source,
+            secrets: secrets)
     }
 
     /// Platné proměnné pro UI (zvýraznění, hover, „oko“). Tajné proměnné bez načtené hodnoty

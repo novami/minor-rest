@@ -11,6 +11,8 @@ nonisolated struct PreparedRequest: Sendable, Equatable {
     var baseDir: String
     /// Automatické hlavičky vypnuté uživatelem (`User-Agent`, `Accept`, `Content-Type`).
     var noAuto: [String]
+    /// Další hlavičky s tajemstvím (redirect jinam je neposílá).
+    var sensitiveHeaders: [String] = []
 
     init(
         method: String, url: String, headers: [KeyValue] = [], body: Body = Body(), baseDir: String = "",
@@ -141,6 +143,8 @@ nonisolated extension HTTPEngine {
         /// Použít cookie jar předaný do `send` (posílat i ukládat cookies).
         var cookieJar = true
         var proxy = Proxy.system
+        /// Redirect na jinou adresu se neprovede (token endpoint posílá tajemství v těle).
+        var sameOriginRedirectsOnly = false
 
         init(
             followRedirects: Bool = true, maxRedirects: Int = 10, timeoutMs: Int = 30_000,

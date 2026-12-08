@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Fixed
+- A redirect to a different origin no longer sends secret headers (`Authorization`, `Cookie`, API keys), and the OAuth2 token endpoint does not follow such redirects.
+
 ## [0.1.7] - 2026-12-08
 
 ### Fixed
