@@ -7,6 +7,8 @@ final class ProjectsStore {
     private(set) var list: [ProjectInfo] = []
     private(set) var restored = false
 
+    private static let bindingsKey = "projects.paths"
+
     @ObservationIgnored let registry = ProjectRegistry()
     @ObservationIgnored private let workspace: WorkspaceStore
     @ObservationIgnored private let toasts: ToastCenter
@@ -37,7 +39,9 @@ final class ProjectsStore {
         }
         for path in workspace.ws.projects {
             do {
-                try await registry.open(URL(fileURLWithPath: path))
+                let dir = URL(fileURLWithPath: path)
+                guard allow(dir) else { continue }
+                try await registry.open(dir)
             } catch {
                 AppLog.app.error(
                     "projekt \(path, privacy: .public) nelze otevřít: \(error.localizedDescription, privacy: .public)")
@@ -55,6 +59,7 @@ final class ProjectsStore {
     func create(name: String, in parentDir: URL) async -> Bool {
         do {
             let project = try Project.create(name: name, in: parentDir)
+            _ = allow(project.root)
             await registry.add(project)
             await sync(activate: project.info.id)
             return true
@@ -67,7 +72,8 @@ final class ProjectsStore {
     /// Přidá existující adresář projektu (např. právě naimportovaný) a aktivuje ho.
     func adopt(_ dir: URL) async -> Bool {
         do {
-            let project = try await registry.open(dir)
+            guard allow(dir) else { return false }
+            let project = try await open(dir)
             await sync(activate: project.info.id)
             return true
         } catch {
@@ -87,7 +93,8 @@ final class ProjectsStore {
         do {
             let project: Project
             if Project.isProjectDir(dir) {
-                project = try await registry.open(dir)
+                guard allow(dir) else { return }
+                project = try await open(dir)
             } else {
                 let alert = NSAlert()
                 alert.messageText = t("project.initTitle")
@@ -96,11 +103,41 @@ final class ProjectsStore {
                 alert.addButton(withTitle: t("common.cancel"))
                 guard alert.runModal() == .alertFirstButtonReturn else { return }
                 project = await registry.add(try Project.initProject(at: dir, name: dir.lastPathComponent))
+                _ = allow(project.root)
             }
             await sync(activate: project.info.id)
         } catch {
             toasts.show(errorText(error), isError: true, seconds: 5)
         }
+    }
+
+    /// Projekt se stejným ID jako už otevřený se neotevře; uživatel se to dozví.
+    private func open(_ dir: URL) async throws -> Project {
+        let project = try await registry.open(dir)
+        let path = project.root.path
+        if path != dir.standardizedFileURL.path {
+            toasts.show(t("project.sameIDOpen", ["path": path]), isError: true, seconds: 8)
+        }
+        return project
+    }
+
+    /// Uložená tajemství patří k ID projektu. Jiný adresář se stejným ID je dostane jen po potvrzení,
+    /// dokud na původním místě projekt se stejným ID existuje.
+    private func allow(_ dir: URL) -> Bool {
+        guard let id = Project.id(at: dir) else { return true }  // chybu ohlásí otevření
+        var bindings = UserDefaults.standard.dictionary(forKey: Self.bindingsKey) as? [String: String] ?? [:]
+        let path = dir.standardizedFileURL.path
+        if let bound = bindings[id], bound != path, Project.id(at: URL(fileURLWithPath: bound)) == id {
+            let alert = NSAlert()
+            alert.messageText = t("project.trustTitle")
+            alert.informativeText = t("project.trustMessage", ["path": bound])
+            alert.addButton(withTitle: t("common.cancel"))
+            alert.addButton(withTitle: t("project.trustOpen")).hasDestructiveAction = true
+            guard alert.runModal() == .alertSecondButtonReturn else { return false }
+        }
+        bindings[id] = path
+        UserDefaults.standard.set(bindings, forKey: Self.bindingsKey)
+        return true
     }
 
     func close(_ id: String) async {

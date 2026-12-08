@@ -121,6 +121,7 @@ struct BodyEditor: View {
                         return panel.runModal() == .OK ? panel.url : nil
                     }()
             else { return nil }
+            FileAccess.approve([FileIO.realPath(url.path)], projectID: projectID)
             return project.fileRef(url.path)
         } catch {
             model.toasts.show(errorText(error), isError: true)

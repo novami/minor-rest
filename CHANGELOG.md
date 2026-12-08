@@ -2,6 +2,12 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Changed
+- Sending a file from outside the project (binary body, multipart) asks for confirmation once per project and file.
+- Opening a project directory whose ID belongs to a project at another location asks for confirmation, because the stored secrets are bound to the project ID. A project that is already open under the same ID is not opened twice and the user is told.
+
 ## [0.1.7] - 2026-12-08
 
 ### Fixed

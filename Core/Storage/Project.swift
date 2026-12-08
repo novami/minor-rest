@@ -62,6 +62,12 @@ nonisolated final class Project: @unchecked Sendable {
         FileIO.exists(root.appending(path: ProjectFormat.projectFile))
     }
 
+    /// ID projektu v adresáři; `nil`, když tam čitelný projekt není.
+    static func id(at root: URL) -> String? {
+        let cfg: ProjectConfig? = try? FileIO.readYAML(from: root.appending(path: ProjectFormat.projectFile))
+        return cfg.flatMap { $0.id.isEmpty ? nil : $0.id }
+    }
+
     static func open(_ root: URL, trash: @escaping Trash = systemTrash) throws -> Project {
         let cfg: ProjectConfig
         do {
