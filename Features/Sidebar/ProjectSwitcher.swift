@@ -3,7 +3,6 @@ import SwiftUI
 /// Přepínač projektů v toolbaru: otevřené projekty, nový, otevřít adresář, zavřít.
 struct ProjectSwitcher: View {
     @Environment(AppModel.self) private var model
-    @State private var showNew = false
 
     var body: some View {
         let projects = model.projects
@@ -20,7 +19,7 @@ struct ProjectSwitcher: View {
                 }
             }
             if !projects.list.isEmpty { Divider() }
-            Button(t("project.new")) { showNew = true }
+            Button(t("project.new")) { model.showNewProject = true }
             Button(t("project.open")) { Task { await projects.openDirectory() } }
             Button(t("menu.importOpenAPI")) { model.startImport() }
             Divider()
@@ -35,9 +34,6 @@ struct ProjectSwitcher: View {
                 .padding(.horizontal, 6)
         }
         .help(projects.active?.path ?? "")
-        .sheet(isPresented: $showNew) {
-            NewProjectSheet()
-        }
     }
 
     private func title(_ par: ProjectInfo) -> String {
