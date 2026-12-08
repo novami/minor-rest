@@ -209,7 +209,7 @@ struct RequestEditor: View {
                     Text(t("request.vars")).font(fonts.ui.bold())
                     VarsEditor(
                         vars: Binding(get: { tab.draft.vars }, set: { val in tabs.edit { $0.draft.vars = val } }),
-                        allowSecret: false, reveal: true)
+                        reveal: false)
                     Text(t("request.extract")).font(fonts.ui.bold())
                     Text(t("request.extract.hint")).font(fonts.small).foregroundStyle(.secondary)
                     ExtractEditor(

@@ -65,7 +65,7 @@ struct ScopeSettingsSheet: View {
             } else if original != nil {
                 switch tab {
                 case .vars:
-                    ScrollView { VarsEditor(vars: $draft.vars, allowSecret: false, reveal: true) }
+                    ScrollView { VarsEditor(vars: $draft.vars, reveal: false) }
                 case .headers:
                     ScrollView {
                         KvEditor(rows: $draft.headers, names: HeaderHints.names, valuesFor: HeaderHints.values(for:))

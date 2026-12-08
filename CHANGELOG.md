@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- Folder secrets (auth, `Authorization`/`Cookie` headers) and secret variables of the project, folders and requests are stored in the Keychain, not in the YAML. A folder gets an `id` in `_folder.yaml` when it first has a secret. Removing or un-marking a secret variable also deletes its Keychain item. Items of deleted requests and folders stay so they can be restored from the Trash.
+
 ### Fixed
 - A redirect to a different origin no longer sends secret headers (`Authorization`, `Cookie`, API keys), and the OAuth2 token endpoint does not follow such redirects.
 

@@ -286,8 +286,14 @@ nonisolated struct FolderConfig: Hashable, Sendable {
     var vars: [Var]
     var headers: [KeyValue]
     var auth: Auth
+    /// Jen u složek s tajemstvím v Keychainu.
+    var id: String
 
-    init(name: String = "", seq: Int = 0, vars: [Var] = [], headers: [KeyValue] = [], auth: Auth = Auth()) {
+    init(
+        name: String = "", seq: Int = 0, vars: [Var] = [], headers: [KeyValue] = [], auth: Auth = Auth(),
+        id: String = ""
+    ) {
+        self.id = id
         self.name = name
         self.seq = seq
         self.vars = vars
