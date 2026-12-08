@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Added
+- ⌘⇧S saves the response of the active tab as a new version and ⌘⇧C copies its cURL (both were menu placeholders). The history can be turned off (limit 0).
+
 ### Changed
 - Folder secrets (auth, `Authorization`/`Cookie` headers) and secret variables of the project, folders and requests are stored in the Keychain, not in the YAML. A folder gets an `id` in `_folder.yaml` when it first has a secret. Removing or un-marking a secret variable also deletes its Keychain item. Items of deleted requests and folders stay so they can be restored from the Trash.
 - Sending a file from outside the project (binary body, multipart) asks for confirmation once per project and file.
@@ -11,6 +14,7 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Fixed
 - A redirect to a different origin no longer sends secret headers (`Authorization`, `Cookie`, API keys), and the OAuth2 token endpoint does not follow such redirects.
+- Masking also covers secrets that appear URL-encoded or form-encoded. History files are readable only by the user.
 
 ## [0.1.7] - 2026-12-08
 

@@ -2177,23 +2177,6 @@
         }
       }
     },
-    "menu.palette": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hledat…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search…"
-          }
-        }
-      }
-    },
     "menu.request": {
       "extractionState": "manual",
       "localizations": {
@@ -3605,6 +3588,23 @@
         }
       }
     },
+    "settings.historyOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
     "settings.maxBody.hint": {
       "extractionState": "manual",
       "localizations": {
@@ -3839,6 +3839,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete version"
+          }
+        }
+      }
+    },
+    "versions.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo jako verze {n}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved as version {n}"
           }
         }
       }
@@ -5726,23 +5743,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
-          }
-        }
-      }
-    },
-    "toast.notImplemented": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatím není implementováno: {action}"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not implemented yet: {action}"
           }
         }
       }

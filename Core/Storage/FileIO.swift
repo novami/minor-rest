@@ -25,14 +25,14 @@ nonisolated enum FileIO {
     }
 
     /// Atomický zápis: dočasný `.tmp-*` ve stejném adresáři (watcher ho ignoruje) + `rename(2)`.
-    static func writeAtomic(_ data: Data, to url: URL) throws {
+    static func writeAtomic(_ data: Data, to url: URL, permissions: Int = 0o644) throws {
         let tmp = url.deletingLastPathComponent().appending(path: ".tmp-\(UUID().uuidString)")
         do {
             try data.write(to: tmp, options: .withoutOverwriting)
             let handle = try FileHandle(forWritingTo: tmp)
             try handle.synchronize()
             try handle.close()
-            try fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: tmp.path)
+            try fm.setAttributes([.posixPermissions: permissions], ofItemAtPath: tmp.path)
             guard rename(tmp.path, url.path) == 0 else {
                 throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
             }

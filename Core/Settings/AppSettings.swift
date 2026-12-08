@@ -37,6 +37,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
     struct Responses: Equatable, Sendable {
         /// Největší stažené tělo (MB); větší se ořízne.
         var maxBodyMB = 5
+        /// 0 = historie se nezapisuje.
         var historyLimit = 50
         /// Do této velikosti (MB) se Pretty spouští automaticky.
         var autoPrettyMB = 5
@@ -74,7 +75,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
         if par.requests.maxRedirects < 0 { par.requests.maxRedirects = def.requests.maxRedirects }
         if par.requests.timeoutMs < 0 { par.requests.timeoutMs = def.requests.timeoutMs }
         if par.responses.maxBodyMB < 1 { par.responses.maxBodyMB = def.responses.maxBodyMB }
-        if par.responses.historyLimit < 1 { par.responses.historyLimit = def.responses.historyLimit }
+        if par.responses.historyLimit < 0 { par.responses.historyLimit = def.responses.historyLimit }
         if par.responses.autoPrettyMB < 0 { par.responses.autoPrettyMB = def.responses.autoPrettyMB }
         return par
     }

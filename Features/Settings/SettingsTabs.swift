@@ -136,7 +136,8 @@ struct ResponsesSettingsTab: View {
                            steps: [1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)
                 StepPicker(title: t("settings.historyLimit"), detail: t("settings.historyLimit.hint"),
                            value: $store.value.responses.historyLimit,
-                           steps: [10, 20, 50, 100], label: String.init)
+                           steps: [0, 10, 20, 50, 100],
+                           label: { $0 == 0 ? t("settings.historyOff") : String($0) })
                 StepPicker(title: t("settings.autoPretty"), detail: t("settings.autoPretty.hint"),
                            value: $store.value.responses.autoPrettyMB,
                            steps: [0, 1, 2, 5, 10, 25, 50, 100], label: Self.sizeLabel)

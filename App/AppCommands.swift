@@ -21,7 +21,8 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button(t("menu.save")) { Task { await model.tabs.save() } }
                 .keyboardShortcut("s")
-            item("menu.saveResponse", "s", [.command, .shift])
+            Button(t("menu.saveResponse")) { model.saveResponse() }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
             Divider()
             Button(t("menu.closeTab")) { Task { await model.tabs.close() } }
                 .keyboardShortcut("w")
@@ -32,7 +33,8 @@ struct AppCommands: Commands {
             Button(t("menu.cancel")) { model.cancelRun() }
                 .keyboardShortcut(".")
             Divider()
-            item("menu.copyCurl", "c", [.command, .shift])
+            Button(t("menu.copyCurl")) { model.copyCurl() }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
             Button(t("menu.duplicate")) { Task { await model.tree.duplicate(model.tree.selection) } }
                 .keyboardShortcut("d")
             Button(t("menu.focusUrl")) { model.tabs.focusURL() }
@@ -50,7 +52,6 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .sidebar) {
             Button(t("menu.toggleSidebar")) { model.toggleSidebar() }
                 .keyboardShortcut("b")
-            item("menu.palette", "k")
         }
     }
 
@@ -65,10 +66,5 @@ struct AppCommands: Commands {
             NSApp.sendAction(#selector(NSTextView.performTextFinderAction(_:)), to: nil, from: sender)
         }
         .keyboardShortcut(shortcut, modifiers: modifiers)
-    }
-
-    private func item(_ key: String, _ shortcut: KeyEquivalent, _ modifiers: EventModifiers = .command) -> some View {
-        Button(t(key)) { model.notImplemented(key) }
-            .keyboardShortcut(shortcut, modifiers: modifiers)
     }
 }
