@@ -132,6 +132,19 @@ nonisolated struct Payload: Sendable {
         return URL(fileURLWithPath: baseDir).appendingPathComponent(path)
     }
 
+    /// Soubory těla mimo kořen projektu (po rozvinutí `..` a symlinků).
+    static func externalFiles(_ body: Body, baseDir: String) -> [String] {
+        var paths: [String] = []
+        if body.type == BodyType.binary { paths = [body.binaryPath] }
+        if body.type == BodyType.multipart {
+            paths = body.multipart.filter { $0.enabled && !$0.name.isEmpty && $0.kind == "file" }.map(\.path)
+        }
+        let root = FileIO.realPath(baseDir) + "/"
+        return paths.filter { !$0.isEmpty }
+            .map { FileIO.realPath(fileURL($0, baseDir).path) }
+            .filter { baseDir.isEmpty || !$0.hasPrefix(root) }
+    }
+
     static func fileSize(_ urlVal: URL) -> Int64? {
         guard let arg = try? FileManager.default.attributesOfItem(atPath: urlVal.path),
             arg[.type] as? FileAttributeType != .typeDirectory,

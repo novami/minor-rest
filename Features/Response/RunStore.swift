@@ -105,6 +105,10 @@ final class RunStore {
         runs[tab.id] = Run(runID: runID)
         do {
             let prepared = try await prepare(tab.projectID, tab.rel, tab.draft)
+            guard FileAccess.confirm(prepared.request, projectID: tab.projectID) else {
+                runs[tab.id] = nil  // odmítnuto uživatelem, žádná chyba
+                return
+            }
             update(tab.id, runID) { $0.unresolved = prepared.unresolved }
             let jar = jar(tab.projectID)
             let result = await engine.send(runID: runID, prepared.request, prepared.options, jar: jar)
