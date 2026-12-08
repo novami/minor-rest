@@ -36,6 +36,7 @@ struct MainView: View {
         }
         .toolbar(removing: .title)
         .task(id: model.vars.key) { await model.vars.refresh() }
+        .sheet(isPresented: $model.showNewProject) { NewProjectSheet() }
         .sheet(isPresented: $model.showEnvironments) { EnvironmentsSheet() }
         .sheet(item: $model.scopeSettings) { ScopeSettingsSheet(target: $0) }
         .sheet(item: $model.importSession) { ImportSheet(session: $0) }

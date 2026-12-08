@@ -16,6 +16,7 @@ final class AppModel {
     let vars: VarsStore
     let updater = Updater()
     var showEnvironments = false
+    var showNewProject = false
     var scopeSettings: ScopeTarget?
     var importSession: ImportSession?
 
