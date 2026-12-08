@@ -47,12 +47,17 @@ nonisolated extension Project {
             let file = try requestURL(rel)
             guard FileIO.exists(file) else { throw CoreError(.notFound, rel) }
             var res = request
+            var oldVars: [Var] = []
             if let current = try? FileIO.readYAML(Request.self, from: file) {
                 res.id = current.id
                 res.name = current.name
                 res.seq = current.seq
+                oldVars = current.vars
             }
-            try FileIO.writeYAML(res.storingSecrets(secrets), to: file)
+            let stored = try res.storingSecrets(secrets)
+            try RequestSecrets.deleteRemovedVars(
+                owner: "req/\(res.id)", old: oldVars, new: stored.vars, secrets: secrets)
+            try FileIO.writeYAML(stored, to: file)
         }
     }
 

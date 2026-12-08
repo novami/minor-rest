@@ -29,4 +29,22 @@ struct FolderSecretsTests {
         #expect(try project.loadFolderConfig(copy.rel).auth.bearer?.token == "folder-token")
         #expect(try project.loadFolderConfig(copy.rel).id != project.loadFolderConfig(folder.rel).id)
     }
+
+    @Test func removedSecretVarIsDeletedFromKeychain() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "minorrest-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let project = try Project.create(name: "Demo", in: dir)
+        let store = MemorySecrets()
+        project.secrets = store
+        let node = try project.createRequest(parent: "", name: "r")
+        var request = try project.loadRequest(node.rel)
+        request.vars = [Var(name: "pw", value: "s3cret", secret: true)]
+        try project.saveRequest(node.rel, request)
+        let account = "req/\(request.id)/var.pw"
+        #expect(try store.get(account: account) == "s3cret")
+
+        request.vars = []
+        try project.saveRequest(node.rel, request)
+        #expect(try store.get(account: account) == nil)
+    }
 }
