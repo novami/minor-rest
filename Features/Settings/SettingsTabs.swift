@@ -13,6 +13,7 @@ struct UpdatesSettingsTab: View {
                 automatic: t("updates.automatic"),
                 currentVersion: t("updates.currentVersion"),
                 lastCheck: t("updates.lastCheck"),
+                checkFailed: t("updates.checkFailed"),
                 never: t("updates.never"),
                 checkNow: t("updates.checkNow"),
                 postponed: t("updates.postponed"),
