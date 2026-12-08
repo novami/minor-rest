@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Changed
+- Settings › Updates: the last check time is also updated when the check fails, and the reason is shown in red.
+
 ## [0.1.5] - 2026-12-08
 
 ### Fixed

@@ -7497,6 +7497,23 @@
           }
         }
       }
+    },
+    "updates.checkFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslední kontrola se nezdařila."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last check failed."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
