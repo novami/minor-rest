@@ -1,7 +1,8 @@
 import Foundation
 
 /// Citlivé hodnoty requestů (hesla, tokeny, API klíče, Authorization/Cookie) žijí v Keychainu.
-/// V YAML zůstává jen `{{keychain}}`; účet = `<vlastník>/<pole>`, vlastník `req/<id>` nebo `proj/<id>`.
+/// V YAML zůstává jen `{{keychain}}`; účet = `<vlastník>/<pole>`, vlastník `req/<id>`, `folder/<id>` nebo `proj/<id>`.
+/// Tajné proměnné mají pole `var.<název>`.
 nonisolated enum RequestSecrets {
     static let marker = "{{keychain}}"
     private static let sensitiveHeaders: Set<String> = ["authorization", "proxy-authorization", "cookie"]
@@ -10,8 +11,9 @@ nonisolated enum RequestSecrets {
     static func isLiteral(_ value: String) -> Bool { !value.isEmpty && !value.contains("{{") }
 
     /// Projde všechna citlivá pole (název pole, hodnota).
-    private static func visit(
-        _ auth: inout Auth, _ headers: inout [KeyValue], _ body: (String, inout String) throws -> Void
+    fileprivate static func visit(
+        _ auth: inout Auth, _ headers: inout [KeyValue], _ vars: inout [Var],
+        _ body: (String, inout String) throws -> Void
     )
         rethrows {
         if var basic = auth.basic {
@@ -34,11 +36,16 @@ nonisolated enum RequestSecrets {
         for i in headers.indices where sensitiveHeaders.contains(headers[i].name.lowercased()) {
             try body("header.\(i)", &headers[i].value)
         }
+        for i in vars.indices where vars[i].secret && !vars[i].name.isEmpty {
+            try body("var.\(vars[i].name)", &vars[i].value)
+        }
     }
 
     /// Literály přesune do Keychainu a v YAML je nahradí značkou; ostatní pole smaže ze starých položek.
-    static func store(owner: String, auth: inout Auth, headers: inout [KeyValue], secrets: SecretStore) throws {
-        try visit(&auth, &headers) { slot, value in
+    static func store(
+        owner: String, auth: inout Auth, headers: inout [KeyValue], vars: inout [Var], secrets: SecretStore
+    ) throws {
+        try visit(&auth, &headers, &vars) { slot, value in
             let account = "\(owner)/\(slot)"
             if isLiteral(value) {
                 try secrets.set(account: account, value: value)
@@ -50,9 +57,19 @@ nonisolated enum RequestSecrets {
     }
 
     /// Nahradí značky hodnotami z Keychainu (chybějící položka = prázdná hodnota).
-    static func fill(owner: String, auth: inout Auth, headers: inout [KeyValue], secrets: SecretStore) throws {
-        try visit(&auth, &headers) { slot, value in
+    static func fill(
+        owner: String, auth: inout Auth, headers: inout [KeyValue], vars: inout [Var], secrets: SecretStore
+    ) throws {
+        try visit(&auth, &headers, &vars) { slot, value in
             if value == marker { value = try secrets.get(account: "\(owner)/\(slot)") ?? "" }
+        }
+    }
+
+    /// Smaže položky tajných proměnných, které v `new` nejsou.
+    static func deleteRemovedVars(owner: String, old: [Var], new: [Var], secrets: SecretStore) throws {
+        let keep = Set(new.filter(\.secret).map(\.name))
+        for val in old where val.secret && !val.name.isEmpty && !keep.contains(val.name) {
+            try secrets.delete(account: "\(owner)/var.\(val.name)")
         }
     }
 
@@ -69,13 +86,15 @@ nonisolated extension Request {
     /// Kopie s literály nahrazenými značkou; hodnoty zapíše do Keychainu.
     func storingSecrets(_ secrets: SecretStore) throws -> Request {
         var res = self
-        try RequestSecrets.store(owner: "req/\(id)", auth: &res.auth, headers: &res.headers, secrets: secrets)
+        try RequestSecrets.store(
+            owner: "req/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
         return res
     }
 
     func fillingSecrets(_ secrets: SecretStore) throws -> Request {
         var res = self
-        try RequestSecrets.fill(owner: "req/\(id)", auth: &res.auth, headers: &res.headers, secrets: secrets)
+        try RequestSecrets.fill(
+            owner: "req/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
         return res
     }
 }
@@ -83,13 +102,42 @@ nonisolated extension Request {
 nonisolated extension ProjectConfig {
     func storingSecrets(_ secrets: SecretStore) throws -> ProjectConfig {
         var cur = self
-        try RequestSecrets.store(owner: "proj/\(id)", auth: &cur.auth, headers: &cur.headers, secrets: secrets)
+        try RequestSecrets.store(
+            owner: "proj/\(id)", auth: &cur.auth, headers: &cur.headers, vars: &cur.vars, secrets: secrets)
         return cur
     }
 
     func fillingSecrets(_ secrets: SecretStore) throws -> ProjectConfig {
         var cur = self
-        try RequestSecrets.fill(owner: "proj/\(id)", auth: &cur.auth, headers: &cur.headers, secrets: secrets)
+        try RequestSecrets.fill(
+            owner: "proj/\(id)", auth: &cur.auth, headers: &cur.headers, vars: &cur.vars, secrets: secrets)
         return cur
+    }
+}
+
+nonisolated extension FolderConfig {
+    /// Složka dostane `id` až ve chvíli, kdy má co uložit do Keychainu.
+    func storingSecrets(_ secrets: SecretStore) throws -> FolderConfig {
+        var res = self
+        if res.id.isEmpty {
+            var needed = false
+            var probe = self
+            RequestSecrets.visit(&probe.auth, &probe.headers, &probe.vars) { _, value in
+                needed = needed || RequestSecrets.isLiteral(value)
+            }
+            guard needed else { return self }
+            res.id = ULID.make()
+        }
+        try RequestSecrets.store(
+            owner: "folder/\(res.id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+        return res
+    }
+
+    func fillingSecrets(_ secrets: SecretStore) throws -> FolderConfig {
+        guard !id.isEmpty else { return self }
+        var res = self
+        try RequestSecrets.fill(
+            owner: "folder/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+        return res
     }
 }
