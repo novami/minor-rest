@@ -277,6 +277,7 @@ nonisolated extension FolderConfig: YAMLCodable {
         var mapVal = YMap()
         mapVal.add("name", name)
         mapVal.add("seq", seq)
+        mapVal.addIfNotEmpty("id", id)
         mapVal.addIfNotEmpty("vars", vars)
         mapVal.addIfNotEmpty("headers", headers)
         mapVal.add("auth", auth.yaml)
@@ -286,7 +287,7 @@ nonisolated extension FolderConfig: YAMLCodable {
     init(yaml opt: YAMLObject) throws {
         self.init(
             name: try opt.string("name"), seq: try opt.int("seq"), vars: try opt.list("vars"),
-            headers: try opt.list("headers"), auth: try opt.object("auth") ?? Auth())
+            headers: try opt.list("headers"), auth: try opt.object("auth") ?? Auth(), id: try opt.string("id"))
     }
 }
 

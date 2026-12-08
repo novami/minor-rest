@@ -65,6 +65,12 @@ nonisolated extension Project {
                 else { continue }
                 try? FileIO.writeYAML(stored, to: file)
             }
+            for file in folderFiles(in: root) {
+                guard let res = try? FileIO.readYAML(FolderConfig.self, from: file),
+                    let stored = try? res.storingSecrets(secrets), stored != res
+                else { continue }
+                try? FileIO.writeYAML(stored, to: file)
+            }
             if let cur = try? FileIO.readYAML(
                 ProjectConfig.self, from: root.appending(path: ProjectFormat.projectFile)),
                 let stored = try? cur.storingSecrets(secrets), stored != cur {
@@ -74,7 +80,9 @@ nonisolated extension Project {
     }
 
     func loadFolderConfig(_ rel: String) throws -> FolderConfig {
-        try locked { try FileIO.readYAML(from: try folderFile(rel)) }
+        try locked {
+            try FileIO.readYAML(FolderConfig.self, from: try folderFile(rel)).fillingSecrets(secrets)
+        }
     }
 
     func saveFolderConfig(_ rel: String, _ config: FolderConfig) throws {
@@ -82,7 +90,15 @@ nonisolated extension Project {
             try writable()
             let file = try folderFile(rel)
             guard FileIO.exists(file) else { throw CoreError(.notFound, rel) }
-            try FileIO.writeYAML(config, to: file)
+            let old = try? FileIO.readYAML(FolderConfig.self, from: file)
+            var config = config
+            if config.id.isEmpty { config.id = old?.id ?? "" }
+            let stored = try config.storingSecrets(secrets)
+            if let old, !old.id.isEmpty {
+                try RequestSecrets.deleteRemovedVars(
+                    owner: "folder/\(old.id)", old: old.vars, new: stored.vars, secrets: secrets)
+            }
+            try FileIO.writeYAML(stored, to: file)
         }
     }
 
@@ -240,12 +256,24 @@ nonisolated extension Project {
         var cfg: FolderConfig = try FileIO.readYAML(from: cfgFile)
         cfg.name = name
         try FileIO.writeYAML(cfg, to: cfgFile)
+        for file in folderFiles(in: dst) {
+            guard let raw = try? FileIO.readYAML(FolderConfig.self, from: file), !raw.id.isEmpty,
+                var res = try? raw.fillingSecrets(secrets)
+            else { continue }
+            res.id = ULID.make()
+            try FileIO.writeYAML(res.storingSecrets(secrets), to: file)
+        }
         for file in requestFiles(in: dst) {
             // poškozený nech být
             guard var res = try? FileIO.readYAML(Request.self, from: file).fillingSecrets(secrets) else { continue }
             res.id = ULID.make()
             try FileIO.writeYAML(res.storingSecrets(secrets), to: file)
         }
+    }
+
+    private func folderFiles(in url: URL) -> [URL] {
+        guard let elem = FileIO.fm.enumerator(at: url, includingPropertiesForKeys: nil) else { return [] }
+        return elem.compactMap { $0 as? URL }.filter { $0.lastPathComponent == ProjectFormat.folderFile }
     }
 
     private func requestFiles(in url: URL) -> [URL] {

@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Changed
+- Folder secrets (auth, `Authorization`/`Cookie` headers) and secret variables of the project, folders and requests are stored in the Keychain, not in the YAML. A folder gets an `id` in `_folder.yaml` when it first has a secret.
+
 ## [0.1.7] - 2026-12-08
 
 ### Fixed
