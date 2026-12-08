@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [0.1.5] - 2026-12-08
+
+### Fixed
+- An app that macOS runs from a temporary read-only copy (the quarantine mark was not removed) can now update. Settings › Updates offers to remove the quarantine mark and restart.
+
 ## [0.1.4] - 2026-12-08
 
 The release 0.1.3 was never published, its changes are here.
