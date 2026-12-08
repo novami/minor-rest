@@ -2,7 +2,7 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
-## [Unreleased]
+## [0.1.8] - 2026-12-08
 
 ### Added
 - ⌘⇧S saves the response of the active tab as a new version and ⌘⇧C copies its cURL (both were menu placeholders). The history can be turned off (limit 0).
