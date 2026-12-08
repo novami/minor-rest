@@ -19,6 +19,8 @@ struct UpdatesSettingsTab: View {
                 downloading: t("updates.downloading"),
                 installing: t("updates.installing"),
                 restartNeeded: t("updates.restartNeeded"),
+                translocated: t("updates.translocated"),
+                removeQuarantine: t("updates.removeQuarantine"),
                 reason: { $0 == "Updates are disabled for unsigned builds" ? t("updates.devBuild") : $0 }
             ))
         }

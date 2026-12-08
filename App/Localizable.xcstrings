@@ -7463,6 +7463,40 @@
           }
         }
       }
+    },
+    "updates.translocated": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikace běží z dočasné kopie jen pro čtení a nemůže se sama aktualizovat. Pomůže odstranění karanténní značky aplikace."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it."
+          }
+        }
+      }
+    },
+    "updates.removeQuarantine": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstranit karanténu a restartovat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove quarantine and restart"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
