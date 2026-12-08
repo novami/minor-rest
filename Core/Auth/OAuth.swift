@@ -197,9 +197,12 @@ actor OAuthClient {
             method: "POST", url: par.tokenURL, headers: headers,
             body: Body(type: BodyType.form, form: form))
         let runID = ULID.make()
+        var options = options
+        options.sameOriginRedirectsOnly = true
         let result = await engine.send(runID: runID, req, options, jar: nil)
         if let elem = result.error { throw elem }
         let text = (try? await engine.body(runID: runID, pretty: false))?.text ?? ""
+        await engine.discard(runID: runID)
         let json = try? JSONValue.parse(text)
         guard (200..<300).contains(result.status) else {
             throw CoreError(.oauthTokenError, Self.errorDetail(result.status, json, text))

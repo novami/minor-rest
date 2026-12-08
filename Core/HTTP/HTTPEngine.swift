@@ -59,7 +59,8 @@ actor HTTPEngine {
         }
 
         let dat = RunDelegate(
-            options: opt, payload: payload, jar: jar, userCookie: userCookie, protocolClasses: protocolClasses)
+            options: opt, payload: payload, jar: jar, userCookie: userCookie,
+            sensitiveNames: resVal.sensitiveHeaders, protocolClasses: protocolClasses)
         runs[runID] = dat
         defer { if runs[runID] === dat { runs[runID] = nil } }
         let timeout: Task<Void, Never>? =
@@ -164,6 +165,12 @@ actor HTTPEngine {
     /// Začátek surového těla (historie, uložení odpovědi).
     func rawBody(runID: String, limit: Int) throws(CoreError) -> Data {
         try stored(runID).body.read(limit: limit)
+    }
+
+    /// Zahodí uložené tělo (zavřený tab, odpověď token endpointu).
+    func discard(runID: String) {
+        results.removeValue(forKey: runID)?.body.remove()
+        order.removeAll { $0 == runID }
     }
 
     func stored(_ runID: String) throws(CoreError) -> Stored {

@@ -1718,6 +1718,57 @@
         }
       }
     },
+    "files.externalMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request odešle tyto soubory:\n{files}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request will send these files:\n{files}"
+          }
+        }
+      }
+    },
+    "files.externalSend": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odeslat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "files.externalTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odeslat soubor mimo projekt?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a file from outside the project?"
+          }
+        }
+      }
+    },
     "kv.bulk": {
       "extractionState": "manual",
       "localizations": {
@@ -2415,6 +2466,23 @@
         }
       }
     },
+    "project.sameIDOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt se stejným ID už je otevřený: {path}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project with the same ID is already open: {path}"
+          }
+        }
+      }
+    },
     "project.settings": {
       "extractionState": "manual",
       "localizations": {
@@ -2428,6 +2496,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project settings…"
+          }
+        }
+      }
+    },
+    "project.trustMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stejné ID má projekt v {path}. Po otevření uvidí tento adresář jeho uložená tajemství. Pokračuj jen u vlastní kopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project in {path} has the same ID. Opening this folder gives it access to that project’s stored secrets. Continue only if this is your own copy."
+          }
+        }
+      }
+    },
+    "project.trustOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesto otevřít"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open anyway"
+          }
+        }
+      }
+    },
+    "project.trustTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt se stejným ID jako jiný"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project shares an ID with another one"
           }
         }
       }

@@ -62,6 +62,12 @@ nonisolated final class Project: @unchecked Sendable {
         FileIO.exists(root.appending(path: ProjectFormat.projectFile))
     }
 
+    /// ID projektu v adresáři; `nil`, když tam čitelný projekt není.
+    static func id(at root: URL) -> String? {
+        let cfg: ProjectConfig? = try? FileIO.readYAML(from: root.appending(path: ProjectFormat.projectFile))
+        return cfg.flatMap { $0.id.isEmpty ? nil : $0.id }
+    }
+
     static func open(_ root: URL, trash: @escaping Trash = systemTrash) throws -> Project {
         let cfg: ProjectConfig
         do {
@@ -90,7 +96,10 @@ nonisolated final class Project: @unchecked Sendable {
             var config = config
             config.id = cfg.id
             config.formatVersion = cfg.formatVersion
-            try FileIO.writeYAML(config.storingSecrets(secrets), to: root.appending(path: ProjectFormat.projectFile))
+            let stored = try config.storingSecrets(secrets)
+            try RequestSecrets.deleteRemovedVars(
+                owner: "proj/\(cfg.id)", old: cfg.vars, new: stored.vars, secrets: secrets)
+            try FileIO.writeYAML(stored, to: root.appending(path: ProjectFormat.projectFile))
             cfg = try FileIO.readYAML(ProjectConfig.self, from: root.appending(path: ProjectFormat.projectFile))
                 .fillingSecrets(secrets)
             try Self.syncGitignore(root: root, ignore: config.ignoreResponsesInGit)

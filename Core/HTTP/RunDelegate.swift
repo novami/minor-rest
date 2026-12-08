@@ -1,6 +1,27 @@
 import Foundation
 import Synchronization
 
+/// Kam smí redirect nést citlivé hlavičky a tělo.
+nonisolated enum RedirectPolicy {
+    private static let known = [
+        "authorization", "proxy-authorization", "cookie", "x-api-key", "api-key", "apikey", "x-auth-token"
+    ]
+
+    static func sensitiveNames(_ extra: [String]) -> Set<String> {
+        Set(known).union(extra.map { $0.lowercased() })
+    }
+
+    /// Stejné schéma, host i port; navíc povýšení `http` → `https` na výchozích portech.
+    static func isTrusted(from: URL?, to: URL?) -> Bool {
+        guard let from, let to, let fromHost = from.host()?.lowercased(), fromHost == to.host()?.lowercased()
+        else { return false }
+        func scheme(_ url: URL) -> String { url.scheme?.lowercased() ?? "" }
+        func port(_ url: URL) -> Int { url.port ?? (scheme(url) == "https" ? 443 : 80) }
+        if scheme(from) == scheme(to) { return port(from) == port(to) }
+        return scheme(from) == "http" && scheme(to) == "https" && port(from) == 80 && port(to) == 443
+    }
+}
+
 // MARK: - Delegát jednoho odeslání
 
 /// Výsledek z delegáta (jen Sendable hodnoty).
@@ -32,8 +53,9 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
         var sink: BodySink
         var redirects: [Redirect] = []
         var cookies: [Cookie] = []
-        /// `Authorization` původního requestu a jeho host (URLSession ji při redirectu zahodí vždy).
-        var authorization: (host: String, value: String)?
+        /// Původní adresa a citlivé hlavičky requestu (při redirectu jinam se neposílají).
+        var origin: URL?
+        var sensitive: [String: String] = [:]
         var proto = ""
         var metrics = RunOutcome()
         /// Leaf certifikát podle hostu (subjekt, vydavatel, expirace).
@@ -46,13 +68,15 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
     private let jar: CookieJar?
     private let userCookie: String?
 
+    private let sensitiveNames: Set<String>
     private let protocolClasses: [AnyClass]
 
     init(
         options: HTTPEngine.Options, payload: Payload, jar: CookieJar? = nil, userCookie: String? = nil,
-        protocolClasses: [AnyClass] = []
+        sensitiveNames: [String] = [], protocolClasses: [AnyClass] = []
     ) {
         self.protocolClasses = protocolClasses
+        self.sensitiveNames = RedirectPolicy.sensitiveNames(sensitiveNames)
         self.options = options
         self.payload = payload
         self.jar = jar
@@ -75,9 +99,8 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
             let session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
             let task = session.dataTask(with: req)
             let canceled = state.withLock { str in
-                if let val = req.value(forHTTPHeaderField: "Authorization"), let hdr = req.url?.host()?.lowercased() {
-                    str.authorization = (hdr, val)
-                }
+                str.origin = req.url
+                str.sensitive = (req.allHTTPHeaderFields ?? [:]).filter { sensitiveNames.contains($0.key.lowercased()) }
                 str.continuation = cur
                 str.task = task
                 return str.cause != nil
@@ -134,7 +157,11 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
         newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
         receiveCookies(response)
-        guard options.followRedirects else { return completionHandler(nil) }
+        let (origin, sensitive) = state.withLock { ($0.origin, $0.sensitive) }
+        let trusted = RedirectPolicy.isTrusted(from: origin, to: request.url)
+        guard options.followRedirects, trusted || !options.sameOriginRedirectsOnly else {
+            return completionHandler(nil)
+        }
         let prev = task.currentRequest
         let hop = Redirect(
             status: response.statusCode, method: prev?.httpMethod ?? "",
@@ -149,13 +176,11 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
             return completionHandler(nil)
         }
         var next = request
-        // Jen na původní host (při změně hostu se neposílá).
-        let auth = state.withLock { $0.authorization }
-        next.setValue(
-            auth.flatMap { $0.host == request.url?.host()?.lowercased() ? $0.value : nil },
-            forHTTPHeaderField: "Authorization")
+        for (name, value) in sensitive { next.setValue(trusted ? value : nil, forHTTPHeaderField: name) }
         if let jar, let urlVal = request.url {
-            next.setValue(HTTPEngine.cookieHeader(userCookie, jar.header(for: urlVal)), forHTTPHeaderField: "Cookie")
+            next.setValue(
+                HTTPEngine.cookieHeader(trusted ? userCookie : nil, jar.header(for: urlVal)),
+                forHTTPHeaderField: "Cookie")
         }
         completionHandler(next)
     }

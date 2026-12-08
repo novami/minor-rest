@@ -41,8 +41,8 @@ struct EnvironmentsSheet: View {
             } else {
                 switch tab {
                 case .envs: environments
-                case .project: single(t("envs.projectHint"), $projectVars, allowSecret: false)
-                case .globals: single(t("envs.globalsHint"), $globals, allowSecret: true)
+                case .project: single(t("envs.projectHint"), $projectVars)
+                case .globals: single(t("envs.globalsHint"), $globals)
                 }
             }
 
@@ -96,7 +96,7 @@ struct EnvironmentsSheet: View {
             if let i = selectedIndex {
                 VStack(alignment: .leading, spacing: 8) {
                     TextField(t("envs.name"), text: $drafts[i].env.name).textFieldStyle(.roundedBorder)
-                    ScrollView { VarsEditor(vars: $drafts[i].env.vars, allowSecret: true, reveal: reveal) }
+                    ScrollView { VarsEditor(vars: $drafts[i].env.vars, reveal: reveal) }
                 }
             } else {
                 Text(t("envs.empty")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -104,10 +104,10 @@ struct EnvironmentsSheet: View {
         }
     }
 
-    private func single(_ hint: String, _ vars: Binding<[Var]>, allowSecret: Bool) -> some View {
+    private func single(_ hint: String, _ vars: Binding<[Var]>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(hint).font(fonts.small).foregroundStyle(.secondary)
-            ScrollView { VarsEditor(vars: vars, allowSecret: allowSecret, reveal: reveal) }
+            ScrollView { VarsEditor(vars: vars, reveal: reveal) }
         }
     }
 
@@ -187,7 +187,6 @@ struct EnvironmentsSheet: View {
 struct VarsEditor: View {
     @Environment(\.appFonts) private var fonts
     @Binding var vars: [Var]
-    var allowSecret: Bool
     var reveal: Bool
 
     var body: some View {
@@ -196,7 +195,7 @@ struct VarsEditor: View {
                 Color.clear.frame(width: 16, height: 1)
                 Text(t("kv.name")).frame(maxWidth: .infinity, alignment: .leading)
                 Text(t("kv.value")).frame(maxWidth: .infinity, alignment: .leading)
-                if allowSecret { Color.clear.frame(width: 20, height: 1) }
+                Color.clear.frame(width: 20, height: 1)
                 Color.clear.frame(width: 16, height: 1)
             }
             .font(fonts.small).foregroundStyle(.secondary)
@@ -220,12 +219,10 @@ struct VarsEditor: View {
                         .textFieldStyle(.roundedBorder).font(fonts.code)
                 }
             }
-            if allowSecret {
-                Toggle(isOn: buf.secret) { Image(systemName: buf.wrappedValue.secret ? "lock.fill" : "lock.open") }
-                    .toggleStyle(.button).buttonStyle(.borderless)
-                    .frame(width: 20).opacity(ghost ? 0 : 1).disabled(ghost)
-                    .help(t("envs.secret"))
-            }
+            Toggle(isOn: buf.secret) { Image(systemName: buf.wrappedValue.secret ? "lock.fill" : "lock.open") }
+                .toggleStyle(.button).buttonStyle(.borderless)
+                .frame(width: 20).opacity(ghost ? 0 : 1).disabled(ghost)
+                .help(t("envs.secret"))
             Button {
                 vars.remove(at: i)
             } label: {
