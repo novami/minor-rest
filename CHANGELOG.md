@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [0.1.7] - 2026-12-08
+
+### Fixed
+- The New project dialog no longer keeps opening and closing in a loop.
+
 ## [0.1.6] - 2026-12-08
 
 ### Changed
