@@ -96,7 +96,15 @@ nonisolated struct Mask {
     static let headers: Set<String> = ["authorization", "proxy-authorization", "cookie", "set-cookie"]
 
     func text(_ str: String) -> String {
-        secrets.reduce(str) { $0.replacingOccurrences(of: $1, with: Resolver.masked) }
+        // Nejdelší dřív, aby kratší tajemství nerozbilo delší.
+        secrets.flatMap(Self.variants).sorted { $0.count > $1.count }
+            .reduce(str) { $0.replacingOccurrences(of: $1, with: Resolver.masked) }
+    }
+
+    /// Hodnota tak, jak může být v URL nebo formuláři.
+    private static func variants(_ secret: String) -> Set<String> {
+        guard !secret.isEmpty else { return [] }
+        return [secret, URLBuilder.encodeQueryComponent(secret), Payload.formEscape(secret)]
     }
 
     /// `Authorization: Bearer x` → `Bearer ***`; ostatní citlivé hlavičky → `***`.

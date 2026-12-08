@@ -25,7 +25,7 @@ final class AppSettingsTests: XCTestCase {
     func testPartialFileKeepsDefaultsAndInvalidValuesAreReplaced() throws {
         let dir = tempDir()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let text = "general:\n  language: xx\nrequests:\n  verifyTLS: false\nresponses:\n  historyLimit: 0\n"
+        let text = "general:\n  language: xx\nrequests:\n  verifyTLS: false\nresponses:\n  historyLimit: -1\n"
         try text.write(to: dir.appending(path: AppSettings.file), atomically: true, encoding: .utf8)
         let set = try AppSettings.load(from: dir)
         XCTAssertEqual(set.general.language, "auto")

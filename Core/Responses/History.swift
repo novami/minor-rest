@@ -35,9 +35,12 @@ nonisolated struct History: Sendable {
         if let body {
             if body.count > Self.maxBody { elem.truncated = true }
             try FileIO.writeAtomic(
-                body.count > Self.maxBody ? body.prefix(Self.maxBody) : body, to: file(elem.id, "body"))
+                body.count > Self.maxBody ? body.prefix(Self.maxBody) : body, to: file(elem.id, "body"),
+                permissions: 0o600)
         }
-        do { try FileIO.writeYAML(elem, to: file(elem.id, "yaml")) } catch {
+        do {
+            try FileIO.writeAtomic(Data(YAML.encode(elem).utf8), to: file(elem.id, "yaml"), permissions: 0o600)
+        } catch {
             try? FileManager.default.removeItem(at: file(elem.id, "body"))  // bez yaml by tělo zůstalo osiřelé
             throw error
         }

@@ -105,9 +105,20 @@ final class AppModel {
         if let file { Task { await session.load(file) } }
     }
 
-    /// Dočasně pro akce menu, které ještě nejsou implementované.
-    func notImplemented(_ labelKey: String) {
-        toasts.show(t("toast.notImplemented", ["action": t(labelKey)]))
+    /// Uloží odpověď aktivního tabu jako další verzi (⌘⇧S).
+    func saveResponse() {
+        guard let tab = tabs.active else { return }
+        Task {
+            if let version = await runs.saveResponse(tab.id, projectID: tab.projectID, requestID: tab.draft.id) {
+                toasts.show(t("versions.saved", ["n": String(version)]))
+            }
+        }
+    }
+
+    /// cURL aktivního tabu do schránky (⌘⇧C).
+    func copyCurl() {
+        guard let tab = tabs.active else { return }
+        Task { await runs.copyCurl(tab.projectID, tab.rel, tab.draft, mask: settings.value.copy.maskSecrets) }
     }
 }
 

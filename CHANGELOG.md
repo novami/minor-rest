@@ -2,6 +2,14 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Added
+- ⌘⇧S saves the response of the active tab as a new version and ⌘⇧C copies its cURL (both were menu placeholders). The history can be turned off (limit 0).
+
+### Fixed
+- Masking also covers secrets that appear URL-encoded or form-encoded. History files are readable only by the user.
+
 ## [0.1.7] - 2026-12-08
 
 ### Fixed

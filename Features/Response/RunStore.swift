@@ -179,7 +179,7 @@ final class RunStore {
         let (item, err): (HistoryItem?, (any Error)?) = await Task.detached {
             do {
                 try jar.save()
-                return (try history.add(entry, body: body), nil)
+                return (history.limit > 0 ? try history.add(entry, body: body) : nil, nil)
             } catch { return (nil, error) }
         }.value
         if let err { toasts.show(errorText(err), isError: true) }
