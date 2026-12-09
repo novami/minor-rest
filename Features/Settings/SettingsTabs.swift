@@ -22,7 +22,9 @@ struct UpdatesSettingsTab: View {
                 restartNeeded: t("updates.restartNeeded"),
                 translocated: t("updates.translocated"),
                 removeQuarantine: t("updates.removeQuarantine"),
-                reason: { $0 == "Updates are disabled for unsigned builds" ? t("updates.devBuild") : $0 }
+                reason: { [devBuild = t("updates.devBuild")] in
+                    $0 == "Updates are disabled for unsigned builds" ? devBuild : $0
+                }
             ))
         }
         .formStyle(.grouped)

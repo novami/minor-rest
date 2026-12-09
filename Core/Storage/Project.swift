@@ -97,6 +97,8 @@ nonisolated final class Project: @unchecked Sendable {
             config.id = cfg.id
             config.formatVersion = cfg.formatVersion
             let stored = try config.storingSecrets(secrets)
+            try RequestSecrets.deleteRemovedHeaders(
+                owner: "proj/\(cfg.id)", old: cfg.headers, new: stored.headers, secrets: secrets)
             try RequestSecrets.deleteRemovedVars(
                 owner: "proj/\(cfg.id)", old: cfg.vars, new: stored.vars, secrets: secrets)
             try FileIO.writeYAML(stored, to: root.appending(path: ProjectFormat.projectFile))

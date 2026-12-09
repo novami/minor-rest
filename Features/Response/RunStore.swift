@@ -181,9 +181,11 @@ final class RunStore {
         let body = hasBody ? try? await engine.rawBody(runID: runID, limit: History.maxBody + 1) : nil
         let history = history
         let (item, err): (HistoryItem?, (any Error)?) = await Task.detached {
+            // Selhání jaru nesmí připravit o záznam historie.
+            var jarError: (any Error)?
+            do { try jar.save() } catch { jarError = error }
             do {
-                try jar.save()
-                return (history.limit > 0 ? try history.add(entry, body: body) : nil, nil)
+                return (history.limit > 0 ? try history.add(entry, body: body) : nil, jarError)
             } catch { return (nil, error) }
         }.value
         if let err { toasts.show(errorText(err), isError: true) }

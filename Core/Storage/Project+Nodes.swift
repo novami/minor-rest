@@ -48,13 +48,17 @@ nonisolated extension Project {
             guard FileIO.exists(file) else { throw CoreError(.notFound, rel) }
             var res = request
             var oldVars: [Var] = []
+            var oldHeaders: [KeyValue] = []
             if let current = try? FileIO.readYAML(Request.self, from: file) {
                 res.id = current.id
                 res.name = current.name
                 res.seq = current.seq
                 oldVars = current.vars
+                oldHeaders = current.headers
             }
             let stored = try res.storingSecrets(secrets)
+            try RequestSecrets.deleteRemovedHeaders(
+                owner: "req/\(res.id)", old: oldHeaders, new: stored.headers, secrets: secrets)
             try RequestSecrets.deleteRemovedVars(
                 owner: "req/\(res.id)", old: oldVars, new: stored.vars, secrets: secrets)
             try FileIO.writeYAML(stored, to: file)
@@ -100,6 +104,8 @@ nonisolated extension Project {
             if config.id.isEmpty { config.id = old?.id ?? "" }
             let stored = try config.storingSecrets(secrets)
             if let old, !old.id.isEmpty {
+                try RequestSecrets.deleteRemovedHeaders(
+                    owner: "folder/\(old.id)", old: old.headers, new: stored.headers, secrets: secrets)
                 try RequestSecrets.deleteRemovedVars(
                     owner: "folder/\(old.id)", old: old.vars, new: stored.vars, secrets: secrets)
             }
