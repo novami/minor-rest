@@ -6,6 +6,8 @@ import AppKit
 /// `--quit-after-debug` pak aplikaci ukončí, `--workspace-dir <adresář>` použije jiný adresář pro
 /// `workspace.yaml` (testy nesahají na skutečný), `--section <params|body|headers|settings|docs>` výchozí záložka
 /// otevřených tabů, `--debug-edit-docs <text>` po startu přepíše dokumentaci aktivního tabu (neuložený stav),
+/// `--debug-open <import|settings>` otevře průvodce importem (`--debug-import <soubor>` načte specifikaci) nebo okno
+/// Nastavení, `--snapshot` pak uloží i ostatní okna a sheety jako `<soubor>-2.png` …,
 /// `--debug-send` po startu odešle aktivní tab, `--response-mode <pretty|raw|preview>` pak přepne pohled těla,
 /// `--response-section <body|headers|cookies|timing|sent|redirects>` záložku odpovědi, `--response-filter <jsonpath>`
 /// filtr těla,
@@ -64,7 +66,20 @@ enum DebugTools {
             }
             if args.contains("--debug-send") { scheduleSend(model) }
             if args.contains("--debug-sequence") { scheduleSequence(model) }
+            if let what = value("--debug-open") { scheduleOpen(model, what) }
             scheduleSnapshot(quit: args.contains("--quit-after-debug"))
+        }
+
+        /// `--debug-open import` (s `--debug-import <soubor>` rovnou načte specifikaci) nebo `settings`.
+        private static func scheduleOpen(_ model: AppModel, _ what: String) {
+            Task {
+                try? await Task.sleep(for: .seconds(0.8))
+                switch what {
+                case "import": model.startImport(file: value("--debug-import").map { URL(fileURLWithPath: $0) })
+                case "settings": SettingsWindow.shared.show(model: model)
+                default: break
+                }
+            }
         }
 
         private static func scheduleSend(_ model: AppModel) {
@@ -137,13 +152,18 @@ enum DebugTools {
             await model.environments.load(pid)
         }
 
+        /// Hlavní okno do `path`, další viditelná okna a sheety do `<path bez .png>-2.png` …
         private static func writeSnapshot(to path: String) {
-            guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
-                let view = window.contentView?.superview ?? window.contentView,
-                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
-            else { return }
-            view.cacheDisplay(in: view.bounds, to: rep)
-            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            let windows = NSApp.windows.filter { $0.isVisible && $0.contentView != nil }
+                .sorted { $0.isMainWindow && !$1.isMainWindow }
+            for (i, window) in windows.enumerated() {
+                let target = i == 0 ? path : path.replacingOccurrences(of: ".png", with: "-\(i + 1).png")
+                guard let view = window.contentView?.superview ?? window.contentView,
+                    let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+                else { continue }
+                view.cacheDisplay(in: view.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: target))
+            }
         }
 
         private static func dumpMenu() -> String {
