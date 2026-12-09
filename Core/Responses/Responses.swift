@@ -19,7 +19,14 @@ nonisolated struct Responses: Sendable {
 
     /// `<projekt>/.responses/<requestId>`.
     init(project: Project, requestID: String) {
-        dir = project.root.appending(path: ProjectFormat.responsesDir).appending(path: requestID)
+        dir = project.root.appending(path: ProjectFormat.responsesDir).appending(path: Self.safeName(requestID))
+    }
+
+    /// ID requestu pochází z YAML (i cizího projektu), do cesty smí jen bezpečné znaky (žádné `/`, `..`, prázdno).
+    static func safeName(_ requestID: String) -> String {
+        let allowed = CharacterSet.alphanumerics.union(.init(charactersIn: "-_"))
+        let safe = requestID.addingPercentEncoding(withAllowedCharacters: allowed)
+        return safe.flatMap { $0.isEmpty ? nil : $0 } ?? "_"
     }
 
     /// Uloží snímek jako další verzi (nejvyšší existující + 1).

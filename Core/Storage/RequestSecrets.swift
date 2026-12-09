@@ -73,6 +73,15 @@ nonisolated enum RequestSecrets {
         }
     }
 
+    /// Smaže položky citlivých hlaviček, které po změně (přesun, smazání, přejmenování) už nemají své místo.
+    static func deleteRemovedHeaders(owner: String, old: [KeyValue], new: [KeyValue], secrets: SecretStore) throws {
+        func slots(_ rows: [KeyValue]) -> Set<Int> {
+            Set(rows.indices.filter { sensitiveHeaders.contains(rows[$0].name.lowercased()) })
+        }
+        let keep = slots(new)
+        for idx in slots(old).subtracting(keep) { try secrets.delete(account: "\(owner)/header.\(idx)") }
+    }
+
     /// Smaže všechny položky vlastníka (po smazání requestu).
     static func deleteAll(owner: String, secrets: SecretStore) {
         let slots =
