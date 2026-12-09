@@ -2,6 +2,17 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [0.1.9] - 2026-12-09
+
+### Changed
+- The automatic update check runs every hour (minor-swift-core 0.1.15).
+- Importing an OpenAPI description from a URL accepts only http and https and stops at 50 MB. A failed import removes the half-created project.
+
+### Fixed
+- Saved responses no longer use an unchecked request id as a directory name, so a foreign project cannot make the app write outside `.responses`.
+- Keychain items of a moved, renamed or deleted sensitive header are removed when the request, folder or project is saved.
+- A failed cookie write no longer skips the history entry.
+
 ## [0.1.8] - 2026-12-08
 
 ### Added
