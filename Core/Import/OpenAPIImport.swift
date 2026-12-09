@@ -33,6 +33,9 @@ nonisolated struct ImportResult: Sendable, Equatable {
 
 /// Import OpenAPI / Swagger (kap. 7): zdroj → `APISpec` → projekt / složka.
 nonisolated enum OpenAPIImport {
+    /// Strop stahované specifikace.
+    static let maxRemoteBytes = 50 << 20
+
     static func parse(_ text: String) throws -> APISpec { try OpenAPIParser.parse(text) }
 
     /// Načte soubor nebo `http(s)` URL a rozparsuje ho.
@@ -42,9 +45,17 @@ nonisolated enum OpenAPIImport {
             if source.isFileURL {
                 data = try Data(contentsOf: source)
             } else {
-                let (dat, resp) = try await URLSession.shared.data(from: source)
+                guard ["http", "https"].contains(source.scheme?.lowercased() ?? "") else {
+                    throw CoreError(.importFetch, source.absoluteString)
+                }
+                let (bytes, resp) = try await URLSession.shared.bytes(from: source)
                 if let hdr = resp as? HTTPURLResponse, !(200..<300).contains(hdr.statusCode) {
                     throw CoreError(.importFetch, "HTTP \(hdr.statusCode)")
+                }
+                var dat = Data()
+                for try await byte in bytes {
+                    dat.append(byte)
+                    if dat.count > maxRemoteBytes { throw CoreError(.importFetch, "too large") }
                 }
                 data = dat
             }
@@ -71,6 +82,17 @@ nonisolated enum OpenAPIImport {
     ) throws -> ImportResult {
         let title = (name ?? spec.title).trimmingCharacters(in: .whitespacesAndNewlines)
         let project = try Project.create(name: title.isEmpty ? "API" : title, in: parentDir, trash: trash)
+        do {
+            return try fill(project, spec, options, secrets)
+        } catch {
+            try? FileManager.default.removeItem(at: project.root)  // nedokončený projekt nezůstane na disku
+            throw error
+        }
+    }
+
+    private static func fill(
+        _ project: Project, _ spec: APISpec, _ options: ImportOptions, _ secrets: SecretStore
+    ) throws -> ImportResult {
         var cfg = project.config
         cfg.description = spec.description
         cfg.auth = spec.auth ?? cfg.auth
