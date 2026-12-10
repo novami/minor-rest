@@ -2,6 +2,11 @@
 
 Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Added
+- A plus button next to the search field in the sidebar creates a new request in the selected folder.
+
 ## [0.1.9] - 2026-12-09
 
 ### Changed
