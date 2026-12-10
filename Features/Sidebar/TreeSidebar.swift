@@ -23,9 +23,10 @@ struct TreeSidebar: View {
                 Button {
                     Task { await tree.createRequest(near: nil) }
                 } label: {
-                    Image(systemName: "plus").frame(width: 22, height: 22).contentShape(Rectangle())
+                    Image(systemName: "plus").font(.system(size: 15, weight: .bold)).frame(width: 18, height: 18)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .help(t("tree.newRequest"))
                 .accessibilityLabel(t("tree.newRequest"))
             }

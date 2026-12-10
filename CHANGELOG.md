@@ -7,6 +7,13 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 ### Added
 - A plus button next to the search field in the sidebar creates a new request in the selected folder.
 
+### Changed
+- The project name in the toolbar is bold and has a folder icon.
+- The launch setting is now labelled "Open the last project and tabs on launch".
+
+### Fixed
+- A project that cannot be opened on launch is no longer removed from the workspace.
+
 ## [0.1.9] - 2026-12-09
 
 ### Changed
