@@ -2466,6 +2466,23 @@
         }
       }
     },
+    "project.restoreFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt se nepodařilo otevřít, zkusí se při dalším spuštění: {path}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the project, it will be tried again on next launch: {path}"
+          }
+        }
+      }
+    },
     "project.sameIDOpen": {
       "extractionState": "manual",
       "localizations": {
@@ -7283,13 +7300,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Při startu obnovit projekty a taby"
+            "value": "Po spuštění otevřít poslední projekt a taby"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore projects and tabs on launch"
+            "value": "Open the last project and tabs on launch"
           }
         }
       }

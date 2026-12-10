@@ -14,6 +14,8 @@ final class ProjectsStore {
     @ObservationIgnored private let toasts: ToastCenter
     @ObservationIgnored private var watcher: ProjectWatcher?
     @ObservationIgnored private var watched: Set<String> = []
+    /// Cesty, které při startu nešly otevřít. Ve workspace zůstávají, příští start je zkusí znovu.
+    @ObservationIgnored private var unavailable: [String] = []
     /// Změna souborů projektu na disku (volá se na hlavním vlákně).
     @ObservationIgnored var onDiskChange: ((String, [String]?) -> Void)?
 
@@ -37,6 +39,7 @@ final class ProjectsStore {
             restored = true
             return
         }
+        unavailable = []
         for path in workspace.ws.projects {
             do {
                 let dir = URL(fileURLWithPath: path)
@@ -45,6 +48,11 @@ final class ProjectsStore {
             } catch {
                 AppLog.app.error(
                     "projekt \(path, privacy: .public) nelze otevřít: \(error.localizedDescription, privacy: .public)")
+                // Smazaný adresář ze seznamu vypadne, jinak by hlášení nešlo odstranit.
+                if FileManager.default.fileExists(atPath: path) {
+                    unavailable.append(path)
+                    toasts.show(t("project.restoreFailed", ["path": path]), isError: true, seconds: 8)
+                }
             }
         }
         await sync(activate: nil)
@@ -168,7 +176,7 @@ final class ProjectsStore {
         }
         let paths = await registry.paths()
         workspace.update { ws in
-            ws.projects = paths
+            ws.projects = paths + unavailable.filter { !paths.contains($0) }
             if let id { ws.activeProject = id }
             if !list.contains(where: { $0.id == ws.activeProject }) { ws.activeProject = list.first?.id ?? "" }
         }

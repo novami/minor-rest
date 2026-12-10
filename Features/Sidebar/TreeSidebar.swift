@@ -8,19 +8,30 @@ struct TreeSidebar: View {
     var body: some View {
         @Bindable var tree = model.tree
         VStack(spacing: 0) {
-            TextField(t("tree.search"), text: $tree.query)
-                .textFieldStyle(.roundedBorder)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .onSubmit { tree.focusTree() }
-                .onKeyPress(.downArrow) {
-                    tree.focusTree()
-                    return .handled
+            HStack(spacing: 4) {
+                TextField(t("tree.search"), text: $tree.query)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { tree.focusTree() }
+                    .onKeyPress(.downArrow) {
+                        tree.focusTree()
+                        return .handled
+                    }
+                    .onKeyPress(.escape) {
+                        if tree.query.isEmpty { tree.focusTree() } else { tree.query = "" }
+                        return .handled
+                    }
+                Button {
+                    Task { await tree.createRequest(near: nil) }
+                } label: {
+                    Image(systemName: "plus").font(.system(size: 15, weight: .bold)).frame(width: 18, height: 18)
                 }
-                .onKeyPress(.escape) {
-                    if tree.query.isEmpty { tree.focusTree() } else { tree.query = "" }
-                    return .handled
-                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .help(t("tree.newRequest"))
+                .accessibilityLabel(t("tree.newRequest"))
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
             TreeOutlineView(
                 store: tree, version: tree.version, query: tree.query, pendingEdit: tree.pendingEdit,
                 focusRequest: tree.focusRequest, font: font
