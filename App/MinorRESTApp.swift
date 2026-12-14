@@ -1,4 +1,5 @@
 import AppKit
+import MinorUpdater
 import SwiftUI
 
 @main
@@ -23,7 +24,24 @@ struct MinorRESTApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
 
-    func applicationDidFinishLaunching(_ notification: Notification) { model.updater.startAutomaticChecks() }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        model.updater.presentNotices(labels: UpdateNoticeLabels(
+            installedTitle: t("updates.installedTitle"),
+            installedText: { old, new in
+                MainActor.assumeIsolated { t("updates.installedText", ["old": old, "new": new]) }
+            },
+            failedTitle: t("updates.failedTitle"),
+            failedText: { version, reason in
+                MainActor.assumeIsolated {
+                    reason.map { t("updates.failedText", ["version": version, "reason": $0]) }
+                        ?? t("updates.notStarted", ["version": version])
+                }
+            },
+            ok: t("common.ok"),
+            whatsNew: t("updates.whatsNew"),
+            releasePage: t("updates.releasePage")))
+        model.updater.startAutomaticChecks()
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
