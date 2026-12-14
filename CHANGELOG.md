@@ -14,6 +14,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 ### Fixed
 - A project that cannot be opened on launch is no longer removed from the workspace.
 
+## [Unreleased]
+
+### Added
+- After a restart for an update the app says that it was updated, and a failed automatic update is reported once (minor-swift-core 0.1.18).
+
 ## [0.1.9] - 2026-12-09
 
 ### Changed
