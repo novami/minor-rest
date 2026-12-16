@@ -4,6 +4,12 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- The About window shows a short description, the repository link, licenses and the copyright.
+
+### Fixed
+- The About window no longer shows the version number twice.
+
 ## [0.3.0] - 2026-12-16
 
 ### Changed
