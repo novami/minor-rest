@@ -191,11 +191,11 @@ struct VarsEditor: View {
     var reveal: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Color.clear.frame(width: 16, height: 1)
-                Text(t("kv.name")).frame(maxWidth: .infinity, alignment: .leading)
-                Text(t("kv.value")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("kv.name")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("kv.value")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: 20, height: 1)
                 Color.clear.frame(width: 16, height: 1)
             }
