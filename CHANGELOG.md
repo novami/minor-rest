@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 - The app ships the license texts of its third-party software, linked from the About window.
 
