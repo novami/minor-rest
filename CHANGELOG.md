@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Added
+- The app ships the license texts of its third-party software, linked from the About window.
+
 ### Changed
 - The About window shows a short description, the repository link, licenses and the copyright.
 

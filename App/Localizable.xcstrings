@@ -1,19 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "about.licenses": {
+    "about.license": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Licence MIT · používá Yams (MIT)"
+            "value": "Licence MIT"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIT License · uses Yams (MIT)"
+            "value": "MIT License"
+          }
+        }
+      }
+    },
+    "about.thirdParty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licence třetích stran"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Third-party licenses"
           }
         }
       }

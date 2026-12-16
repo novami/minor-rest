@@ -38,4 +38,4 @@ Status: in development, releases are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Licenses of bundled third-party software: [THIRD-PARTY-LICENSES.txt](App/THIRD-PARTY-LICENSES.txt).
