@@ -7,6 +7,11 @@ struct MinorRESTApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     private var model: AppModel { delegate.model }
 
+    init() {
+        // AppKit would otherwise open launch arguments as files and alert that they cannot be opened.
+        UserDefaults.standard.register(defaults: ["NSTreatUnknownArgumentsAsOpen": "NO"])
+    }
+
     var body: some Scene {
         Window("MinorREST", id: "main") {
             MainView()
