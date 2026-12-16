@@ -8,6 +8,7 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Parameter, header and form tables use rounded fields like the variables and extraction tables, which are aligned with them.
 
 ### Fixed
+- Launch arguments are no longer treated as files to open, which raised an alert that the file cannot be opened.
 - Names and values in the parameter, header and form tables no longer stick to the column line, and the hints in the empty row are dimmed.
 
 ## [0.2.0] - 2026-12-16
