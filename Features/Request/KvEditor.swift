@@ -19,6 +19,13 @@ struct KvEditor<Row: KvRow>: View {
     @State private var bulkBase: [KeyValue] = []
     @State private var dragging: Int?
     @State private var dropLine: Int?
+    /// Podíly šířky sloupců název a hodnota (popis = zbytek), společné pro všechny tabulky.
+    @AppStorage("kv.nameShare") private var nameShare = 0.3
+    @AppStorage("kv.valueShare") private var valueShare = 0.4
+    @State private var columnsWidth: CGFloat = 0
+    @State private var dragShares: (name: Double, value: Double)?
+
+    private var columns: KvColumns { KvColumns(name: nameShare, value: valueShare) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -39,10 +46,7 @@ struct KvEditor<Row: KvRow>: View {
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(.separator))
                 Text(t("kv.bulkHint")).font(fonts.small).foregroundStyle(.secondary)
             } else {
-                header
-                ForEach(0..<(rows.count + (fixed ? 0 : 1)), id: \.self) { i in
-                    row(i)
-                }
+                table
             }
         }
     }
@@ -66,31 +70,84 @@ struct KvEditor<Row: KvRow>: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 6) {
-            if !fixed { Color.clear.frame(width: 34, height: 1) }
-            Text(t("kv.name")).frame(maxWidth: .infinity, alignment: .leading)
-            Text(t("kv.value")).frame(maxWidth: .infinity, alignment: .leading)
-            Text(noteTitle).frame(maxWidth: .infinity, alignment: .leading)
-            if !fixed { Color.clear.frame(width: 16, height: 1) }
+    private var table: some View {
+        VStack(spacing: 0) {
+            header
+            ForEach(0..<(rows.count + (fixed ? 0 : 1)), id: \.self) { i in
+                Divider()
+                row(i)
+            }
         }
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(.rect(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator))
+    }
+
+    private var header: some View {
+        columns {
+            Color.clear
+            headerCell(t("kv.name"))
+            headerCell(t("kv.value")).overlay(alignment: .leading) { resizeHandle(first: true) }
+            headerCell(noteTitle).overlay(alignment: .leading) { resizeHandle(first: false) }
+            Color.clear
+        }
+        .frame(height: 22)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { columnsWidth = $0 - KvColumns.fixedWidth }
         .font(fonts.small)
         .foregroundStyle(.secondary)
+    }
+
+    private func headerCell(_ title: String) -> some View {
+        Text(title).lineLimit(1).padding(.leading, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .overlay(alignment: .leading) { columnLine }
+    }
+
+    /// Tažení hranice sloupců: `first` = název | hodnota, jinak hodnota | popis.
+    private func resizeHandle(first: Bool) -> some View {
+        Color.clear
+            .frame(width: 9)
+            .contentShape(Rectangle())
+            .offset(x: -4)
+            .pointerStyle(.columnResize)
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { drag in
+                        guard columnsWidth > 0 else { return }
+                        let start = dragShares ?? (nameShare, valueShare)
+                        dragShares = start
+                        let delta = drag.translation.width / columnsWidth
+                        let min = KvColumns.minShare
+                        if first {
+                            let both = start.name + start.value
+                            nameShare = Swift.min(Swift.max(start.name + delta, min), both - min)
+                            valueShare = both - nameShare
+                        } else {
+                            valueShare = Swift.min(Swift.max(start.value + delta, min), 1 - start.name - min)
+                        }
+                    }
+                    .onEnded { _ in dragShares = nil })
     }
 
     @ViewBuilder
     private func row(_ i: Int) -> some View {
         let ghost = i >= rows.count
         let res = binding(i)
-        HStack(spacing: 6) {
-            if !fixed { rowControls(i, res, ghost: ghost) }
-            nameCell(res, ghost: ghost)
-            valueField(res, ghost: ghost).frame(maxWidth: .infinity)
-            TextField("", text: res.note, prompt: ghost ? Text(noteTitle) : nil)
-                .textFieldStyle(.roundedBorder)
-                .font(fonts.ui)
-                .frame(maxWidth: .infinity)
-            if !fixed { deleteButton(i, ghost: ghost) }
+        columns {
+            HStack(spacing: 6) {
+                if !fixed { rowControls(i, res, ghost: ghost) }
+            }
+            cell { nameCell(res, ghost: ghost) }
+            cell { valueField(res, ghost: ghost) }
+            cell {
+                TextField("", text: res.note, prompt: ghost ? Text(noteTitle) : nil)
+                    .textFieldStyle(.plain)
+                    .font(fonts.ui)
+                    .padding(.horizontal, 6)
+            }
+            HStack {
+                if !fixed { deleteButton(i, ghost: ghost) }
+            }
         }
         .frame(height: kvRowHeight)
         .opacity(res.wrappedValue.enabled || ghost ? 1 : 0.55)
@@ -101,6 +158,17 @@ struct KvEditor<Row: KvRow>: View {
             delegate: RowDrop(
                 index: i, count: rows.count, height: kvRowHeight,
                 dragging: $dragging, line: $dropLine, move: move))
+    }
+
+    /// Svislá čára mezi sloupci (`Divider` by se v overlay nakreslil vodorovně).
+    private var columnLine: some View {
+        Rectangle().fill(.separator).frame(width: 1)
+    }
+
+    private func cell(@ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .overlay(alignment: .leading) { columnLine }
     }
 
     /// Úchyt pro přetažení a přepínač zapnutí.
@@ -122,27 +190,27 @@ struct KvEditor<Row: KvRow>: View {
     @ViewBuilder
     private func nameCell(_ res: Binding<Row>, ghost: Bool) -> some View {
         if fixed {
-            Text(res.wrappedValue.name).font(fonts.code)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(res.wrappedValue.name).font(fonts.code).padding(.horizontal, 6)
         } else {
             VarField(
-                text: res.name, placeholder: ghost ? t("kv.name") : "", font: fonts.codeNSFont,
+                text: res.name, placeholder: ghost ? t("kv.name") : "", font: fonts.codeNSFont, bordered: false,
                 completions: names.isEmpty ? nil : { HeaderHints.complete($0, in: names) }
             )
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 2)
         }
     }
 
     @ViewBuilder
     private func valueField(_ res: Binding<Row>, ghost: Bool) -> some View {
         if let valueCell {
-            valueCell(res, ghost)
+            valueCell(res, ghost).padding(.horizontal, 4)
         } else {
             VarField(
-                text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont,
+                text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont, bordered: false,
                 completions: valuesFor.map { fn in
                     { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
                 })
+            .padding(.horizontal, 2)
         }
     }
 
@@ -183,8 +251,37 @@ struct KvEditor<Row: KvRow>: View {
     }
 }
 
+/// Rozložení řádku tabulky: úchyt s přepínačem, název, hodnota, popis, smazání.
+private struct KvColumns: Layout {
+    static let leading: CGFloat = 46
+    static let trailing: CGFloat = 26
+    static let fixedWidth = leading + trailing
+    static let minShare = 0.15
+
+    let name: Double
+    let value: Double
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.replacingUnspecifiedDimensions().width, height: proposal.height ?? kvRowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let flexible = max(bounds.width - Self.fixedWidth, 0)
+        let widths = [
+            Self.leading, flexible * name, flexible * value, flexible * max(1 - name - value, 0), Self.trailing
+        ]
+        var x = bounds.minX
+        for (view, width) in zip(subviews, widths) {
+            view.place(
+                at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width
+        }
+    }
+}
+
 /// Řádek tabulky; `note` = třetí sloupec (popis, u multipart Content-Type).
-private let kvRowHeight: CGFloat = 26
+nonisolated private let kvRowHeight: CGFloat = 26
 
 protocol KvRow: Equatable {
     init()

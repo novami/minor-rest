@@ -99,31 +99,29 @@ struct RequestEditor: View {
     }
 
     private var sectionBar: some View {
-        HStack(spacing: 2) {
-            ForEach(RequestSection.allCases, id: \.self) { str in
-                Button {
-                    model.tabs.edit { $0.section = str }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(t("request.section.\(str.rawValue)"))
-                        if (str == .body && tab.draft.body.type != "none" && !tab.draft.body.type.isEmpty)
-                            || (str == .docs && !tab.draft.docs.isEmpty)
-                            || (str == .auth && !AuthApply.isInherit(tab.draft.auth)) {
-                            Circle().fill(Color.accentColor).frame(width: 5, height: 5)
-                        }
-                        if let num = count(str), num > 0 {
-                            Text("\(num)").font(fonts.small).foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(tab.section == str ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: 5))
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-            Spacer()
+        Picker(
+            "",
+            selection: Binding(get: { tab.section }, set: { val in model.tabs.edit { $0.section = val } })
+        ) {
+            ForEach(RequestSection.allCases, id: \.self) { Text(sectionTitle($0)).tag($0) }
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8).padding(.bottom, 6)
+    }
+
+    /// Název záložky s počtem položek, nebo tečkou u vyplněného obsahu.
+    private func sectionTitle(_ str: RequestSection) -> String {
+        let title = t("request.section.\(str.rawValue)")
+        let filled =
+            (str == .body && tab.draft.body.type != "none" && !tab.draft.body.type.isEmpty)
+            || (str == .docs && !tab.draft.docs.isEmpty)
+            || (str == .auth && !AuthApply.isInherit(tab.draft.auth))
+        if filled { return title + " •" }
+        if let num = count(str), num > 0 { return "\(title) \(num)" }
+        return title
     }
 
     private func count(_ str: RequestSection) -> Int? {

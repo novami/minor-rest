@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Fonty dle displeje: ne-retina Menlo 13 pro UI i kód, retina systémový font a SF Mono.
+/// Fonty: UI vždy systémový, kód (URL, hodnoty, těla) na ne-retina Menlo, na retina SF Mono.
 struct AppFonts: Equatable, Sendable {
     var isRetina: Bool
     var size: CGFloat = 13
@@ -17,13 +17,9 @@ struct AppFonts: Equatable, Sendable {
             : NSFont(name: "Menlo", size: size) ?? .monospacedSystemFont(ofSize: size, weight: .regular)
     }
 
-    @MainActor var uiNSFont: NSFont {
-        isRetina ? .systemFont(ofSize: size) : NSFont(name: "Menlo", size: size) ?? .systemFont(ofSize: size)
-    }
+    @MainActor var uiNSFont: NSFont { .systemFont(ofSize: size) }
 
-    private func uiFont(_ size: CGFloat) -> Font {
-        isRetina ? .system(size: size) : .custom("Menlo", size: size)
-    }
+    private func uiFont(_ size: CGFloat) -> Font { .system(size: size) }
 
     static func forScale(_ scale: CGFloat) -> AppFonts { AppFonts(isRetina: scale >= 2) }
 }
