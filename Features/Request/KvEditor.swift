@@ -98,7 +98,7 @@ struct KvEditor<Row: KvRow>: View {
     }
 
     private func headerCell(_ title: String) -> some View {
-        Text(title).lineLimit(1).padding(.leading, 6)
+        Text(title).lineLimit(1).padding(.horizontal, kvCellInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .overlay(alignment: .leading) { columnLine }
     }
@@ -137,17 +137,19 @@ struct KvEditor<Row: KvRow>: View {
             HStack(spacing: 6) {
                 if !fixed { rowControls(i, res, ghost: ghost) }
             }
+            .padding(.leading, 6)
             cell { nameCell(res, ghost: ghost) }
             cell { valueField(res, ghost: ghost) }
             cell {
-                TextField("", text: res.note, prompt: ghost ? Text(noteTitle) : nil)
+                TextField("", text: res.note, prompt: ghost ? Text(noteTitle).foregroundStyle(.tertiary) : nil)
                     .textFieldStyle(.plain)
                     .font(fonts.ui)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, kvCellInset)
             }
             HStack {
                 if !fixed { deleteButton(i, ghost: ghost) }
             }
+            .frame(maxWidth: .infinity)
         }
         .frame(height: kvRowHeight)
         .opacity(res.wrappedValue.enabled || ghost ? 1 : 0.55)
@@ -190,27 +192,27 @@ struct KvEditor<Row: KvRow>: View {
     @ViewBuilder
     private func nameCell(_ res: Binding<Row>, ghost: Bool) -> some View {
         if fixed {
-            Text(res.wrappedValue.name).font(fonts.code).padding(.horizontal, 6)
+            Text(res.wrappedValue.name).font(fonts.code).padding(.horizontal, kvCellInset)
         } else {
             VarField(
                 text: res.name, placeholder: ghost ? t("kv.name") : "", font: fonts.codeNSFont, bordered: false,
                 completions: names.isEmpty ? nil : { HeaderHints.complete($0, in: names) }
             )
-            .padding(.horizontal, 2)
+            .padding(.horizontal, kvCellInset)
         }
     }
 
     @ViewBuilder
     private func valueField(_ res: Binding<Row>, ghost: Bool) -> some View {
         if let valueCell {
-            valueCell(res, ghost).padding(.horizontal, 4)
+            valueCell(res, ghost).padding(.horizontal, kvCellInset)
         } else {
             VarField(
                 text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont, bordered: false,
                 completions: valuesFor.map { fn in
                     { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
                 })
-            .padding(.horizontal, 2)
+            .padding(.horizontal, kvCellInset)
         }
     }
 
@@ -282,6 +284,8 @@ private struct KvColumns: Layout {
 
 /// Řádek tabulky; `note` = třetí sloupec (popis, u multipart Content-Type).
 nonisolated private let kvRowHeight: CGFloat = 26
+/// Vnitřní odsazení textu v buňce od svislé čáry, stejné pro nadpis i všechny sloupce.
+nonisolated private let kvCellInset: CGFloat = 8
 
 protocol KvRow: Equatable {
     init()

@@ -43,7 +43,9 @@ struct VarField: NSViewRepresentable {
         let cur = context.coordinator
         cur.parent = self
         if field.font != font { field.font = font }
-        field.placeholderString = placeholder
+        let hint = NSAttributedString(
+            string: placeholder, attributes: [.font: font, .foregroundColor: NSColor.tertiaryLabelColor])
+        if field.placeholderAttributedString != hint { field.placeholderAttributedString = hint }
         let vars = context.environment.varContext
         let varsChanged = field.vars != vars
         field.vars = vars
