@@ -53,19 +53,20 @@ nonisolated extension TreeNode {
         return root
     }
 
-    /// Index pro `Project.move` při vložení `dragged` do složky `self` před dítě na pozici `child`
-    /// (index mezi všemi dětmi; `nil` = na konec). Počítá se mezi sourozenci stejného druhu bez přetahovaného
-    /// uzlu. `nil` = přesun na stejné místo.
-    func moveIndex(of dragged: TreeNode, before child: Int?) -> Int? {
-        let others = children.filter { $0.kind == dragged.kind && $0.rel != dragged.rel }
-        var index = others.count
+    /// Index pro `Project.move` při vložení `dragged` (uzly stejného druhu v pořadí stromu) do složky `self`
+    /// před dítě na pozici `child` (index mezi všemi dětmi, `nil` = na konec). Počítá se mezi sourozenci stejného
+    /// druhu bez přetahovaných uzlů. `nil` = pořadí by se nezměnilo.
+    func moveIndex(of dragged: [TreeNode], before child: Int?) -> Int? {
+        guard let kind = dragged.first?.kind else { return nil }
+        let rels = dragged.map(\.rel)
+        let moved = Set(rels)
+        let siblings = children.filter { $0.kind == kind }.map(\.rel)
+        var order = siblings.filter { !moved.contains($0) }
+        var index = order.count
         if let child {
-            index = children.prefix(child).filter { $0.kind == dragged.kind && $0.rel != dragged.rel }.count
+            index = children.prefix(child).filter { $0.kind == kind && !moved.contains($0.rel) }.count
         }
-        if Self.parent(of: dragged.rel) == rel,
-            children.filter({ $0.kind == dragged.kind }).firstIndex(where: { $0.rel == dragged.rel }) == index {
-            return nil
-        }
-        return index
+        order.insert(contentsOf: rels, at: index)
+        return order == siblings ? nil : index
     }
 }
