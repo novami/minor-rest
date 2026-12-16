@@ -17,13 +17,16 @@ struct MainView: View {
             sidebar
                 .navigationSplitViewColumnWidth(min: 180, ideal: 260, max: 600)
         } detail: {
-            ResponseSplit(height: responseHeight) {
+            ResponseSplit(height: responseHeight, collapsed: activeRun == nil) {
                 requestPane
             } bottom: {
-                if let tab = model.tabs.active, let run = model.runs.run(tab.id) {
+                if let tab = model.tabs.active, let run = activeRun {
                     ResponsePane(tabID: tab.id, run: run, section: tab.responseSection)
                 } else {
-                    EmptyState(title: t("response.empty"), hint: t("response.emptyHint"))
+                    Text(t("response.empty") + " · " + t("response.emptyHint"))
+                        .font(fonts.small).foregroundStyle(.secondary).lineLimit(1)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .toolbar {
@@ -58,6 +61,8 @@ struct MainView: View {
             #endif
         }
     }
+
+    private var activeRun: RunStore.Run? { model.tabs.active.flatMap { model.runs.run($0.id) } }
 
     private static func isSpecFile(_ url: URL) -> Bool {
         url.isFileURL && ["json", "yaml", "yml"].contains(url.pathExtension.lowercased())

@@ -9,6 +9,8 @@ struct VarField: NSViewRepresentable {
     @Binding var text: String
     var placeholder = ""
     var font: NSFont
+    /// `false` = buňka tabulky bez rámečku a pozadí.
+    var bordered = true
     /// Zvýšení = vzít fokus.
     var focusRequest = 0
     var onSubmit: (() -> Void)?
@@ -22,10 +24,10 @@ struct VarField: NSViewRepresentable {
         field.cell = VarFieldCell(textCell: "")
         field.isEditable = true
         field.isSelectable = true
-        field.isBordered = true
-        field.isBezeled = true
+        field.isBordered = bordered
+        field.isBezeled = bordered
         field.bezelStyle = .roundedBezel
-        field.drawsBackground = true
+        field.drawsBackground = bordered
         field.usesSingleLineMode = true
         field.lineBreakMode = .byClipping
         field.cell?.isScrollable = true

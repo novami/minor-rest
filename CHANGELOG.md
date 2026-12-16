@@ -11,6 +11,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Changed
 - The tab close button is on the left and appears on hover.
+- The interface uses the system font on every display, the monospaced font stays for URLs, values and code.
+- Request sections are a native segmented control, and the response panel is a thin bar until a request is sent.
+- The parameter and header tables have grid lines and resizable columns.
 - Auth, request settings, new project, import and project settings use native grouped forms that start at the left edge.
 - The project name in the toolbar is bold and has a folder icon.
 - The launch setting is now labelled "Open the last project and tabs on launch".
