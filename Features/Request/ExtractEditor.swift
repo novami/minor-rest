@@ -6,12 +6,12 @@ struct ExtractEditor: View {
     @Binding var rules: [Extract]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Color.clear.frame(width: 16, height: 1)
-                Text(t("kv.name")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("kv.name")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: 110, height: 1)
-                Text(t("extract.path")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("extract.path")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: 16, height: 1)
             }
             .font(fonts.small).foregroundStyle(.secondary)

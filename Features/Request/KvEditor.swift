@@ -73,14 +73,8 @@ struct KvEditor<Row: KvRow>: View {
     private var table: some View {
         VStack(spacing: 0) {
             header
-            ForEach(0..<(rows.count + (fixed ? 0 : 1)), id: \.self) { i in
-                Divider()
-                row(i)
-            }
+            ForEach(0..<(rows.count + (fixed ? 0 : 1)), id: \.self) { row($0) }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
-        .clipShape(.rect(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator))
     }
 
     private var header: some View {
@@ -98,9 +92,8 @@ struct KvEditor<Row: KvRow>: View {
     }
 
     private func headerCell(_ title: String) -> some View {
-        Text(title).lineLimit(1).padding(.horizontal, kvCellInset)
+        Text(title).lineLimit(1).padding(.horizontal, kvTextInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .overlay(alignment: .leading) { columnLine }
     }
 
     /// Tažení hranice sloupců: `first` = název | hodnota, jinak hodnota | popis.
@@ -142,9 +135,8 @@ struct KvEditor<Row: KvRow>: View {
             cell { valueField(res, ghost: ghost) }
             cell {
                 TextField("", text: res.note, prompt: ghost ? Text(noteTitle).foregroundStyle(.tertiary) : nil)
-                    .textFieldStyle(.plain)
+                    .textFieldStyle(.roundedBorder)
                     .font(fonts.ui)
-                    .padding(.horizontal, kvCellInset)
             }
             HStack {
                 if !fixed { deleteButton(i, ghost: ghost) }
@@ -162,15 +154,10 @@ struct KvEditor<Row: KvRow>: View {
                 dragging: $dragging, line: $dropLine, move: move))
     }
 
-    /// Svislá čára mezi sloupci (`Divider` by se v overlay nakreslil vodorovně).
-    private var columnLine: some View {
-        Rectangle().fill(.separator).frame(width: 1)
-    }
-
     private func cell(@ViewBuilder _ content: () -> some View) -> some View {
         content()
+            .padding(.horizontal, kvFieldGap)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .overlay(alignment: .leading) { columnLine }
     }
 
     /// Úchyt pro přetažení a přepínač zapnutí.
@@ -192,27 +179,25 @@ struct KvEditor<Row: KvRow>: View {
     @ViewBuilder
     private func nameCell(_ res: Binding<Row>, ghost: Bool) -> some View {
         if fixed {
-            Text(res.wrappedValue.name).font(fonts.code).padding(.horizontal, kvCellInset)
+            Text(res.wrappedValue.name).font(fonts.code).padding(.horizontal, kvTextInset - kvFieldGap)
         } else {
             VarField(
-                text: res.name, placeholder: ghost ? t("kv.name") : "", font: fonts.codeNSFont, bordered: false,
+                text: res.name, placeholder: ghost ? t("kv.name") : "", font: fonts.codeNSFont,
                 completions: names.isEmpty ? nil : { HeaderHints.complete($0, in: names) }
             )
-            .padding(.horizontal, kvCellInset)
         }
     }
 
     @ViewBuilder
     private func valueField(_ res: Binding<Row>, ghost: Bool) -> some View {
         if let valueCell {
-            valueCell(res, ghost).padding(.horizontal, kvCellInset)
+            valueCell(res, ghost)
         } else {
             VarField(
-                text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont, bordered: false,
+                text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont,
                 completions: valuesFor.map { fn in
                     { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
                 })
-            .padding(.horizontal, kvCellInset)
         }
     }
 
@@ -283,9 +268,11 @@ private struct KvColumns: Layout {
 }
 
 /// Řádek tabulky; `note` = třetí sloupec (popis, u multipart Content-Type).
-nonisolated private let kvRowHeight: CGFloat = 26
-/// Vnitřní odsazení textu v buňce od svislé čáry, stejné pro nadpis i všechny sloupce.
-nonisolated private let kvCellInset: CGFloat = 8
+nonisolated private let kvRowHeight: CGFloat = 28
+/// Polovina mezery mezi poli sousedních sloupců.
+nonisolated private let kvFieldGap: CGFloat = 3
+/// Odsazení nadpisu sloupce, aby lícoval s textem v poli pod ním.
+nonisolated private let kvTextInset: CGFloat = 9
 
 protocol KvRow: Equatable {
     init()

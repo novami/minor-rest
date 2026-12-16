@@ -214,7 +214,6 @@ struct RequestEditor: View {
                         rules: Binding(get: { tab.draft.extract }, set: { res in tabs.edit { $0.draft.extract = res } })
                     )
                 }
-                .padding(.horizontal, 10)
             }
         case .body, .docs:
             EmptyView()

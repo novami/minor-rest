@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- Parameter, header and form tables use rounded fields like the variables and extraction tables, which are aligned with them.
+
 ### Fixed
 - Names and values in the parameter, header and form tables no longer stick to the column line, and the hints in the empty row are dimmed.
 
