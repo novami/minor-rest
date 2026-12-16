@@ -4,7 +4,7 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
-## [0.1.10] - 2026-12-16
+## [0.2.0] - 2026-12-16
 
 ### Added
 - A plus button next to the search field in the sidebar creates a new request in the selected folder.
