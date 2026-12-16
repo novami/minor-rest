@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Fixed
+- Names and values in the parameter, header and form tables no longer stick to the column line, and the hints in the empty row are dimmed.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
