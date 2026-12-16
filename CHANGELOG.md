@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
 ### Changed
 - Parameter, header and form tables use rounded fields like the variables and extraction tables, which are aligned with them.
 
