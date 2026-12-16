@@ -1,10 +1,10 @@
 ---
-name: Chyba
-about: Něco nefunguje
+name: Bug
+about: Something does not work
 ---
 
-**Verze MinorREST a macOS:**
+**MinorREST and macOS version:**
 
-**Kroky k reprodukci:**
+**Steps to reproduce:**
 
-**Očekávané a skutečné chování:**
+**Expected and actual behavior:**
