@@ -96,7 +96,11 @@ enum AboutPanel {
             let link = base.merging([.link: url]) { $1 }
             text.append(NSAttributedString(string: "github.com/\(repo)\n", attributes: link))
         }
-        text.append(NSAttributedString(string: t("about.licenses"), attributes: base))
+        text.append(NSAttributedString(string: t("about.license") + "\n", attributes: base))
+        if let url = Bundle.main.url(forResource: "THIRD-PARTY-LICENSES", withExtension: "txt") {
+            let link = base.merging([.link: url]) { $1 }
+            text.append(NSAttributedString(string: t("about.thirdParty"), attributes: link))
+        }
         return text
     }
 }
