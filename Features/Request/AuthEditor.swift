@@ -61,18 +61,23 @@ struct AuthEditor: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Picker(t("auth.type"), selection: type) {
-                ForEach(types, id: \.self) { Text(Self.typeLabel($0)).tag($0) }
+        Form {
+            Section {
+                Picker(t("auth.type"), selection: type) {
+                    ForEach(types, id: \.self) { Text(Self.typeLabel($0)).tag($0) }
+                }
+                fields
+            } footer: {
+                if manualAuthorization && [AuthType.basic, AuthType.bearer, AuthType.oauth2].contains(auth.type) {
+                    Label(t("auth.manualHeader"), systemImage: "info.circle")
+                        .font(fonts.small).foregroundStyle(.secondary)
+                }
             }
-            .fixedSize()
-            fields
-            if manualAuthorization && [AuthType.basic, AuthType.bearer, AuthType.oauth2].contains(auth.type) {
-                Label(t("auth.manualHeader"), systemImage: "info.circle")
-                    .font(fonts.small).foregroundStyle(.secondary)
+            if type.wrappedValue == AuthType.oauth2 {
+                Section { OAuthPanel(auth: auth.oauth2 ?? OAuth2Auth(), projectID: projectID, rel: oauthRel) }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsForm()
     }
 
     static func typeLabel(_ type: String) -> String {
@@ -91,35 +96,26 @@ struct AuthEditor: View {
         case AuthType.none:
             Text(t("auth.noneHint")).foregroundStyle(.secondary)
         case AuthType.basic:
-            grid {
-                row("auth.username", field(\.basic, BasicAuth(), \.username))
-                row(
-                    "auth.password", field(\.basic, BasicAuth(), \.password), literal: auth.basic?.password,
-                    name: "password")
-            }
+            row("auth.username", field(\.basic, BasicAuth(), \.username))
+            row(
+                "auth.password", field(\.basic, BasicAuth(), \.password), literal: auth.basic?.password,
+                name: "password")
         case AuthType.bearer:
-            grid {
-                row("auth.token", field(\.bearer, BearerAuth(), \.token), literal: auth.bearer?.token, name: "token")
-                row("auth.prefix", field(\.bearer, BearerAuth(), \.prefix, placeholder: "Bearer"))
-            }
+            row("auth.token", field(\.bearer, BearerAuth(), \.token), literal: auth.bearer?.token, name: "token")
+            row("auth.prefix", field(\.bearer, BearerAuth(), \.prefix, placeholder: "Bearer"))
         case AuthType.apiKey:
-            grid {
-                row("auth.key", field(\.apiKey, APIKeyAuth(), \.key, placeholder: "X-API-Key"))
-                row("auth.value", field(\.apiKey, APIKeyAuth(), \.value), literal: auth.apiKey?.value, name: "apiKey")
-                GridRow {
-                    Text(t("auth.location")).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                    Picker(
-                        "",
-                        selection: Binding(
-                            get: { auth.apiKey?.location == "query" ? "query" : "header" },
-                            set: { val in update(\.apiKey, APIKeyAuth()) { $0.location = val } })
-                    ) {
-                        Text(t("auth.location.header")).tag("header")
-                        Text(t("auth.location.query")).tag("query")
-                    }
-                    .labelsHidden().pickerStyle(.segmented).fixedSize()
-                }
+            row("auth.key", field(\.apiKey, APIKeyAuth(), \.key, placeholder: "X-API-Key"))
+            row("auth.value", field(\.apiKey, APIKeyAuth(), \.value), literal: auth.apiKey?.value, name: "apiKey")
+            Picker(
+                t("auth.location"),
+                selection: Binding(
+                    get: { auth.apiKey?.location == "query" ? "query" : "header" },
+                    set: { val in update(\.apiKey, APIKeyAuth()) { $0.location = val } })
+            ) {
+                Text(t("auth.location.header")).tag("header")
+                Text(t("auth.location.query")).tag("query")
             }
+            .pickerStyle(.segmented)
         default:
             oauthFields
         }
@@ -132,89 +128,61 @@ struct AuthEditor: View {
     @ViewBuilder
     private var oauthFields: some View {
         let opt = auth.oauth2 ?? OAuth2Auth()
-        grid {
-            GridRow {
-                Text(t("auth.oauth.grant")).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                Picker(
-                    "",
-                    selection: Binding(
-                        get: { oauthGrant }, set: { val in update(\.oauth2, OAuth2Auth()) { $0.grantType = val } })
-                ) {
-                    ForEach([OAuthParams.clientCredentials, OAuthParams.password], id: \.self) {
-                        Text(t("auth.oauth.grant." + $0)).tag($0)
-                    }
-                }
-                .labelsHidden().fixedSize()
-            }
-            row(
-                "auth.oauth.tokenURL", field(\.oauth2, OAuth2Auth(), \.tokenURL, placeholder: "{{baseUrl}}/oauth/token")
-            )
-            row("auth.oauth.clientID", field(\.oauth2, OAuth2Auth(), \.clientID))
-            row(
-                "auth.oauth.clientSecret", field(\.oauth2, OAuth2Auth(), \.clientSecret), literal: opt.clientSecret,
-                name: "clientSecret")
-            row("auth.oauth.scope", field(\.oauth2, OAuth2Auth(), \.scope))
-            if oauthGrant == OAuthParams.password {
-                row("auth.username", field(\.oauth2, OAuth2Auth(), \.username))
-                row("auth.password", field(\.oauth2, OAuth2Auth(), \.password), literal: opt.password, name: "password")
-            }
-            GridRow {
-                Text(t("auth.oauth.clientAuth")).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                Picker(
-                    "",
-                    selection: Binding(
-                        get: { opt.clientAuth == "body" ? "body" : "header" },
-                        set: { val in update(\.oauth2, OAuth2Auth()) { $0.clientAuth = val } })
-                ) {
-                    Text(t("auth.oauth.clientAuth.header")).tag("header")
-                    Text(t("auth.oauth.clientAuth.body")).tag("body")
-                }
-                .labelsHidden().pickerStyle(.segmented).fixedSize()
-            }
-            GridRow {
-                Text(t("auth.oauth.placement")).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                Picker(
-                    "",
-                    selection: Binding(
-                        get: { opt.tokenPlacement == "query" ? "query" : "header" },
-                        set: { val in update(\.oauth2, OAuth2Auth()) { $0.tokenPlacement = val } })
-                ) {
-                    Text(t("auth.location.header")).tag("header")
-                    Text(t("auth.location.query")).tag("query")
-                }
-                .labelsHidden().pickerStyle(.segmented).fixedSize()
-            }
-            if opt.tokenPlacement != "query" {
-                row("auth.prefix", field(\.oauth2, OAuth2Auth(), \.headerPrefix, placeholder: "Bearer"))
-            }
-            GridRow {
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                Toggle(
-                    t("auth.oauth.autoRefresh"),
-                    isOn: Binding(
-                        get: { opt.autoRefresh },
-                        set: { val in update(\.oauth2, OAuth2Auth()) { $0.autoRefresh = val } }))
+        Picker(
+            t("auth.oauth.grant"),
+            selection: Binding(
+                get: { oauthGrant }, set: { val in update(\.oauth2, OAuth2Auth()) { $0.grantType = val } })
+        ) {
+            ForEach([OAuthParams.clientCredentials, OAuthParams.password], id: \.self) {
+                Text(t("auth.oauth.grant." + $0)).tag($0)
             }
         }
-        OAuthPanel(auth: opt, projectID: projectID, rel: oauthRel)
-    }
-
-    private func grid(@ViewBuilder _ rows: () -> some View) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) { rows() }
+        row("auth.oauth.tokenURL", field(\.oauth2, OAuth2Auth(), \.tokenURL, placeholder: "{{baseUrl}}/oauth/token"))
+        row("auth.oauth.clientID", field(\.oauth2, OAuth2Auth(), \.clientID))
+        row(
+            "auth.oauth.clientSecret", field(\.oauth2, OAuth2Auth(), \.clientSecret), literal: opt.clientSecret,
+            name: "clientSecret")
+        row("auth.oauth.scope", field(\.oauth2, OAuth2Auth(), \.scope))
+        if oauthGrant == OAuthParams.password {
+            row("auth.username", field(\.oauth2, OAuth2Auth(), \.username))
+            row("auth.password", field(\.oauth2, OAuth2Auth(), \.password), literal: opt.password, name: "password")
+        }
+        Picker(
+            t("auth.oauth.clientAuth"),
+            selection: Binding(
+                get: { opt.clientAuth == "body" ? "body" : "header" },
+                set: { val in update(\.oauth2, OAuth2Auth()) { $0.clientAuth = val } })
+        ) {
+            Text(t("auth.oauth.clientAuth.header")).tag("header")
+            Text(t("auth.oauth.clientAuth.body")).tag("body")
+        }
+        .pickerStyle(.segmented)
+        Picker(
+            t("auth.oauth.placement"),
+            selection: Binding(
+                get: { opt.tokenPlacement == "query" ? "query" : "header" },
+                set: { val in update(\.oauth2, OAuth2Auth()) { $0.tokenPlacement = val } })
+        ) {
+            Text(t("auth.location.header")).tag("header")
+            Text(t("auth.location.query")).tag("query")
+        }
+        .pickerStyle(.segmented)
+        if opt.tokenPlacement != "query" {
+            row("auth.prefix", field(\.oauth2, OAuth2Auth(), \.headerPrefix, placeholder: "Bearer"))
+        }
+        Toggle(
+            t("auth.oauth.autoRefresh"),
+            isOn: Binding(
+                get: { opt.autoRefresh },
+                set: { val in update(\.oauth2, OAuth2Auth()) { $0.autoRefresh = val } }))
     }
 
     @ViewBuilder
     private func row(_ key: String, _ field: some View, literal: String? = nil, name: String = "") -> some View {
-        GridRow {
-            Text(t(key)).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-            field.frame(maxWidth: 480)
-        }
+        LabeledContent(t(key)) { field.frame(maxWidth: 420) }
         if let literal, AuthApply.isLiteral(literal) {
-            GridRow {
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                LiteralWarning(projectID: projectID, value: literal, suggested: name) { newName in
-                    replaceLiteral(literal, with: "{{\(newName)}}")
-                }
+            LiteralWarning(projectID: projectID, value: literal, suggested: name) { newName in
+                replaceLiteral(literal, with: "{{\(newName)}}")
             }
         }
     }

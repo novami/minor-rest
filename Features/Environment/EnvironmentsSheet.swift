@@ -70,7 +70,7 @@ struct EnvironmentsSheet: View {
                 List(selection: $selection) {
                     ForEach(drafts) { dat in Text(dat.env.name.isEmpty ? t("envs.newName") : dat.env.name).tag(dat.id) }
                 }
-                .frame(width: 190)
+                .listStyle(.bordered)
                 HStack {
                     Button {
                         add()
@@ -93,6 +93,7 @@ struct EnvironmentsSheet: View {
                 }
                 .buttonStyle(.borderless)
             }
+            .frame(width: 190)
             if let i = selectedIndex {
                 VStack(alignment: .leading, spacing: 8) {
                     TextField(t("envs.name"), text: $drafts[i].env.name).textFieldStyle(.roundedBorder)
