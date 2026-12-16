@@ -6,6 +6,9 @@ struct AppCommands: Commands {
     let model: AppModel
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button(t("menu.about")) { AboutPanel.show() }
+        }
         CommandGroup(replacing: .appSettings) {
             Button(t("settings.title") + "…") { SettingsWindow.shared.show(model: model) }
                 .keyboardShortcut(",")
@@ -66,5 +69,34 @@ struct AppCommands: Commands {
             NSApp.sendAction(#selector(NSTextView.performTextFinderAction(_:)), to: nil, from: sender)
         }
         .keyboardShortcut(shortcut, modifiers: modifiers)
+    }
+}
+
+/// Standardní okno O aplikaci, doplněné o popis, odkaz na repozitář a licence.
+@MainActor
+enum AboutPanel {
+    static func show() {
+        // prázdná `.version` skryje závorku s číslem buildu, které je shodné s verzí
+        NSApp.orderFrontStandardAboutPanel(options: [.version: "", .credits: credits()])
+        NSApp.activate()
+    }
+
+    private static func credits() -> NSAttributedString {
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        style.paragraphSpacing = 6
+        let base: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.labelColor,
+            .paragraphStyle: style,
+        ]
+        let text = NSMutableAttributedString(string: t("app.about") + "\n", attributes: base)
+        let repo = Bundle.main.object(forInfoDictionaryKey: "MinorUpdateRepository") as? String
+        if let repo, let url = URL(string: "https://github.com/\(repo)") {
+            let link = base.merging([.link: url]) { $1 }
+            text.append(NSAttributedString(string: "github.com/\(repo)\n", attributes: link))
+        }
+        text.append(NSAttributedString(string: t("about.licenses"), attributes: base))
+        return text
     }
 }

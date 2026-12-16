@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "about.licenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licence MIT · používá Yams (MIT)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIT License · uses Yams (MIT)"
+          }
+        }
+      }
+    },
     "app.about": {
       "extractionState": "manual",
       "localizations": {
@@ -1969,6 +1986,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Value"
+          }
+        }
+      }
+    },
+    "menu.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O aplikaci MinorREST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About MinorREST"
           }
         }
       }
