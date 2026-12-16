@@ -11,10 +11,12 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Changed
 - The tab close button is on the left and appears on hover.
+- Auth, request settings, new project, import and project settings use native grouped forms that start at the left edge.
 - The project name in the toolbar is bold and has a folder icon.
 - The launch setting is now labelled "Open the last project and tabs on launch".
 
 ### Fixed
+- The environment list in the Environments window is no longer centred and detached from its buttons.
 - A project that cannot be opened on launch is no longer removed from the workspace.
 
 ## [Unreleased]

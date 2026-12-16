@@ -52,13 +52,13 @@ struct NewProjectSheet: View {
     @State private var busy = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(t("project.newTitle")).font(.headline)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(t("project.newTitle")).font(.headline).padding([.horizontal, .top], 20)
             Form {
-                TextField(t("project.name"), text: $name)
+                TextField(t("project.name"), text: $name).textFieldStyle(.roundedBorder)
                 LabeledContent(t("project.location")) {
                     HStack {
-                        Text(location.path(percentEncoded: false))
+                        Text((location.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath)
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .foregroundStyle(.secondary)
@@ -67,6 +67,9 @@ struct NewProjectSheet: View {
                     }
                 }
             }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button(t("common.cancel"), role: .cancel) { dismiss() }
@@ -75,9 +78,9 @@ struct NewProjectSheet: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || busy)
             }
+            .padding([.horizontal, .bottom], 20)
         }
-        .padding(20)
-        .frame(width: 460)
+        .frame(width: 480)
         .onAppear { location = model.settings.value.general.projectsDirectory }
     }
 

@@ -6,8 +6,9 @@ import AppKit
 /// `--quit-after-debug` pak aplikaci ukončí, `--workspace-dir <adresář>` použije jiný adresář pro
 /// `workspace.yaml` (testy nesahají na skutečný), `--section <params|body|headers|settings|docs>` výchozí záložka
 /// otevřených tabů, `--debug-edit-docs <text>` po startu přepíše dokumentaci aktivního tabu (neuložený stav),
-/// `--debug-open <import|settings>` otevře průvodce importem (`--debug-import <soubor>` načte specifikaci) nebo okno
-/// Nastavení, `--snapshot` pak uloží i ostatní okna a sheety jako `<soubor>-2.png` …,
+/// `--debug-open <import|settings|environments|project-settings|new-project>`
+/// otevře průvodce importem (`--debug-import <soubor>` načte specifikaci), okno Nastavení nebo sheet,
+/// `--snapshot` pak uloží i ostatní okna a sheety jako `<soubor>-2.png` …,
 /// `--debug-send` po startu odešle aktivní tab, `--response-mode <pretty|raw|preview>` pak přepne pohled těla,
 /// `--response-section <body|headers|cookies|timing|sent|redirects>` záložku odpovědi, `--response-filter <jsonpath>`
 /// filtr těla,
@@ -70,13 +71,16 @@ enum DebugTools {
             scheduleSnapshot(quit: args.contains("--quit-after-debug"))
         }
 
-        /// `--debug-open import` (s `--debug-import <soubor>` rovnou načte specifikaci) nebo `settings`.
+        /// `--debug-open import` (s `--debug-import <soubor>` rovnou načte specifikaci), okno nebo sheet.
         private static func scheduleOpen(_ model: AppModel, _ what: String) {
             Task {
                 try? await Task.sleep(for: .seconds(0.8))
                 switch what {
                 case "import": model.startImport(file: value("--debug-import").map { URL(fileURLWithPath: $0) })
                 case "settings": SettingsWindow.shared.show(model: model)
+                case "environments": model.openEnvironments()
+                case "project-settings": model.openScopeSettings(.project)
+                case "new-project": model.showNewProject = true
                 default: break
                 }
             }

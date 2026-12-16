@@ -95,16 +95,21 @@ struct ImportSheet: View {
                     .disabled(model.projects.active == nil)
             }
             if session.target == .newProject {
-                TextField(t("project.name"), text: $session.name)
+                TextField(t("project.name"), text: $session.name).textFieldStyle(.roundedBorder)
                 LabeledContent(t("project.location")) {
                     HStack {
-                        Text(session.location.path(percentEncoded: false)).lineLimit(1).truncationMode(.middle)
+                        Text((session.location.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath)
+                            .lineLimit(1).truncationMode(.middle)
                             .foregroundStyle(.secondary)
                         Button(t("project.changeLocation"), action: pickLocation)
                     }
                 }
             }
         }
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, -20)
         .disabled(session.busy)
     }
 

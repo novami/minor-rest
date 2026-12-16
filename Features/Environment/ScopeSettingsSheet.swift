@@ -71,14 +71,12 @@ struct ScopeSettingsSheet: View {
                         KvEditor(rows: $draft.headers, names: HeaderHints.names, valuesFor: HeaderHints.values(for:))
                     }
                 case .auth:
-                    ScrollView {
-                        AuthEditor(
-                            auth: $draft.auth, scope: isProject ? .project : .folder, projectID: projectID,
-                            inherited: inheritedAuth,
-                            manualAuthorization: draft.headers.contains {
-                                $0.enabled && $0.name.caseInsensitiveCompare("Authorization") == .orderedSame
-                            }, oauthRel: oauthRel)
-                    }
+                    AuthEditor(
+                        auth: $draft.auth, scope: isProject ? .project : .folder, projectID: projectID,
+                        inherited: inheritedAuth,
+                        manualAuthorization: draft.headers.contains {
+                            $0.enabled && $0.name.caseInsensitiveCompare("Authorization") == .orderedSame
+                        }, oauthRel: oauthRel)
                 case .http:
                     projectHTTP
                 }
@@ -107,16 +105,20 @@ struct ScopeSettingsSheet: View {
     }
 
     private var projectHTTP: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+        Form {
+            Section {
                 TextField(t("project.name"), text: $draft.name).textFieldStyle(.roundedBorder)
                 TextField(t("scope.description"), text: $draft.description, axis: .vertical)
                     .textFieldStyle(.roundedBorder).lineLimit(1...4)
+                Toggle(t("scope.ignoreResponses"), isOn: $draft.ignoreResponsesInGit)
+            }
+            Section {
+                SettingsRows(settings: $draft.settings, inherited: .builtin)
+            } footer: {
                 Text(t("scope.httpHint")).font(fonts.small).foregroundStyle(.secondary)
-                SettingsEditor(settings: $draft.settings, inherited: .builtin)
-                Toggle(t("scope.ignoreResponses"), isOn: $draft.ignoreResponsesInGit).toggleStyle(.checkbox)
             }
         }
+        .settingsForm()
     }
 
     /// Koncept bez prázdných řádků.
