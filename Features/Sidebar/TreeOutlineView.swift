@@ -21,6 +21,7 @@ struct TreeOutlineView: NSViewRepresentable {
         outline.rowSizeStyle = .custom
         outline.floatsGroupRows = false
         outline.allowsEmptySelection = true
+        outline.allowsMultipleSelection = true
         outline.autoresizesOutlineColumn = false
         let column = NSTableColumn(identifier: .init("name"))
         column.resizingMask = .autoresizingMask
@@ -109,14 +110,26 @@ struct TreeOutlineView: NSViewRepresentable {
                 outline.deselectAll(nil)
                 return
             }
-            outline.selectRowIndexes([row], byExtendingSelection: false)
+            var rows = IndexSet(integer: row)
+            if store.selected.contains(rel) {
+                for other in store.selected {
+                    if let item = self.item(other), case let val = outline.row(forItem: item), val >= 0 {
+                        rows.insert(val)
+                    }
+                }
+            }
+            outline.selectRowIndexes(rows, byExtendingSelection: false)
             outline.scrollRowToVisible(row)
         }
 
         var selectedRel: String? {
             guard let outline, outline.selectedRow >= 0 else { return nil }
-            return (outline.item(atRow: outline.selectedRow) as? TreeItem)?.node.rel
+            return rel(atRow: outline.selectedRow)
         }
+
+        var selectedRels: [String] { outline?.selectedRowIndexes.compactMap(rel(atRow:)) ?? [] }
+
+        private func rel(atRow row: Int) -> String? { (outline?.item(atRow: row) as? TreeItem)?.node.rel }
 
         // MARK: Data source
 
@@ -148,8 +161,26 @@ struct TreeOutlineView: NSViewRepresentable {
             ceil(font.boundingRectForFont.height) + 6
         }
 
+        /// Víc řádků najednou jen pro requesty ze stejné složky, jako má dosavadní výběr.
+        func outlineView(
+            _ outlineView: NSOutlineView, selectionIndexesForProposedSelection proposed: IndexSet
+        ) -> IndexSet {
+            guard proposed.count > 1 else { return proposed }
+            let current = outlineView.selectedRow
+            guard let anchor = proposed.contains(current) ? current : proposed.first,
+                let first = outlineView.item(atRow: anchor) as? TreeItem, first.node.kind == .request
+            else { return outlineView.selectedRowIndexes }
+            let folder = TreeNode.parent(of: first.node.rel)
+            return proposed.filteredIndexSet { row in
+                guard let node = (outlineView.item(atRow: row) as? TreeItem)?.node else { return false }
+                return node.kind == .request && TreeNode.parent(of: node.rel) == folder
+            }
+        }
+
         func outlineViewSelectionDidChange(_ notification: Notification) {
             guard !restoring else { return }
+            let rels = selectedRels
+            store.multiSelection = rels.count > 1 ? rels : []
             store.selection = selectedRel
         }
 
@@ -178,9 +209,9 @@ struct TreeOutlineView: NSViewRepresentable {
             proposedChildIndex index: Int
         ) -> NSDragOperation {
             pendingDrop = nil
-            guard !store.filtering, let rel = info.draggingPasteboard.string(forType: .treeRel),
-                let dragged = store.node(rel), let root
-            else { return [] }
+            let rels = info.draggingPasteboard.pasteboardItems?.compactMap { $0.string(forType: .treeRel) } ?? []
+            let nodes = rels.compactMap(store.node)
+            guard !store.filtering, let dragged = nodes.first, nodes.count == rels.count, let root else { return [] }
             var target = item as? TreeItem
             var child: Int? = index < 0 ? nil : index
             if let txt = target, txt.node.kind == .request {
@@ -195,10 +226,10 @@ struct TreeOutlineView: NSViewRepresentable {
                 child = dragged.kind == .folder ? min(cur, folders) : max(cur, folders)
             }
             let dest = parent.node.rel
-            if dragged.kind == .folder && (dest == rel || dest.hasPrefix(rel + "/")) { return [] }
-            guard let moveIndex = parent.node.moveIndex(of: dragged, before: child) else { return [] }
+            if dragged.kind == .folder && (dest == dragged.rel || dest.hasPrefix(dragged.rel + "/")) { return [] }
+            guard let moveIndex = parent.node.moveIndex(of: nodes, before: child) else { return [] }
             outlineView.setDropItem(target, dropChildIndex: child ?? NSOutlineViewDropOnItemIndex)
-            pendingDrop = PendingDrop(rel: rel, parent: dest, index: moveIndex)
+            pendingDrop = PendingDrop(rels: rels, parent: dest, index: moveIndex)
             return .move
         }
 
@@ -208,7 +239,7 @@ struct TreeOutlineView: NSViewRepresentable {
         ) -> Bool {
             guard let drop = pendingDrop else { return false }
             pendingDrop = nil
-            Task { await store.move(drop.rel, to: drop.parent, index: drop.index) }
+            Task { await store.move(drop.rels, to: drop.parent, index: drop.index) }
             return true
         }
 
@@ -239,7 +270,22 @@ struct TreeOutlineView: NSViewRepresentable {
             }
             add("tree.newRequest") { [store] in Task { await store.createRequest(near: rel) } }
             add("tree.newFolder") { [store] in Task { await store.createFolder(near: rel) } }
-            guard let rel else { return menu }
+            let sortMenu = store.filtering ? nil : sortItem(store.targetFolder(for: rel))
+            guard let rel else {
+                if let sortMenu {
+                    menu.addItem(.separator())
+                    menu.addItem(sortMenu)
+                }
+                return menu
+            }
+            let selected = selectedRels
+            if selected.count > 1 {
+                menu.addItem(.separator())
+                if let sortMenu { menu.addItem(sortMenu) }
+                let title = t("tree.deleteMany", ["count": String(selected.count)])
+                menu.addItem(ActionMenuItem(title: title) { [store] in Task { await store.delete(selected) } })
+                return menu
+            }
             menu.addItem(.separator())
             add("tree.rename") { [weak self] in self?.beginEditing(rel) }
             add("tree.duplicate") { [store] in Task { await store.duplicate(rel) } }
@@ -251,9 +297,21 @@ struct TreeOutlineView: NSViewRepresentable {
                 add("tree.settings") { [store] in store.openSettings(rel) }
             }
             add("tree.reveal") { [store] in Task { await store.reveal(rel) } }
+            if let sortMenu { menu.addItem(sortMenu) }
             menu.addItem(.separator())
-            add("tree.delete") { [store] in Task { await store.delete(rel) } }
+            add("tree.delete") { [store] in Task { await store.delete([rel]) } }
             return menu
+        }
+
+        /// Podmenu jednorázového seřazení obsahu složky.
+        private func sortItem(_ folder: String) -> NSMenuItem {
+            let item = NSMenuItem(title: t("tree.sort"), action: nil, keyEquivalent: "")
+            let sub = NSMenu()
+            for (key, order) in [("tree.sortByName", SortKey.name), ("tree.sortByMethod", .method)] {
+                sub.addItem(ActionMenuItem(title: t(key)) { [store] in Task { await store.sort(folder, by: order) } })
+            }
+            item.submenu = sub
+            return item
         }
 
         // MARK: Inline přejmenování
@@ -396,7 +454,9 @@ final class TreeOutline: NSOutlineView {
         switch event.keyCode {
         case 36, 76: cur.activate(rel)  // Return, Enter
         case 120: if let rel, !rel.isEmpty { cur.beginEditing(rel) }  // F2
-        case 51 where cmd, 117: Task { await cur.store.delete(rel) }  // Cmd+Backspace, Delete (fwd)
+        case 51 where cmd, 117:  // Cmd+Backspace, Delete (fwd)
+            let rels = cur.selectedRels
+            Task { await cur.store.delete(rels) }
         default: super.keyDown(with: event)
         }
     }
@@ -404,7 +464,11 @@ final class TreeOutline: NSOutlineView {
     override func menu(for event: NSEvent) -> NSMenu? {
         guard let cur = coordinator else { return nil }
         let row = self.row(at: convert(event.locationInWindow, from: nil))
-        if row >= 0 { selectRowIndexes([row], byExtendingSelection: false) } else { deselectAll(nil) }
+        if row < 0 {
+            deselectAll(nil)
+        } else if !selectedRowIndexes.contains(row) {
+            selectRowIndexes([row], byExtendingSelection: false)
+        }
         return cur.menu(for: row >= 0 ? (item(atRow: row) as? TreeItem)?.node.rel : nil)
     }
 }
@@ -430,7 +494,7 @@ nonisolated final class ActionMenuItem: NSMenuItem {
 
 /// Cíl právě probíhajícího přetažení v outline.
 private struct PendingDrop {
-    let rel: String
+    let rels: [String]
     let parent: String
     let index: Int
 }

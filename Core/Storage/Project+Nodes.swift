@@ -132,23 +132,50 @@ nonisolated extension Project {
 
     /// Přesune položku do složky `target` na pozici `index` mezi sourozenci stejného druhu.
     func move(_ rel: String, to target: String, index: Int) throws -> TreeNode {
+        try move([rel], to: target, index: index)[0]
+    }
+
+    /// Přesune položky stejného druhu najednou. V cíli zůstanou za sebou v pořadí `rels` od pozice `index`
+    /// (počítáno mezi ostatními sourozenci). Vše se ověří před prvním přesunem.
+    func move(_ rels: [String], to target: String, index: Int) throws -> [TreeNode] {
         try locked {
             try writable()
-            try requireNode(rel)
             try requireFolder(target)
-            let kind = RelPath.kind(rel)
-            if kind == .folder && (target == rel || target.hasPrefix(rel + "/")) {
-                throw CoreError(.moveIntoSelf, rel)
+            guard let first = rels.first else { return [] }
+            let kind = RelPath.kind(first)
+            for rel in rels {
+                try requireNode(rel)
+                if RelPath.kind(rel) != kind { throw CoreError(.pathInvalid, rel) }
+                if kind == .folder && (target == rel || target.hasPrefix(rel + "/")) {
+                    throw CoreError(.moveIntoSelf, rel)
+                }
             }
-            let oldParent = RelPath.parent(rel)
-            var newRel = rel
-            if oldParent != target {
-                newRel = try freeRel(parent: target, slug: RelPath.slug(rel), kind: kind)
-                try move(from: rel, to: newRel)
-                try renumber(oldParent, kind: kind)
+            var moved: [String] = []
+            var oldParents: Set<String> = []
+            for rel in rels {
+                let oldParent = RelPath.parent(rel)
+                var newRel = rel
+                if oldParent != target {
+                    newRel = try freeRel(parent: target, slug: RelPath.slug(rel), kind: kind)
+                    try move(from: rel, to: newRel)
+                    oldParents.insert(oldParent)
+                }
+                moved.append(newRel)
             }
-            try renumber(target, kind: kind, place: newRel, at: index)
-            return try node(newRel, deep: true)
+            for parent in oldParents { try renumber(parent, kind: kind) }
+            try renumber(target, kind: kind, place: moved, at: index)
+            return try moved.map { try node($0, deep: true) }
+        }
+    }
+
+    /// Jednorázově přeřadí přímý obsah složky (`""` = kořen) a pořadí uloží do `seq`. Podle názvu
+    /// se řadí podsložky i requesty (každé zvlášť), podle metody jen requesty.
+    func sort(_ folder: String, by key: SortKey) throws {
+        try locked {
+            try writable()
+            try requireFolder(folder)
+            if key == .name { try writeOrder(key.sorted(try siblings(folder, kind: .folder))) }
+            try writeOrder(key.sorted(try siblings(folder, kind: .request)))
         }
     }
 
@@ -173,7 +200,7 @@ nonisolated extension Project {
             }
             let sibs = try siblings(parent, kind: kind)
             let index = (sibs.firstIndex { $0.rel == rel }).map { $0 + 1 } ?? sibs.count
-            try renumber(parent, kind: kind, place: newRel, at: index)
+            try renumber(parent, kind: kind, place: [newRel], at: index)
             return try node(newRel, deep: true)
         }
     }
@@ -249,14 +276,17 @@ nonisolated extension Project {
         }
     }
 
-    /// Přečísluje sourozence 1..n (volitelně s `place` vloženým na `index`); zapíše jen změněné.
-    func renumber(_ parent: String, kind: TreeNode.Kind, place: String = "", at index: Int = 0) throws {
+    /// Přečísluje sourozence 1..n (volitelně s `place` vloženými od `index`), zapíše jen změněné.
+    func renumber(_ parent: String, kind: TreeNode.Kind, place: [String] = [], at index: Int = 0) throws {
         var sibs = try siblings(parent, kind: kind)
-        if !place.isEmpty, let i = sibs.firstIndex(where: { $0.rel == place }) {
-            let moved = sibs.remove(at: i)
-            sibs.insert(moved, at: min(max(index, 0), sibs.count))
-        }
-        for (i, num) in sibs.enumerated() where num.error.isEmpty && num.seq != i + 1 {
+        let placed = place.compactMap { rel in sibs.first { $0.rel == rel } }
+        sibs.removeAll { place.contains($0.rel) }
+        sibs.insert(contentsOf: placed, at: min(max(index, 0), sibs.count))
+        try writeOrder(sibs)
+    }
+
+    private func writeOrder(_ nodes: [TreeNode]) throws {
+        for (i, num) in nodes.enumerated() where num.error.isEmpty && num.seq != i + 1 {
             try update(num.rel) { _, seq in seq = i + 1 }
         }
     }

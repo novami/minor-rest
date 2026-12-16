@@ -9,6 +9,13 @@ final class TreeStore {
     /// Zvyšuje se při každém načtení stromu (signál pro `TreeOutlineView`).
     private(set) var version = 0
     var selection: String?
+    /// Vícenásobný výběr requestů z jedné složky (prázdné, když je vybraná nejvýš jedna položka).
+    var multiSelection: [String] = []
+    /// Označené položky: vícenásobný výběr, pokud obsahuje `selection`, jinak jen ta.
+    var selected: [String] {
+        guard let selection else { return [] }
+        return multiSelection.contains(selection) ? multiSelection : [selection]
+    }
     /// Uzel, jehož název má view po načtení otevřít k editaci.
     var pendingEdit: String?
     /// Filtr stromu (prázdný = celý strom); během filtru je vše rozbalené a DnD vypnutý.
@@ -40,6 +47,7 @@ final class TreeStore {
     func load(_ id: String) async {
         if id != projectID {
             selection = nil
+            multiSelection = []
             pendingEdit = nil
             query = ""
         }
@@ -127,17 +135,26 @@ final class TreeStore {
         }
     }
 
-    /// Přesun do složky `parent` na `index` mezi sourozenci stejného druhu.
-    func move(_ rel: String, to parent: String, index: Int) async {
-        guard let old = node(rel) else { return }
+    /// Přesun uzlů stejného druhu do složky `parent` na `index` mezi ostatními sourozenci.
+    func move(_ rels: [String], to parent: String, index: Int) async {
+        let old = rels.compactMap(node)
+        guard !old.isEmpty, old.count == rels.count else { return }
         await perform { project in
-            let num = try project.move(rel, to: parent, index: index)
-            if old.kind == .folder { self.replaceExpandedPrefix(rel, with: num.rel) }
+            let moved = try project.move(rels, to: parent, index: index)
             if !parent.isEmpty { self.setExpanded(parent, true) }
-            if let str = self.selection, str == rel || str.hasPrefix(rel + "/") {
-                self.selection = num.rel + str.dropFirst(rel.count)
+            for (from, to) in zip(old, moved) {
+                if from.kind == .folder { self.replaceExpandedPrefix(from.rel, with: to.rel) }
+                if let str = self.selection, str == from.rel || str.hasPrefix(from.rel + "/") {
+                    self.selection = to.rel + str.dropFirst(from.rel.count)
+                }
             }
+            self.multiSelection = moved.count > 1 ? moved.map(\.rel) : []
         }
+    }
+
+    /// Jednorázové seřazení obsahu složky, výběr zůstane (cesty se nemění).
+    func sort(_ folder: String, by key: SortKey) async {
+        await perform { project in try project.sort(folder, by: key) }
     }
 
     func duplicate(_ rel: String?) async {
@@ -148,21 +165,27 @@ final class TreeStore {
         }
     }
 
-    /// Smaže po potvrzení (`NSAlert`) do Koše.
-    func delete(_ rel: String?) async {
-        guard let rel, !rel.isEmpty, let num = node(rel) else { return }
+    /// Smaže po jednom potvrzení (`NSAlert`) do Koše.
+    func delete(_ rels: [String]) async {
+        let nodes = rels.filter { !$0.isEmpty }.compactMap(node)
+        guard let first = nodes.first else { return }
         let alert = NSAlert()
         alert.messageText = t("tree.deleteTitle")
-        alert.informativeText = t(
-            num.kind == .folder ? "tree.deleteFolderMessage" : "tree.deleteRequestMessage",
-            ["name": num.name])
+        alert.informativeText =
+            nodes.count > 1
+            ? t("tree.deleteManyMessage", ["count": String(nodes.count)])
+            : t(
+                first.kind == .folder ? "tree.deleteFolderMessage" : "tree.deleteRequestMessage",
+                ["name": first.name])
         alert.addButton(withTitle: t("tree.delete")).hasDestructiveAction = true
         alert.addButton(withTitle: t("common.cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         await perform { project in
-            try project.delete(rel)
-            self.replaceExpandedPrefix(rel, with: nil)
-            if let str = self.selection, str == rel || str.hasPrefix(rel + "/") { self.selection = nil }
+            for rel in nodes.map(\.rel) {
+                try project.delete(rel)
+                self.replaceExpandedPrefix(rel, with: nil)
+                if let str = self.selection, str == rel || str.hasPrefix(rel + "/") { self.selection = nil }
+            }
         }
     }
 

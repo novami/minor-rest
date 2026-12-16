@@ -6,8 +6,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Added
 - A plus button next to the search field in the sidebar creates a new request in the selected folder.
+- Several requests from one folder can be selected (⌘ or ⇧ click) and moved or deleted at once.
+- The sidebar context menu sorts a folder's content once, by name or by request method.
 
 ### Changed
+- The tab close button is on the left and appears on hover.
 - The project name in the toolbar is bold and has a folder icon.
 - The launch setting is now labelled "Open the last project and tabs on launch".
 

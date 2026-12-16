@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Lišta tabů aktivního projektu: metoda, název ze stromu, tečka = neuloženo (při najetí ×), + = nový request.
+/// Lišta tabů aktivního projektu: × vlevo (jen při najetí, jinak tečka = neuloženo), metoda, název, + = nový request.
 struct TabBar: View {
     @Environment(AppModel.self) private var model
     @Environment(\.appFonts) private var fonts
@@ -40,10 +40,6 @@ private struct TabItem: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(tab.draft.method)
-                .font(.system(size: max(fonts.size - 3, 9), weight: .bold, design: .monospaced))
-                .foregroundStyle(methodColor(tab.draft.method))
-            Text(name).lineLimit(1).truncationMode(.tail)
             Button {
                 Task { await model.tabs.close(tab.id) }
             } label: {
@@ -59,11 +55,15 @@ private struct TabItem: View {
             }
             .buttonStyle(.borderless)
             .foregroundStyle(.secondary)
-            .opacity(hover || active || tab.dirty ? 1 : 0)
+            .opacity(hover || tab.dirty ? 1 : 0)
             .help(t("tabs.close"))
+            Text(tab.draft.method)
+                .font(.system(size: max(fonts.size - 3, 9), weight: .bold, design: .monospaced))
+                .foregroundStyle(methodColor(tab.draft.method))
+            Text(name).lineLimit(1).truncationMode(.tail)
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 4)
+        .padding(.leading, 4)
+        .padding(.trailing, 10)
         .frame(maxWidth: 220, maxHeight: .infinity)
         .background(active ? Color(nsColor: .controlBackgroundColor) : .clear)
         .overlay(alignment: .bottom) {
