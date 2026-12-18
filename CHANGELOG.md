@@ -4,6 +4,10 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- A project whose folder was moved or deleted stays in the project list as not found, where it can be located at its new place or removed.
+- Project settings show the project folder and can move it.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

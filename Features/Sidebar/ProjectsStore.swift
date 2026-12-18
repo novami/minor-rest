@@ -14,8 +14,9 @@ final class ProjectsStore {
     @ObservationIgnored private let toasts: ToastCenter
     @ObservationIgnored private var watcher: ProjectWatcher?
     @ObservationIgnored private var watched: Set<String> = []
-    /// Cesty, které při startu nešly otevřít. Ve workspace zůstávají, příští start je zkusí znovu.
-    @ObservationIgnored private var unavailable: [String] = []
+    /// Cesty, které při startu nešly otevřít (smazané, přesunuté, nečitelné). Ve workspace zůstávají,
+    /// uživatel je může najít na novém místě nebo odebrat.
+    private(set) var unavailable: [String] = []
     /// Změna souborů projektu na disku (volá se na hlavním vlákně).
     @ObservationIgnored var onDiskChange: ((String, [String]?) -> Void)?
 
@@ -48,9 +49,8 @@ final class ProjectsStore {
             } catch {
                 AppLog.app.error(
                     "projekt \(path, privacy: .public) nelze otevřít: \(error.localizedDescription, privacy: .public)")
-                // Smazaný adresář ze seznamu vypadne, jinak by hlášení nešlo odstranit.
+                unavailable.append(path)
                 if FileManager.default.fileExists(atPath: path) {
-                    unavailable.append(path)
                     toasts.show(t("project.restoreFailed", ["path": path]), isError: true, seconds: 8)
                 }
             }
@@ -90,14 +90,68 @@ final class ProjectsStore {
         }
     }
 
-    /// Výběr adresáře; adresář bez projektu nabídne založit (název = název adresáře).
-    func openDirectory() async {
+    private func chooseDirectory(prompt: String) -> URL? {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = t("project.open").replacingOccurrences(of: "…", with: "")
-        guard panel.runModal() == .OK, let dir = panel.url else { return }
+        panel.prompt = prompt.replacingOccurrences(of: "…", with: "")
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    /// Najde nenalezený projekt na novém místě (adresář s `minorrest.yaml`); zůstanou mu taby i prostředí.
+    func relocate(_ oldPath: String) async {
+        guard let dir = chooseDirectory(prompt: t("project.locate")) else { return }
+        guard Project.isProjectDir(dir) else {
+            toasts.show(t("project.notProjectDir", ["path": dir.path]), isError: true, seconds: 6)
+            return
+        }
+        do {
+            guard allow(dir) else { return }
+            let project = try await open(dir)
+            unavailable.removeAll { $0 == oldPath }
+            await sync(activate: project.info.id)
+        } catch {
+            toasts.show(errorText(error), isError: true, seconds: 5)
+        }
+    }
+
+    /// Odebere nenalezený projekt ze seznamu (soubory na disku se nemění).
+    func forget(_ path: String) async {
+        unavailable.removeAll { $0 == path }
+        await sync(activate: nil)
+    }
+
+    /// Přesune adresář projektu do `parent` a znovu ho otevře; při chybě zůstane na původním místě.
+    func move(_ id: String, toParent parent: URL) async -> Bool {
+        guard let info = list.first(where: { $0.id == id }) else { return false }
+        let src = URL(fileURLWithPath: info.path)
+        let dest = parent.appending(path: src.lastPathComponent, directoryHint: .isDirectory).standardizedFileURL
+        guard dest.path != src.path else { return true }
+        guard !dest.path.hasPrefix(src.path + "/"), !FileManager.default.fileExists(atPath: dest.path) else {
+            toasts.show(t("project.moveExists", ["path": dest.path]), isError: true, seconds: 6)
+            return false
+        }
+        watcher?.remove(id: id)
+        watched.remove(id)
+        try? await registry.close(id)
+        do {
+            try FileManager.default.moveItem(at: src, to: dest)
+            _ = allow(dest)
+            _ = try await open(dest)
+            await sync(activate: id)
+            return true
+        } catch {
+            toasts.show(errorText(error), isError: true, seconds: 6)
+            _ = try? await registry.open(src)
+            await sync(activate: id)
+            return false
+        }
+    }
+
+    /// Výběr adresáře; adresář bez projektu nabídne založit (název = název adresáře).
+    func openDirectory() async {
+        guard let dir = chooseDirectory(prompt: t("project.open")) else { return }
         do {
             let project: Project
             if Project.isProjectDir(dir) {
