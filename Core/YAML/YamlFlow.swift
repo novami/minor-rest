@@ -76,6 +76,9 @@ nonisolated extension YamlReader {
     }
 
     private mutating func parseFlowNode() throws -> YamlTree {
+        try enterNode()
+        defer { depth -= 1 }
+        work += 1
         guard let ch = byte(row, col) else { throw error("neukončená flow kolekce") }
         switch ch {
         case Self.openSquare, Self.openCurly:
@@ -115,6 +118,10 @@ nonisolated extension YamlReader {
             }
             let breaks = skipFlowSpace()
             if breaks == 0 || flowStops(at: col) { break }
+            // Uvozovka na novém řádku bývá JSON s komentářem `//`, nejde o pokračování skaláru
+            if byte(row, col) == Self.doubleQuote || byte(row, col) == Self.singleQuote {
+                throw error("uvozovka na novém řádku ve flow kolekci")
+            }
             text += breaks == 1 ? " " : String(repeating: "\n", count: breaks - 1)
         }
         return .scalar(text, .plain)

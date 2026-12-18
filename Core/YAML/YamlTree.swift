@@ -57,8 +57,8 @@ nonisolated extension YamlTree {
         }
     }
 
-    /// Celé číslo v desítkové, šestnáctkové (0x), osmičkové (0o nebo 0 na začátku) a dvojkové (0b) soustavě.
-    /// Podtržítka se ignorují. Sexagesimální zápis (`1:30`) zatím není podporován.
+    /// Celé číslo v desítkové, šestnáctkové (0x), osmičkové (0o nebo 0 na začátku), dvojkové (0b)
+    /// nebo sexagesimální (`1:30` = 90) soustavě. Podtržítka se ignorují.
     var int: Int? {
         guard let text = plainText?.filter({ $0 != "_" }) else { return nil }
         if text == "0" || text == "+0" || text == "-0" { return 0 }
@@ -69,22 +69,58 @@ nonisolated extension YamlTree {
             sign = body.hasPrefix("-") ? "-" : ""
             body = body.dropFirst()
         }
+        if body.contains(":") {
+            return Self.sexagesimalInt(body).map { sign == "-" ? 0 - $0 : $0 }
+        }
         for (prefix, radix) in [("0x", 16), ("0b", 2), ("0o", 8), ("0", 8)] where body.hasPrefix(prefix) {
             return Int(sign + body.dropFirst(prefix.count), radix: radix)
         }
         return Int(sign + body, radix: 10)
     }
 
-    /// Desetinné číslo včetně `.inf`, `-.inf` a `.nan`. Podtržítka se ignorují.
-    /// Sexagesimální zápis zatím není podporován.
+    /// Desetinné číslo včetně `.inf`, `-.inf`, `.nan` a sexagesimálního zápisu (`1:30.5`). Podtržítka se ignorují.
     var float: Double? {
         guard let text = plainText else { return nil }
         switch text.lowercased() {
         case ".inf", "+.inf": return .infinity
         case "-.inf": return -.infinity
         case ".nan": return .nan
-        default: return Double(text.filter { $0 != "_" })
+        default:
+            let clean = text.filter { $0 != "_" }
+            guard clean.contains(":") else { return Double(clean) }
+            var body = Substring(clean)
+            var sign = 1.0
+            if body.hasPrefix("-") || body.hasPrefix("+") {
+                sign = body.hasPrefix("-") ? -1 : 1
+                body = body.dropFirst()
+            }
+            return Self.sexagesimal(body).map { sign * $0 }
         }
+    }
+
+    /// Hodnota `a:b:c` jako `(a * 60 + b) * 60 + c`. Každá část musí být nezáporné číslo.
+    private static func sexagesimalInt(_ body: Substring) -> Int? {
+        var total = 0
+        for part in body.split(separator: ":", omittingEmptySubsequences: false) {
+            guard !part.isEmpty, part.allSatisfy({ $0.isASCII && $0.isNumber }), let digit = Int(part) else {
+                return nil
+            }
+            let (scaled, overflow) = total.multipliedReportingOverflow(by: 60)
+            let (sum, addOverflow) = scaled.addingReportingOverflow(digit)
+            guard !overflow && !addOverflow else { return nil }
+            total = sum
+        }
+        return total
+    }
+
+    /// Stejné jako `sexagesimalInt`, jen s desetinnými částmi (poslední část smí být `30.5`).
+    private static func sexagesimal(_ body: Substring) -> Double? {
+        var total = 0.0
+        for part in body.split(separator: ":", omittingEmptySubsequences: false) {
+            guard let digit = Double(part), digit >= 0 else { return nil }
+            total = total * 60 + digit
+        }
+        return total
     }
 
     private var plainText: String? {

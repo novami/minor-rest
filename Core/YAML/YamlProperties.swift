@@ -1,6 +1,8 @@
 nonisolated struct YamlProperties: Sendable, Equatable {
     var anchor: String?
     var tag: String?
+    /// Hodnota `work` před kotvou, podle rozdílu se počítá cena rozvinutí kotvy.
+    var mark = 0
 }
 
 nonisolated extension YamlReader {
@@ -8,7 +10,7 @@ nonisolated extension YamlReader {
 
     /// Kotvy `&name` a tagy `!...` před uzlem. Kurzor skončí na prvním znaku za mezerami.
     mutating func readProperties() throws -> YamlProperties {
-        var props = YamlProperties()
+        var props = YamlProperties(mark: work)
         while let ch = byte(row, col), ch == Self.amp || ch == Self.bang {
             let start = col
             col += 1
@@ -36,6 +38,7 @@ nonisolated extension YamlReader {
         }
         if let anchor = props.anchor {
             anchors[anchor] = result
+            anchorCost[anchor] = work - props.mark
         }
         return result
     }
@@ -52,6 +55,10 @@ nonisolated extension YamlReader {
         guard let tree = anchors[name] else {
             throw error("neexistující alias \(name)", col: start)
         }
+        work += anchorCost[name] ?? 0
+        guard work <= workLimit else {
+            throw error("rozvinutí aliasů překročilo limit \(workLimit) uzlů", col: start)
+        }
         return tree
     }
 
@@ -67,13 +74,11 @@ nonisolated extension YamlReader {
     /// Výsledné klíče mapy. Explicitní klíče mají přednost, z klíčů `<<` zůstává poslední výskyt.
     static func mergeKeys(_ merged: [YPair], explicit: [YPair]) -> [YPair] {
         guard !merged.isEmpty else { return explicit }
-        let explicitKeys = Set(explicit.map(\.key))
+        var seen = Set(explicit.map(\.key))
         var kept: [YPair] = []
-        for (index, pair) in merged.enumerated() where !explicitKeys.contains(pair.key) {
-            if !merged[(index + 1)...].contains(where: { $0.key == pair.key }) {
-                kept.append(pair)
-            }
+        for pair in merged.reversed() where seen.insert(pair.key).inserted {
+            kept.append(pair)
         }
-        return kept + explicit
+        return kept.reversed() + explicit
     }
 }

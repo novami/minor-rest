@@ -10,6 +10,7 @@ nonisolated struct YamlReader {
     static let plus: UInt8 = 0x2B
     static let dash: UInt8 = 0x2D
     static let dot: UInt8 = 0x2E
+    static let percent: UInt8 = 0x25
     static let colon: UInt8 = 0x3A
     static let hash: UInt8 = 0x23
     static let doubleQuote: UInt8 = 0x22
@@ -30,10 +31,23 @@ nonisolated struct YamlReader {
     var col = 0
     /// Kotvené hodnoty už přečtené části dokumentu. Alias dostává jejich kopii.
     var anchors: [String: YamlTree] = [:]
+    /// Počet uzlů, které kotva představuje při rozvinutí (včetně vnořených aliasů).
+    var anchorCost: [String: Int] = [:]
+    /// Aktuální hloubka vnoření uzlů.
+    var depth = 0
+    /// Práce parseru: načtené uzly plus uzly přidané rozvinutím aliasů.
+    var work = 0
+    let workLimit: Int
+
+    /// Mez hloubky. Blokové vnoření při 512 úrovních přetekla zásobník vlákna 512 KB (měřeno, asi 270 úrovní),
+    /// proto 128 s rezervou. Reálné dokumenty mají hloubku v jednotkách až desítkách.
+    static let maxDepth = 128
 
     init(text: String) {
         var data = Array(text.utf8)
         if data.starts(with: [0xEF, 0xBB, 0xBF]) { data.removeFirst(3) }
+        // Limit práce: nejméně milion uzlů, u velkých vstupů dva uzly na bajt
+        workLimit = max(1_000_000, 2 * data.count)
         var ranges: [Range<Int>] = []
         var start = 0
         for (index, ch) in data.enumerated() where ch == YamlReader.lf {
@@ -90,13 +104,34 @@ nonisolated struct YamlReader {
         bytes[lines[rowIndex]].allSatisfy { $0 == Self.space || $0 == Self.tab }
     }
 
-    /// Chyba s pozicí. Sloupec se počítá ve znacích, ne v bajtech.
+    /// Chyba s pozicí. Sloupec se počítá ve znacích, ne v bajtech. Za zprávou je úryvek řádku (max 60 znaků).
     func error(_ message: String, row rowIndex: Int? = nil, col column: Int? = nil) -> CoreError {
         let line = min(rowIndex ?? row, lines.count - 1)
         let range = lines[line]
         let offset = min(column ?? col, range.count)
         let prefix = Self.text(bytes[range.lowerBound..<(range.lowerBound + offset)])
-        return CoreError(.yamlInvalid, "řádek \(line + 1), sloupec \(prefix.unicodeScalars.count + 1): \(message)")
+        let content = Self.text(bytes[range])
+        let snippet = content.count > 60 ? String(content.prefix(59)) + "…" : content
+        return CoreError(.yamlInvalid,
+                         "řádek \(line + 1), sloupec \(prefix.unicodeScalars.count + 1): \(message), „\(snippet)“")
+    }
+
+    /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené. Holý CR uvnitř řádku je zalomení, které neumíme.
+    func checkCharacters() throws {
+        for rowIndex in lines.indices {
+            for column in 0..<lineLength(rowIndex) {
+                guard let ch = byte(rowIndex, column) else { break }
+                if (ch < 0x20 && ch != Self.tab) || ch == 0x7F {
+                    throw error("nepovolený řídicí znak", row: rowIndex, col: column)
+                }
+            }
+        }
+    }
+
+    /// Hloubka vnoření se počítá při každém uzlu, aby hluboký vstup skončil chybou místo přetečení zásobníku.
+    mutating func enterNode() throws {
+        depth += 1
+        guard depth <= Self.maxDepth else { throw error("příliš hluboké vnoření (max \(Self.maxDepth))") }
     }
 
     /// Odsazení řádku s obsahem. Nil pro prázdný a komentářový řádek.

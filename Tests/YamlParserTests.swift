@@ -365,3 +365,121 @@ struct YamlParserYamsTests {
         }
     }
 }
+
+/// Limity hloubky a rozvinutí aliasů, chybové hlášky a deterministický fuzz.
+struct YamlParserLimitsTests {
+    @Test(arguments: [
+        String(repeating: "[", count: 600) + String(repeating: "]", count: 600),
+        String(repeating: "- ", count: 600) + "x"
+    ])
+    func deepNestingFailsWithError(text: String) {
+        #expect(yamlError(text)?.code == .yamlInvalid)
+    }
+
+    @Test func moderateNestingParses() throws {
+        let text = String(repeating: "[", count: 100) + String(repeating: "]", count: 100)
+        #expect(try YamlParser.parse(text) != nil)
+    }
+
+    /// Alias se rozvine do kopie, bez limitu by 9^8 odkazů zabralo čas a paměť.
+    @Test func aliasExpansionIsLimited() {
+        var text = "l0: &l0 [x, x, x, x, x, x, x, x, x]\n"
+        for level in 1...7 {
+            let refs = Array(repeating: "*l\(level - 1)", count: 9).joined(separator: ", ")
+            text += "l\(level): &l\(level) [\(refs)]\n"
+        }
+        text += "last: *l7\n"
+        #expect(yamlError(text)?.detail.contains("limit") == true)
+    }
+
+    @Test func errorsContainLineAndSnippet() {
+        let error = yamlError("a: 1\nb: [1, 2\n")
+        #expect(error?.detail.hasPrefix("řádek 2, sloupec") == true)
+        #expect(error?.detail.hasSuffix("„b: [1, 2“") == true)
+        let long = yamlError("k: [" + String(repeating: "a ", count: 60) + "\n")
+        #expect(long?.detail.contains("…“") == true)
+    }
+
+    @Test func controlCharactersAreRejected() {
+        #expect(yamlError("a: \u{1}\n")?.detail.contains("řídicí znak") == true)
+        #expect(yamlError("a: 1\rb: 2\n")?.code == .yamlInvalid)
+    }
+
+    @Test(arguments: [("1:30", 90), ("190:20:30", 685_230), ("-0", 0), ("0x1F", 31), ("1_000", 1000)])
+    func intResolutionMatchesYams(text: String, expected: Int) throws {
+        #expect(try YamlParser.parse("a: \(text)\n")?["a"]?.int == expected)
+    }
+
+    @Test func sexagesimalFloat() throws {
+        #expect(try YamlParser.parse("a: 1:30.5\n")?["a"]?.float == 90.5)
+    }
+
+    @Test func directiveBeforeDocumentStart() throws {
+        #expect(try YamlParser.parse("%YAML 1.2\n---\na: 1\n")?["a"]?.string == "1")
+        #expect(yamlError("%YAML 1.2\na: 1\n")?.code == .yamlInvalid)
+    }
+
+    /// Fuzz: 2000 seedovaných mutací platných dokumentů. Parser musí vždy skončit výsledkem nebo `CoreError`.
+    @Test func mutatedDocumentsFailOnlyWithCoreError() {
+        let seeds = [
+            "name: demo\nservers:\n  - url: http://a\n    tags: [x, y]\n  - url: http://b\n",
+            "a: |\n  one\n  two\nb: >-\n  folded\n    indented\n",
+            "base: &b {a: 1, \"b\": 'two'}\nmerged:\n  <<: *b\n  c: \"\\u00e9 \\t\"\n",
+            "- &x 1\n- *x\n- ~\n- 2001-12-14\n- .inf\n",
+            "%YAML 1.2\n---\nk: [a, {b: c}]\n...\n"
+        ]
+        let alphabet = Array(":-?[]{}'\"|>&*!#%,.\t \n\\~é0")
+        var rng = SplitMix64(state: 2026)
+        for _ in 0..<2000 {
+            var chars = Array(seeds[rng.below(seeds.count)])
+            for _ in 0..<(1 + rng.below(3)) {
+                switch rng.below(4) {
+                case 0 where !chars.isEmpty:
+                    chars.remove(at: rng.below(chars.count))
+                case 1:
+                    chars.insert(alphabet[rng.below(alphabet.count)], at: rng.below(chars.count + 1))
+                case 2 where !chars.isEmpty:
+                    let start = rng.below(chars.count)
+                    let copy = Array(chars[start..<min(chars.count, start + 1 + rng.below(20))])
+                    chars.insert(contentsOf: copy, at: start + copy.count)
+                default:
+                    chars = Array(chars.prefix(rng.below(chars.count + 1)))
+                }
+            }
+            let text = String(chars)
+            do {
+                _ = try YamlParser.parse(text)
+            } catch is CoreError {
+                continue
+            } catch {
+                Issue.record("neočekávaná chyba u vstupu \(text.debugDescription): \(error)")
+            }
+        }
+    }
+
+    private func yamlError(_ text: String) -> CoreError? {
+        do {
+            _ = try YamlParser.parse(text)
+            return nil
+        } catch {
+            return error as? CoreError
+        }
+    }
+}
+
+/// Deterministický generátor pro fuzz testy.
+private struct SplitMix64 {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
+    }
+
+    mutating func below(_ bound: Int) -> Int {
+        bound > 0 ? Int(next() % UInt64(bound)) : 0
+    }
+}

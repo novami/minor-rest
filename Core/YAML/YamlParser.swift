@@ -4,6 +4,7 @@ nonisolated enum YamlParser {
     /// Strom prvního dokumentu. Prázdný dokument vrací nil.
     static func parse(_ text: String) throws -> YamlTree? {
         var reader = YamlReader(text: text)
+        try reader.checkCharacters()
         return try reader.parseDocument()
     }
 }
@@ -11,7 +12,15 @@ nonisolated enum YamlParser {
 nonisolated extension YamlReader {
     /// Volitelná hlavička `---`, kořen a volitelný konec `...`. Další dokumenty se nečtou.
     mutating func parseDocument() throws -> YamlTree? {
-        guard var start = try nextContent(after: -1) else { return nil }
+        // Direktivy `%...` (například `%YAML 1.2`) se přeskočí, musí je ale následovat `---`
+        var after = -1
+        while let next = try nextContent(after: after), byte(next.row, 0) == Self.percent {
+            after = next.row
+        }
+        guard var start = try nextContent(after: after) else { return nil }
+        if after >= 0 && documentMarker(start.row) != Self.dash {
+            throw error("direktiva musí být následována značkou ---", row: start.row, col: 0)
+        }
         if documentMarker(start.row) == Self.dash {
             move(to: start.row, indent: 3)
             skipBlanks()

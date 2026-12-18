@@ -3,7 +3,11 @@ nonisolated extension YamlReader {
     /// `inline` povoluje mapu nebo sekvenci na stejném řádku jako `- ` nebo klíč rodiče.
     /// `inline` false znamená hodnotu klíče mapy, u které smí sekvence začínat na stejném odsazení.
     mutating func parseNode(parent parentIndent: Int, inline: Bool) throws -> YamlTree {
+        try enterNode()
+        defer { depth -= 1 }
+        work += 1
         guard let first = byte(row, col) else { return .scalar("", .plain) }
+        try rejectComplexKey()
         switch first {
         case Self.amp, Self.bang:
             return try parseProperties(parent: parentIndent, inline: inline)
@@ -75,6 +79,7 @@ nonisolated extension YamlReader {
         var explicit: [YPair] = []
         var merged: [YPair] = []
         while true {
+            try rejectComplexKey()
             let (key, style) = try parseKey()
             let value = try parseMappingValue(parent: mapIndent)
             if style == .plain && key == "<<" {
@@ -118,9 +123,17 @@ nonisolated extension YamlReader {
         return try parseNode(parent: seqIndent, inline: true)
     }
 
+    /// Explicitní klíč `? ` se nepodporuje, jinak by se přečetl jako plain skalár.
+    func rejectComplexKey() throws {
+        if byte(row, col) == UInt8(ascii: "?") && isSeparator(byte(row, col + 1)) {
+            throw error("explicitní klíč (?) není podporován")
+        }
+    }
+
     /// Klíč mapy včetně dvojtečky. Kurzor skončí za dvojtečkou. Vrací text klíče a jeho styl.
     mutating func parseKey() throws -> (key: String, style: ScalarStyle) {
         let props = try readProperties()
+        work += 1
         var key = ""
         var style = ScalarStyle.plain
         switch byte(row, col) {
