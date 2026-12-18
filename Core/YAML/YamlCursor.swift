@@ -24,6 +24,8 @@ nonisolated struct YamlReader {
     static let closeSquare: UInt8 = 0x5D
     static let openCurly: UInt8 = 0x7B
     static let closeCurly: UInt8 = 0x7D
+    static let at: UInt8 = 0x40
+    static let backtick: UInt8 = 0x60
 
     let bytes: [UInt8]
     let lines: [Range<Int>]
@@ -109,6 +111,14 @@ nonisolated struct YamlReader {
     }
 
     func isSeparator(_ ch: UInt8?) -> Bool { ch == nil || isWhitespace(ch) }
+
+    /// Plain skalár nesmí začínat `@`, `` ` `` nebo `%`, stejně jako u Yams. Uvnitř textu jsou povolené.
+    func checkPlainStart(_ rowIndex: Int, _ column: Int) throws {
+        guard let ch = byte(rowIndex, column), ch == Self.at || ch == Self.backtick || ch == Self.percent else {
+            return
+        }
+        throw error("plain skalár nesmí začínat znakem \(Character(Unicode.Scalar(ch)))", row: rowIndex, col: column)
+    }
 
     func isBlankLine(_ rowIndex: Int) -> Bool {
         bytes[lines[rowIndex]].allSatisfy { $0 == Self.space || $0 == Self.tab }

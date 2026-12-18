@@ -129,7 +129,13 @@ struct YamlParserTests {
         "a: [1, 2] x\n",
         "a: *missing\n",
         "a: \"\\q\"\n",
-        "a: \"open\n"
+        "a: \"open\n",
+        "a: @x\n",
+        "a: `x\n",
+        "a: %x\n",
+        "- @x\n",
+        "[@x]\n",
+        "a: !t @x\n"
     ])
     func invalidInputThrowsYamlInvalid(text: String) {
         #expect(throws: CoreError.self) { try YamlParser.parse(text) }
@@ -192,28 +198,44 @@ struct YamlParserTests {
         #expect(tree?["use"] == .sequence([.scalar("a", .plain)]))
     }
 
-    @Test func mergeKeyKeepsExplicitKeysAndOrder() throws {
-        let text = """
-        base: &b {a: 1, b: 2}
-        other: &o {b: 3, c: 4}
-        one:
-          <<: *b
-          b: explicit
-        seq:
-          <<: [*b, *o]
-          d: 5
-        """
-        let tree = try YamlParser.parse(text)
+    /// Klíč `<<` je obyčejný klíč, alias se rozvine do kopie hodnoty (jako Yams.compose).
+    @Test func mergeKeyIsOrdinaryKey() throws {
+        let tree = try YamlParser.parse("base: &b {a: 1}\none:\n  <<: *b\n  c: 2\n")
         #expect(tree?["one"] == .mapping([
-            YPair(key: "a", value: .scalar("1", .plain)),
-            YPair(key: "b", value: .scalar("explicit", .plain))
+            YPair(key: "<<", value: .mapping([YPair(key: "a", value: .scalar("1", .plain))])),
+            YPair(key: "c", value: .scalar("2", .plain))
         ]))
-        #expect(tree?["seq"] == .mapping([
-            YPair(key: "c", value: .scalar("4", .plain)),
-            YPair(key: "a", value: .scalar("1", .plain)),
-            YPair(key: "b", value: .scalar("2", .plain)),
-            YPair(key: "d", value: .scalar("5", .plain))
+    }
+
+    /// Explicitní `?` s blokovým skalárem, bez hodnoty a se složeným klíčem. Složený klíč je kompaktní
+    /// flow zápis (`[a, b]`), záměrně místo Yams klíče `?`.
+    @Test func explicitAndCompositeKeys() throws {
+        let explicit = try YamlParser.parse("? a\n: b\n? |\n  x\n: y\n? c\n")
+        #expect(explicit == .mapping([
+            YPair(key: "a", value: .scalar("b", .plain)),
+            YPair(key: "x\n", value: .scalar("y", .plain)),
+            YPair(key: "c", value: .scalar("", .plain))
         ]))
+        let composite = try YamlParser.parse("[a, b]: c\n? - k\n  - l\n: {m: 1}\n{n: 1}: x\n")
+        #expect(composite == .mapping([
+            YPair(key: "[a, b]", value: .scalar("c", .plain)),
+            YPair(key: "[k, l]", value: .mapping([YPair(key: "m", value: .scalar("1", .plain))])),
+            YPair(key: "{n: 1}", value: .scalar("x", .plain))
+        ]))
+    }
+
+    /// Plain skalár uvnitř textu zůstává, na začátku ho Yams odmítá.
+    @Test func indicatorsInsideScalarsAreAllowed() throws {
+        let tree = try YamlParser.parse("a: x@y\nb: x%y\nc: x`y\n")
+        #expect(tree?["a"]?.string == "x@y")
+        #expect(tree?["b"]?.string == "x%y")
+        #expect(tree?["c"]?.string == "x`y")
+        do {
+            _ = try YamlParser.parse("a: @x\n")
+            Issue.record("chyba se neohlásila")
+        } catch let error as CoreError {
+            #expect(error.detail.hasPrefix("řádek 1, sloupec 4"))
+        }
     }
 
     @Test func undefinedAliasReportsPosition() {

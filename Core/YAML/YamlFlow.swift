@@ -26,22 +26,22 @@ nonisolated extension YamlReader {
 
     /// Položka sekvence. Dvojice `klíč: hodnota` se převede na mapu o jednom páru.
     private mutating func parseFlowSequenceItem() throws -> YamlTree {
+        skipFlowExplicitKey()
         let node = try parseFlowNode()
         skipFlowSpace()
         guard byte(row, col) == Self.colon else { return node }
-        guard let key = node.scalar?.value else { throw error("klíč páru musí být skalár") }
         col += 1
         skipFlowSpace()
         let value = try parseFlowValue()
-        return .mapping([YPair(key: key, value: value)])
+        return .mapping([YPair(key: node.compactKey, value: value)])
     }
 
     private mutating func parseFlowMapping() throws -> YamlTree {
         col += 1
-        var explicit: [YPair] = []
-        var merged: [YPair] = []
+        var pairs: [YPair] = []
         skipFlowSpace()
         while byte(row, col) != Self.closeCurly {
+            skipFlowExplicitKey()
             let key = try parseFlowNode()
             skipFlowSpace()
             var value = YamlTree.scalar("", .plain)
@@ -51,12 +51,7 @@ nonisolated extension YamlReader {
                 value = try parseFlowValue()
                 skipFlowSpace()
             }
-            guard let scalar = key.scalar else { throw error("klíč flow mapy musí být skalár") }
-            if scalar.style == .plain && scalar.value == "<<" {
-                merged += Self.mergePairs(value)
-            } else {
-                explicit.append(YPair(key: scalar.value, value: value))
-            }
+            pairs.append(YPair(key: key.compactKey, value: value))
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeCurly else {
                 throw error("očekávána čárka nebo }")
             }
@@ -64,7 +59,14 @@ nonisolated extension YamlReader {
             skipFlowSpace()
         }
         col += 1
-        return .mapping(Self.mergeKeys(merged, explicit: explicit))
+        return .mapping(pairs)
+    }
+
+    /// Explicitní `? ` ve flow kolekci se přeskočí, klíč se pak čte jako implicitní.
+    private mutating func skipFlowExplicitKey() {
+        guard byte(row, col) == UInt8(ascii: "?"), isSeparator(byte(row, col + 1)) else { return }
+        col += 1
+        skipFlowSpace()
     }
 
     /// Hodnota za klíčem. Prázdná hodnota (před `,`, `]` nebo `}`) je plain `""`.
@@ -97,6 +99,7 @@ nonisolated extension YamlReader {
         case Self.comma, Self.closeSquare, Self.closeCurly:
             throw error("prázdná položka ve flow kolekci")
         default:
+            try checkPlainStart(row, col)
             return try parseFlowPlain()
         }
     }

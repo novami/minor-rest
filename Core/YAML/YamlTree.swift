@@ -36,6 +36,17 @@ nonisolated extension YamlTree {
     /// Text skaláru v libovolném stylu.
     var string: String? { scalar?.value }
 
+    /// Text klíče mapy. Skalár je jeho text. Složený klíč (sekvence nebo mapa) se zapíše kompaktně
+    /// ve flow stylu, bez uvozovek a s mezerou jen za čárkou a dvojtečkou: `[a, b]`, `{a: 1}`.
+    /// Yams tu dává klíč `?`, zápis je záměrně čitelnější a dá se podle něj dohledat.
+    var compactKey: String {
+        switch self {
+        case .scalar(let text, _): text
+        case .sequence(let items): "[" + items.map(\.compactKey).joined(separator: ", ") + "]"
+        case .mapping(let pairs): "{" + pairs.map { "\($0.key): \($0.value.compactKey)" }.joined(separator: ", ") + "}"
+        }
+    }
+
     /// Hodnota prvního klíče v mapě.
     subscript(key: String) -> YamlTree? {
         mapping?.first { $0.key == key }?.value

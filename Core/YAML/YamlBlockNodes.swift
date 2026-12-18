@@ -7,30 +7,42 @@ nonisolated extension YamlReader {
         defer { depth -= 1 }
         work += 1
         guard let first = byte(row, col) else { return .scalar("", .plain) }
-        try rejectComplexKey()
         switch first {
         case Self.amp, Self.bang:
             return try parseProperties(parent: parentIndent, inline: inline)
         case Self.openSquare, Self.openCurly:
-            let tree = try parseFlow()
-            return try finishInline(tree)
+            return try parseFlowStart(inline: inline)
         case Self.star where !isMappingEntry(row, col):
             let tree = try parseAlias()
             return try finishInline(tree)
         case UInt8(ascii: "|"), UInt8(ascii: ">"):
             return try parseBlockScalar(parent: parentIndent)
         default:
-            break
+            return try parseBlockNode(parent: parentIndent, inline: inline)
         }
+    }
+
+    /// Uzel bez kotvy, tagu a flow kolekce: sekvence, mapa nebo skalár. Pořadí je důležité,
+    /// `- a: b` je sekvence a `? a` je explicitní klíč.
+    mutating func parseBlockNode(parent parentIndent: Int, inline: Bool) throws -> YamlTree {
         if isSequenceEntry(row, col) {
             guard inline else { throw error("zanořená sekvence musí začínat na novém řádku") }
             return try parseSequence(indent: col)
         }
-        if isMappingEntry(row, col) {
+        if isExplicitKey(row, col) || isMappingEntry(row, col) {
             guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
             return try parseMapping(indent: col)
         }
         return try parseScalar(parent: parentIndent)
+    }
+
+    /// Flow kolekce na začátku uzlu. Pokud za ní následuje `:`, je to mapa se složeným klíčem `[a, b]: c`.
+    mutating func parseFlowStart(inline: Bool) throws -> YamlTree {
+        let start = col
+        let tree = try parseFlow()
+        guard isFlowKeyColon() else { return try finishInline(tree) }
+        guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
+        return try parseMapping(indent: start, flowKey: tree)
     }
 
     /// Za hodnotou na řádku smí být jen mezery nebo komentář. Kurzor skončí na konci řádku.
@@ -74,18 +86,17 @@ nonisolated extension YamlReader {
     }
 
     /// Bloková mapa s klíči na sloupci `mapIndent`. Duplicitní klíče zůstávají obě.
-    /// Hodnoty `<<` se přidají do mapy, explicitní klíče mají přednost.
-    mutating func parseMapping(indent mapIndent: Int) throws -> YamlTree {
-        var explicit: [YPair] = []
-        var merged: [YPair] = []
+    /// `flowKey` je už přečtený složený klíč, jehož dvojtečka čeká na kurzoru.
+    /// Klíč `<<` je obyčejný klíč, merge se neprovádí.
+    mutating func parseMapping(indent mapIndent: Int, flowKey: YamlTree? = nil) throws -> YamlTree {
+        var pairs: [YPair] = []
+        var pendingKey = flowKey
         while true {
-            try rejectComplexKey()
-            let (key, style) = try parseKey()
-            let value = try parseMappingValue(parent: mapIndent)
-            if style == .plain && key == "<<" {
-                merged += Self.mergePairs(value)
+            if let key = pendingKey {
+                pairs.append(try parseFlowKeyEntry(key, parent: mapIndent))
+                pendingKey = nil
             } else {
-                explicit.append(YPair(key: key, value: value))
+                pairs.append(try parseMappingEntry(parent: mapIndent))
             }
             guard let next = try nextContent(after: row), documentMarker(next.row) == nil else { break }
             if next.indent > mapIndent {
@@ -94,7 +105,61 @@ nonisolated extension YamlReader {
             if next.indent < mapIndent || isSequenceEntry(next.row, next.indent) { break }
             move(to: next.row, indent: next.indent)
         }
-        return .mapping(Self.mergeKeys(merged, explicit: explicit))
+        return .mapping(pairs)
+    }
+
+    /// Jeden pár bloková mapy: explicitní `? klíč` nebo implicitní `klíč: hodnota`.
+    mutating func parseMappingEntry(parent mapIndent: Int) throws -> YPair {
+        if isExplicitKey(row, col) {
+            col += 1
+            skipBlanks()
+            let key: YamlTree
+            if restIsBlank(row, col) {
+                col = lineLength(row)
+                key = try parseBlockValue(parent: mapIndent, sequenceAtSameIndent: false)
+            } else {
+                key = try parseNode(parent: mapIndent, inline: true)
+            }
+            return YPair(key: key.compactKey, value: try parseExplicitValue(parent: mapIndent))
+        }
+        if byte(row, col) == Self.openSquare || byte(row, col) == Self.openCurly {
+            return try parseFlowKeyEntry(try parseFlow(), parent: mapIndent)
+        }
+        let key = try parseKey()
+        return YPair(key: key, value: try parseMappingValue(parent: mapIndent))
+    }
+
+    /// Hodnota za `? klíč`. Dvojtečka `:` smí být až na dalším řádku se stejným odsazením jako `?`.
+    /// Bez dvojtečky je hodnota prázdná (null).
+    mutating func parseExplicitValue(parent mapIndent: Int) throws -> YamlTree {
+        guard let next = try nextContent(after: row), next.indent == mapIndent,
+              documentMarker(next.row) == nil, byte(next.row, next.indent) == Self.colon,
+              isSeparator(byte(next.row, next.indent + 1)) else {
+            return .scalar("", .plain)
+        }
+        move(to: next.row, indent: next.indent + 1)
+        skipBlanks()
+        if restIsBlank(row, col) {
+            col = lineLength(row)
+            return try parseBlockValue(parent: mapIndent, sequenceAtSameIndent: true)
+        }
+        // Na řádku s `:` smí začínat zanořená mapa nebo sekvence, jako za `- `
+        return try parseNode(parent: mapIndent, inline: true)
+    }
+
+    /// Dvojtečka a hodnota za složeným klíčem `[...]` nebo `{...}`. Před dvojtečkou mohou být mezery.
+    mutating func parseFlowKeyEntry(_ key: YamlTree, parent mapIndent: Int) throws -> YPair {
+        skipBlanks()
+        guard isFlowKeyColon() else { throw error("očekávána dvojtečka za složeným klíčem") }
+        col += 1
+        return YPair(key: key.compactKey, value: try parseMappingValue(parent: mapIndent))
+    }
+
+    /// Za složeným klíčem na stejném řádku následuje `:` a mezera nebo konec řádku. Kurzor se nemění.
+    func isFlowKeyColon() -> Bool {
+        var i = col
+        while isWhitespace(byte(row, i)) { i += 1 }
+        return byte(row, i) == Self.colon && isSeparator(byte(row, i + 1))
     }
 
     /// Bloková sekvence s pomlčkami na sloupci `seqIndent`.
@@ -123,15 +188,13 @@ nonisolated extension YamlReader {
         return try parseNode(parent: seqIndent, inline: true)
     }
 
-    /// Explicitní klíč `? ` se nepodporuje, jinak by se přečetl jako plain skalár.
-    func rejectComplexKey() throws {
-        if byte(row, col) == UInt8(ascii: "?") && isSeparator(byte(row, col + 1)) {
-            throw error("explicitní klíč (?) není podporován")
-        }
+    /// Explicitní klíč `? ` následovaný mezerou nebo koncem řádku.
+    func isExplicitKey(_ rowIndex: Int, _ column: Int) -> Bool {
+        byte(rowIndex, column) == UInt8(ascii: "?") && isSeparator(byte(rowIndex, column + 1))
     }
 
-    /// Klíč mapy včetně dvojtečky. Kurzor skončí za dvojtečkou. Vrací text klíče a jeho styl.
-    mutating func parseKey() throws -> (key: String, style: ScalarStyle) {
+    /// Skalární klíč mapy včetně dvojtečky. Kurzor skončí za dvojtečkou. Vrací text klíče.
+    mutating func parseKey() throws -> String {
         let props = try readProperties()
         work += 1
         var key = ""
@@ -147,6 +210,7 @@ nonisolated extension YamlReader {
             guard let scalar = try parseAlias().scalar else { throw error("klíč aliasu musí být skalár") }
             (key, style) = scalar
         default:
+            try checkPlainStart(row, col)
             key = plainKey()
         }
         skipBlanks()
@@ -154,8 +218,9 @@ nonisolated extension YamlReader {
             throw error("očekávána dvojtečka za klíčem")
         }
         col += 1
-        let tree = applyProperties(props, to: .scalar(key, style))
-        return (key, tree.scalar?.style ?? style)
+        // Kotva na klíči se zaregistruje, tag `!!str` nemění text
+        _ = applyProperties(props, to: .scalar(key, style))
+        return key
     }
 
     /// Plain klíč až po dvojtečku, bez koncových mezer.

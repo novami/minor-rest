@@ -39,6 +39,7 @@ nonisolated extension YamlReader {
     /// Plain skalár přes více řádků. Pokračovací řádek musí být odsazen hlouběji než `parent`.
     /// Zalomení se spojí mezerou, prázdné řádky se převedou na `\n`.
     mutating func parsePlain(parent parentIndent: Int) throws -> YamlTree {
+        try checkPlainStart(row, col)
         var part = plainPart(row, from: col)
         var text = part.text
         var blanks = 0

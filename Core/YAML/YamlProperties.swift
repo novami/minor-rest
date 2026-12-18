@@ -61,24 +61,4 @@ nonisolated extension YamlReader {
         }
         return tree
     }
-
-    /// Pary přidané klíčem `<<`. Mapa se přidá celá, ze sekvence map se bere od posledního prvku.
-    static func mergePairs(_ value: YamlTree) -> [YPair] {
-        switch value {
-        case .mapping(let pairs): pairs
-        case .sequence(let items): items.reversed().flatMap { $0.mapping ?? [] }
-        default: []
-        }
-    }
-
-    /// Výsledné klíče mapy. Explicitní klíče mají přednost, z klíčů `<<` zůstává poslední výskyt.
-    static func mergeKeys(_ merged: [YPair], explicit: [YPair]) -> [YPair] {
-        guard !merged.isEmpty else { return explicit }
-        var seen = Set(explicit.map(\.key))
-        var kept: [YPair] = []
-        for pair in merged.reversed() where seen.insert(pair.key).inserted {
-            kept.append(pair)
-        }
-        return kept.reversed() + explicit
-    }
 }
