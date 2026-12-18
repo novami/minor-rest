@@ -35,6 +35,7 @@ final class TabsStore {
     private(set) var list: [RequestTab] = []
     /// Zvýšení = přesunout fokus do URL baru.
     private(set) var focusURLRequest = 0
+    @ObservationIgnored private var openToken = 0
 
     @ObservationIgnored private let workspace: WorkspaceStore
     @ObservationIgnored private let projects: ProjectsStore
@@ -75,17 +76,28 @@ final class TabsStore {
         workspace.update { $0.activeTab[pid] = id }
     }
 
-    /// Otevře request `rel` aktivního projektu (už otevřený jen aktivuje).
+    /// Otevře request `rel` aktivního projektu (už otevřený jen aktivuje), při proklikávání vyhrává poslední klik.
     func open(_ rel: String) async {
         guard let node = treeRoot()?.find(rel), node.kind == .request, !node.id.isEmpty, node.error.isEmpty else {
             return
         }
-        if !list.contains(where: { $0.id == node.id && $0.projectID == projectID }) {
-            guard let tab = await load(projectID, node.id, rel) else { return }
-            list.append(tab)
+        let pid = projectID
+        let id = node.id
+        openToken += 1
+        let token = openToken
+        var added = false
+        if !list.contains(where: { $0.id == id && $0.projectID == pid }) {
+            guard let tab = await load(pid, id, rel) else { return }
+            if !list.contains(where: { $0.id == id && $0.projectID == pid }) {
+                list.append(tab)
+                added = true
+            }
         }
-        activate(node.id)
-        persist()
+        guard token == openToken, projectID == pid else { return added ? persist() : () }
+        if added || activeID != id {
+            activate(id)
+            persist()
+        }
     }
 
     /// Úprava draftu aktivního tabu.
