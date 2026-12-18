@@ -5,7 +5,7 @@ nonisolated enum YamlChomp: Sendable {
 
 nonisolated extension YamlReader {
     /// Blokový skalár `|` (literal) nebo `>` (folded). `parent` je odsazení rodiče.
-    mutating func parseBlockScalar(parent parentIndent: Int) throws -> YamlTree {
+    mutating func parseBlockScalar(parent parentIndent: Int) throws -> UInt32 {
         let literal = byte(row, col) == UInt8(ascii: "|")
         let (chomp, explicit) = try parseBlockHeader()
 
@@ -41,7 +41,7 @@ nonisolated extension YamlReader {
         if trailing == 0 && lastRow == lineCount - 1 && !endsWithBreak && text.hasSuffix("\n") {
             text.removeLast()
         }
-        return .scalar(text, literal ? .literal : .folded)
+        return scalar(text, literal ? .literal : .folded)
     }
 
     /// Indikátory za `|` nebo `>` v libovolném pořadí. Kurzor skončí na konci hlavičky.

@@ -65,3 +65,54 @@ struct YamlTreeTests {
         #expect(YamlTree.sequence([]).sequence?.isEmpty == true)
     }
 }
+
+/// Stavba stromů pro testy. Každý strom dostane vlastní úložiště, podstromy se zkopírují.
+extension YamlTree {
+    static func scalar(_ text: String, _ style: ScalarStyle) -> YamlTree {
+        var arena = YamlArena()
+        let index = arena.addScalar(text, style)
+        return YamlTree(storage: YamlStorage(arena), index: index)
+    }
+
+    static func sequence(_ items: [YamlTree]) -> YamlTree {
+        build(.sequence) { arena in
+            items.map { copy($0, into: &arena) }
+        }
+    }
+
+    static func mapping(_ pairs: [YPair]) -> YamlTree {
+        build(.mapping) { arena in
+            pairs.flatMap { pair in
+                [arena.addScalar(pair.key, .plain), copy(pair.value, into: &arena)]
+            }
+        }
+    }
+
+    private static func build(_ kind: Kind, _ children: (inout YamlArena) -> [UInt32]) -> YamlTree {
+        var arena = YamlArena()
+        let indices = children(&arena)
+        let index = arena.addCollection(kind, indices[...])
+        return YamlTree(storage: YamlStorage(arena), index: index)
+    }
+
+    private static func copy(_ tree: YamlTree, into arena: inout YamlArena) -> UInt32 {
+        let source = tree.storage.arena
+        switch tree.kind {
+        case .scalar:
+            return arena.addScalar(source.text(tree.index), source.style(tree.index))
+        case .sequence:
+            let items = source.children(tree.index).map {
+                copy(YamlTree(storage: tree.storage, index: $0), into: &arena)
+            }
+            return arena.addCollection(.sequence, items[...])
+        case .mapping:
+            let flat = source.children(tree.index)
+            var items: [UInt32] = []
+            for position in stride(from: flat.startIndex, to: flat.endIndex, by: 2) {
+                items.append(arena.addScalar(source.text(flat[position]), .plain))
+                items.append(copy(YamlTree(storage: tree.storage, index: flat[position + 1]), into: &arena))
+            }
+            return arena.addCollection(.mapping, items[...])
+        }
+    }
+}

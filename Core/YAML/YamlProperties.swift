@@ -1,6 +1,6 @@
-/// Kotvená hodnota: strom, cena rozvinutí v uzlech a výška podstromu.
+/// Kotvená hodnota: uzel v úložišti, cena rozvinutí v uzlech a výška podstromu.
 nonisolated struct YamlAnchor: Sendable {
-    let tree: YamlTree
+    let node: UInt32
     let cost: Int
     let height: Int
 }
@@ -39,19 +39,21 @@ nonisolated extension YamlReader {
 
     /// Uloží kotvu. Plain skalár s tagem `!!str` dostane uvozovkový styl, aby se nepřevedl na bool nebo číslo.
     /// `height` je výška podstromu hodnoty, alias ji převezme do hloubky.
-    mutating func applyProperties(_ props: YamlProperties, to value: YamlTree, height: Int = 0) -> YamlTree {
+    mutating func applyProperties(_ props: YamlProperties, to value: UInt32, height: Int = 0) -> UInt32 {
         var result = value
-        if Self.strTags.contains(props.tag ?? ""), case .scalar(let text, .plain) = value {
-            result = .scalar(text, .singleQuoted)
+        let node = arena.nodes[Int(value)]
+        if Self.strTags.contains(props.tag ?? ""), node.kind == .scalar, node.style == .plain {
+            // Nový uzel sdílí text v poolu, bajty se nekopírují
+            result = arena.addNode(YamlNode(kind: .scalar, style: .singleQuoted, start: node.start, count: node.count))
         }
         if let anchor = props.anchor {
-            anchors[anchor] = YamlAnchor(tree: result, cost: work - props.mark, height: height)
+            anchors[anchor] = YamlAnchor(node: result, cost: work - props.mark, height: height)
         }
         return result
     }
 
     /// Alias `*name` se rozvine do kopie kotvené hodnoty. Kurzor je na `*`, skončí za názvem.
-    mutating func parseAlias() throws -> YamlTree {
+    mutating func parseAlias() throws -> UInt32 {
         let start = col
         col += 1
         let nameStart = col
@@ -72,6 +74,6 @@ nonisolated extension YamlReader {
         guard work <= workLimit else {
             throw error("rozvinutí aliasů překročilo limit \(workLimit) uzlů", col: start)
         }
-        return anchor.tree
+        return anchor.node
     }
 }

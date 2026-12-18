@@ -38,7 +38,7 @@ nonisolated struct YamlQuoted {
 nonisolated extension YamlReader {
     /// Plain skalár přes více řádků. Pokračovací řádek musí být odsazen hlouběji než `parent`.
     /// Zalomení se spojí mezerou, prázdné řádky se převedou na `\n`.
-    mutating func parsePlain(parent parentIndent: Int) throws -> YamlTree {
+    mutating func parsePlain(parent parentIndent: Int) throws -> UInt32 {
         try checkPlainStart(row, col)
         var part = plainPart(row, from: col)
         var text = part.text
@@ -63,7 +63,7 @@ nonisolated extension YamlReader {
             next += 1
         }
         col = lineLength(row)
-        return .scalar(text, .plain)
+        return scalar(text)
     }
 
     /// Text řádku od `column` bez koncových mezer a komentáře. Příznak říká, že řádek končí komentářem.

@@ -26,13 +26,14 @@ nonisolated enum YamlParser {
     private static func read(_ reader: YamlReader) throws -> YamlTree? {
         var reader = reader
         try reader.checkCharacters()
-        return try reader.parseDocument()
+        guard let root = try reader.parseDocument() else { return nil }
+        return YamlTree(storage: YamlStorage(reader.arena), index: root)
     }
 }
 
 nonisolated extension YamlReader {
     /// Volitelná hlavička `---`, kořen a volitelný konec `...`. Další dokumenty se nečtou.
-    mutating func parseDocument() throws -> YamlTree? {
+    mutating func parseDocument() throws -> UInt32? {
         // Direktivy `%...` (například `%YAML 1.2`) se přeskočí, musí je ale následovat `---`
         var after = -1
         while let next = try nextContent(after: after), byte(next.row, 0) == Self.percent {
@@ -73,10 +74,10 @@ nonisolated extension YamlReader {
         return slice(rowIndex, 1, end)
     }
 
-    private mutating func parseRoot() throws -> YamlTree {
-        let tree = try parseNode(parent: -1, inline: true)
+    private mutating func parseRoot() throws -> UInt32 {
+        let root = try parseNode(parent: -1, inline: true)
         try finishDocument()
-        return tree
+        return root
     }
 
     /// Za kořenem smí být jen komentář, prázdné řádky nebo konec dokumentu `...`.

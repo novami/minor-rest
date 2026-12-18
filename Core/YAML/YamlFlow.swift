@@ -1,18 +1,19 @@
 nonisolated extension YamlReader {
     /// Flow sekvence `[...]` nebo mapa `{...}`. Kurzor skončí za uzavírací závorkou.
-    mutating func parseFlow() throws -> YamlTree {
+    mutating func parseFlow() throws -> UInt32 {
         if byte(row, col) == Self.openSquare {
             return try parseFlowSequence()
         }
         return try parseFlowMapping()
     }
 
-    private mutating func parseFlowSequence() throws -> YamlTree {
+    private mutating func parseFlowSequence() throws -> UInt32 {
         col += 1
-        var items: [YamlTree] = []
+        let base = stack.count
         skipFlowSpace()
         while byte(row, col) != Self.closeSquare {
-            items.append(try parseFlowSequenceItem())
+            let item = try parseFlowSequenceItem()
+            stack.append(item)
             skipFlowSpace()
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeSquare else {
                 throw error("očekávána čárka nebo ]")
@@ -21,11 +22,11 @@ nonisolated extension YamlReader {
             skipFlowSpace()
         }
         col += 1
-        return .sequence(items)
+        return sequence(from: base)
     }
 
     /// Položka sekvence. Dvojice `klíč: hodnota` se převede na mapu o jednom páru.
-    private mutating func parseFlowSequenceItem() throws -> YamlTree {
+    private mutating func parseFlowSequenceItem() throws -> UInt32 {
         skipFlowExplicitKey()
         let node = try parseFlowNode()
         skipFlowSpace()
@@ -33,30 +34,32 @@ nonisolated extension YamlReader {
         col += 1
         skipFlowSpace()
         let value = try parseFlowValue()
-        return .mapping([YPair(key: node.compactKey, value: value)])
+        return arena.addCollection(.mapping, [scalarKey(node), value])
     }
 
-    private mutating func parseFlowMapping() throws -> YamlTree {
+    private mutating func parseFlowMapping() throws -> UInt32 {
         col += 1
-        var pairs: [YPair] = []
+        let base = stack.count
         var seen: Set<String>?
         skipFlowSpace()
         while byte(row, col) != Self.closeCurly {
             skipFlowExplicitKey()
             let keyRow = row
             let keyCol = col
-            let key = try parseFlowNode()
+            let keyNode = try parseFlowNode()
             skipFlowSpace()
-            var value = YamlTree.scalar("", .plain)
+            var value: UInt32?
             if byte(row, col) == Self.colon {
                 col += 1
                 skipFlowSpace()
                 value = try parseFlowValue()
                 skipFlowSpace()
             }
-            let pair = YPair(key: key.compactKey, value: value)
-            try checkDuplicate(pair.key, in: pairs, seen: &seen, row: keyRow, col: keyCol)
-            pairs.append(pair)
+            let key = scalarKey(keyNode)
+            try checkDuplicate(key, base: base, seen: &seen, row: keyRow, col: keyCol)
+            stack.append(key)
+            // Prázdná hodnota se vytváří jen tehdy, když chybí, aby v úložišti nezůstaly nepoužité uzly
+            stack.append(value ?? scalar(""))
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeCurly else {
                 throw error("očekávána čárka nebo }")
             }
@@ -64,7 +67,7 @@ nonisolated extension YamlReader {
             skipFlowSpace()
         }
         col += 1
-        return .mapping(pairs)
+        return mapping(from: base)
     }
 
     /// Explicitní `? ` ve flow kolekci se přeskočí, klíč se pak čte jako implicitní.
@@ -75,14 +78,14 @@ nonisolated extension YamlReader {
     }
 
     /// Hodnota za klíčem. Prázdná hodnota (před `,`, `]` nebo `}`) je plain `""`.
-    private mutating func parseFlowValue() throws -> YamlTree {
+    private mutating func parseFlowValue() throws -> UInt32 {
         guard let ch = byte(row, col), ch != Self.comma, ch != Self.closeSquare, ch != Self.closeCurly else {
-            return .scalar("", .plain)
+            return scalar("")
         }
         return try parseFlowNode()
     }
 
-    private mutating func parseFlowNode() throws -> YamlTree {
+    private mutating func parseFlowNode() throws -> UInt32 {
         try enterNode()
         defer { depth -= 1 }
         work += 1
@@ -93,7 +96,7 @@ nonisolated extension YamlReader {
         case Self.doubleQuote, Self.singleQuote:
             let style: ScalarStyle = ch == Self.doubleQuote ? .doubleQuoted : .singleQuoted
             let text = try readQuoted()
-            return .scalar(text, style)
+            return scalar(text, style)
         case Self.star:
             return try parseAlias()
         case Self.amp, Self.bang:
@@ -116,7 +119,7 @@ nonisolated extension YamlReader {
 
     /// Plain skalár ve flow kontextu. Může přes více řádků, zalomení se spojí mezerou
     /// a prázdné řádky se převedou na `\n`. Končí indikátorem, `: `, komentářem nebo koncem kolekce.
-    private mutating func parseFlowPlain() throws -> YamlTree {
+    private mutating func parseFlowPlain() throws -> UInt32 {
         var text = ""
         while true {
             let start = col
@@ -137,7 +140,7 @@ nonisolated extension YamlReader {
             }
             text += breaks == 1 ? " " : String(repeating: "\n", count: breaks - 1)
         }
-        return .scalar(text, .plain)
+        return scalar(text)
     }
 
     /// Konec úseku plain skaláru na řádku. `comment` říká, že úsek končí komentářem.

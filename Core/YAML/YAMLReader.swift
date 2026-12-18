@@ -35,7 +35,7 @@ nonisolated struct YAMLObject {
 
     private func value(_ key: String) throws -> YamlTree? {
         guard let node, !node.isNull else { return nil }
-        guard case .mapping = node else { throw invalid(path.isEmpty ? "document" : path, "expected mapping") }
+        guard node.kind == .mapping else { throw invalid(path.isEmpty ? "document" : path, "expected mapping") }
         guard let val = node[key], !val.isNull else { return nil }
         return val
     }
@@ -86,7 +86,7 @@ nonisolated struct YAMLObject {
 
     func stringList(_ key: String) throws -> [String] {
         guard let val = try value(key) else { return [] }
-        guard case .sequence(let seq) = val else { throw invalid(keyPath(key), "expected list") }
+        guard let seq = val.sequence else { throw invalid(keyPath(key), "expected list") }
         return try seq.map { item in
             guard let str = item.string else { throw invalid(keyPath(key), "expected string") }
             return str.nfc
@@ -110,22 +110,22 @@ nonisolated struct YAMLObject {
 
     private func entries(_ key: String) throws -> [(key: String, value: YamlTree)] {
         guard let val = try value(key) else { return [] }
-        guard case .mapping(let map) = val else { throw invalid(keyPath(key), "expected mapping") }
+        guard let map = val.mapping else { throw invalid(keyPath(key), "expected mapping") }
         return map.map { ($0.key.nfc, $0.value) }
     }
 
     func object<T: YAMLDecodable>(_ key: String) throws -> T? {
         guard let val = try value(key) else { return nil }
-        guard case .mapping = val else { throw invalid(keyPath(key), "expected mapping") }
+        guard val.kind == .mapping else { throw invalid(keyPath(key), "expected mapping") }
         return try T(yaml: YAMLObject(node: val, path: keyPath(key)))
     }
 
     func list<T: YAMLDecodable>(_ key: String) throws -> [T] {
         guard let val = try value(key) else { return [] }
-        guard case .sequence(let seq) = val else { throw invalid(keyPath(key), "expected list") }
+        guard let seq = val.sequence else { throw invalid(keyPath(key), "expected list") }
         return try seq.enumerated().map { i, item in
             let par = "\(keyPath(key))[\(i)]"
-            guard case .mapping = item else { throw invalid(par, "expected mapping") }
+            guard item.kind == .mapping else { throw invalid(par, "expected mapping") }
             return try T(yaml: YAMLObject(node: item, path: par))
         }
     }

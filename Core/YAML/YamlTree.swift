@@ -1,36 +1,39 @@
 /// Strom načteného YAML dokumentu. Pořadí klíčů mapy je zachované.
 ///
+/// Odkaz na uzel plochého úložiště `YamlStorage`, kopie stromu jsou jen levné odkazy.
 /// Název `YNode` už používá zápisová strana (`YAMLWriter.swift`), proto `YamlTree`.
-nonisolated enum YamlTree: Sendable, Equatable {
-    case scalar(String, ScalarStyle)
-    case sequence([YamlTree])
-    case mapping([YPair])
-}
+nonisolated struct YamlTree: Sendable, Equatable {
+    nonisolated enum Kind: UInt8, Sendable {
+        case scalar, sequence, mapping
+    }
 
-nonisolated enum ScalarStyle: Sendable, Equatable {
-    case plain, singleQuoted, doubleQuoted, literal, folded
-}
+    let storage: YamlStorage
+    let index: UInt32
 
-nonisolated struct YPair: Sendable, Equatable {
-    let key: String
-    let value: YamlTree
-}
+    static func == (lhs: YamlTree, rhs: YamlTree) -> Bool {
+        if lhs.storage === rhs.storage && lhs.index == rhs.index { return true }
+        return YamlArena.equal(lhs.storage.arena, lhs.index, rhs.storage.arena, rhs.index)
+    }
 
-nonisolated extension YamlTree {
+    var kind: Kind { storage.arena.kind(index) }
+
     /// Hodnota a styl skaláru.
     var scalar: (value: String, style: ScalarStyle)? {
-        guard case .scalar(let value, let style) = self else { return nil }
-        return (value, style)
+        guard kind == .scalar else { return nil }
+        return (storage.arena.text(index), storage.arena.style(index))
     }
 
     var sequence: [YamlTree]? {
-        guard case .sequence(let items) = self else { return nil }
-        return items
+        guard kind == .sequence else { return nil }
+        return storage.arena.children(index).map(handle)
     }
 
     var mapping: [YPair]? {
-        guard case .mapping(let pairs) = self else { return nil }
-        return pairs
+        guard kind == .mapping else { return nil }
+        let flat = storage.arena.children(index)
+        return stride(from: flat.startIndex, to: flat.endIndex, by: 2).map { position in
+            YPair(key: storage.arena.text(flat[position]), value: handle(flat[position + 1]))
+        }
     }
 
     /// Text skaláru v libovolném stylu.
@@ -39,17 +42,17 @@ nonisolated extension YamlTree {
     /// Text klíče mapy. Skalár je jeho text. Složený klíč (sekvence nebo mapa) se zapíše kompaktně
     /// ve flow stylu, bez uvozovek a s mezerou jen za čárkou a dvojtečkou: `[a, b]`, `{a: 1}`.
     /// Yams tu dává klíč `?`, zápis je záměrně čitelnější a dá se podle něj dohledat.
-    var compactKey: String {
-        switch self {
-        case .scalar(let text, _): text
-        case .sequence(let items): "[" + items.map(\.compactKey).joined(separator: ", ") + "]"
-        case .mapping(let pairs): "{" + pairs.map { "\($0.key): \($0.value.compactKey)" }.joined(separator: ", ") + "}"
-        }
-    }
+    var compactKey: String { storage.arena.compactKey(index) }
 
     /// Hodnota prvního klíče v mapě.
     subscript(key: String) -> YamlTree? {
-        mapping?.first { $0.key == key }?.value
+        guard kind == .mapping else { return nil }
+        let flat = storage.arena.children(index)
+        for position in stride(from: flat.startIndex, to: flat.endIndex, by: 2)
+        where storage.arena.text(flat[position]) == key {
+            return handle(flat[position + 1])
+        }
+        return nil
     }
 
     /// Prázdný nebo `~`/`null` skalár bez uvozovek.
@@ -143,4 +146,18 @@ nonisolated extension YamlTree {
         guard let scalar, scalar.style == .plain else { return nil }
         return scalar.value
     }
+
+    private func handle(_ child: UInt32) -> YamlTree {
+        YamlTree(storage: storage, index: child)
+    }
+}
+
+/// Dvojice klíč a hodnota bloku mapy.
+nonisolated struct YPair: Sendable, Equatable {
+    let key: String
+    let value: YamlTree
+}
+
+nonisolated enum ScalarStyle: UInt8, Sendable, Equatable {
+    case plain, singleQuoted, doubleQuoted, literal, folded
 }

@@ -39,8 +39,13 @@ nonisolated struct YamlReader {
     let firstControl: Int?
     var row = 0
     var col = 0
-    /// Kotvené hodnoty už přečtené části dokumentu. Alias dostává jejich kopii.
+    /// Kotvené hodnoty už přečtené části dokumentu. Alias dostává odkaz na stejný uzel.
     var anchors: [String: YamlAnchor] = [:]
+    /// Uzly stavěné do úložiště. Výsledný strom je jen odkaz na jeden z nich.
+    var arena = YamlArena()
+    /// Rozpracované potomky otevřených sekvencí a map. Kolekce si bere svůj úsek od `base` a při uzavření ho uvolní.
+    /// U map jsou klíče na sudých pozicích úseku, hodnoty na lichých.
+    var stack: [UInt32] = []
     /// Aktuální hloubka vnoření uzlů.
     var depth = 0
     /// Největší hloubka dosažená od posledního začátku kotvené hodnoty. Měří výšku podstromu kotvy.
@@ -80,6 +85,10 @@ nonisolated struct YamlReader {
         // Za koncovým LF už nevzniká další řádek, jeho začátek je jen sentinel na konci posledního řádku
         if !endsWithBreak { starts.append(UInt32(bytes.count + 1)) }
         lineStarts = starts
+        // Odhad podle typického vstupu: zhruba jeden uzel na 12 bajtů. Nepoužité místo se nezaplní a neroste RSS
+        arena.nodes.reserveCapacity(bytes.count / 12 + 16)
+        arena.links.reserveCapacity(bytes.count / 12 + 16)
+        arena.pool.reserveCapacity(bytes.count + 16)
     }
 
     /// Kopie vstupu s konci řádků jen jako LF. CRLF se zkrátí na LF, osamocené CR se změní na LF.
@@ -188,6 +197,24 @@ nonisolated struct YamlReader {
         depth += 1
         guard depth <= Self.maxDepth else { throw error("příliš hluboké vnoření (max \(Self.maxDepth))") }
         peak = max(peak, depth)
+    }
+
+    mutating func scalar(_ text: String, _ style: ScalarStyle = .plain) -> UInt32 {
+        arena.addScalar(text, style)
+    }
+
+    /// Sekvence z potomků od `base` na zásobníku. Úsek se po uzavření uvolní.
+    mutating func sequence(from base: Int) -> UInt32 {
+        let node = arena.addCollection(.sequence, stack[base...])
+        stack.removeSubrange(base...)
+        return node
+    }
+
+    /// Mapa z dvojic klíč, hodnota od `base` na zásobníku.
+    mutating func mapping(from base: Int) -> UInt32 {
+        let node = arena.addCollection(.mapping, stack[base...])
+        stack.removeSubrange(base...)
+        return node
     }
 
     /// Odsazení řádku s obsahem. Nil pro prázdný a komentářový řádek.

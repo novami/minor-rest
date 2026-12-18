@@ -3,11 +3,13 @@ import Foundation
 nonisolated extension SpecParser {
     func json(_ numVal: SpecNode) -> SpecJSON {
         guard let node = numVal.node else { return .null }
-        switch node {
+        switch node.kind {
         case .mapping: return .obj(numVal.pairs.map { ($0.key, json($0.value)) })
         case .sequence: return .arr(numVal.items.map(json))
-        case .scalar(let text, let style):
-            if style != .plain { return .str(text) }
+        case .scalar:
+            guard let scalar = node.scalar else { return .null }
+            let text = scalar.value
+            if scalar.style != .plain { return .str(text) }
             if node.isNull { return .null }
             if let buf = node.bool { return .bool(buf) }
             if node.int != nil || node.float != nil { return .num(text) }
