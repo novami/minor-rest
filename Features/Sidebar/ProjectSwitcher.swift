@@ -19,6 +19,13 @@ struct ProjectSwitcher: View {
                 }
             }
             if !projects.list.isEmpty { Divider() }
+            ForEach(projects.unavailable, id: \.self) { path in
+                Menu(URL(fileURLWithPath: path).lastPathComponent + " (\(t("project.notFound")))") {
+                    Button(t("project.locate")) { Task { await projects.relocate(path) } }
+                    Button(t("project.forget")) { Task { await projects.forget(path) } }
+                }
+            }
+            if !projects.unavailable.isEmpty { Divider() }
             Button(t("project.new")) { model.showNewProject = true }
             Button(t("project.open")) { Task { await projects.openDirectory() } }
             Button(t("menu.importOpenAPI")) { model.startImport() }

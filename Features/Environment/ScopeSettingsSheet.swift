@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Cíl nastavení: složka (`rel`) nebo celý projekt.
@@ -107,6 +108,16 @@ struct ScopeSettingsSheet: View {
     private var projectHTTP: some View {
         Form {
             Section {
+                LabeledContent(t("project.directory")) {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text(model.projects.active?.path ?? "").textSelection(.enabled).lineLimit(2)
+                            .truncationMode(.middle)
+                        HStack {
+                            Button(t("project.revealInFinder")) { revealProject() }
+                            Button(t("project.move")) { moveProject() }.disabled(readOnly)
+                        }
+                    }
+                }
                 TextField(t("project.name"), text: $draft.name).textFieldStyle(.roundedBorder)
                 TextField(t("scope.description"), text: $draft.description, axis: .vertical)
                     .textFieldStyle(.roundedBorder).lineLimit(1...4)
@@ -119,6 +130,23 @@ struct ScopeSettingsSheet: View {
             }
         }
         .settingsForm()
+    }
+
+    private func revealProject() {
+        guard let path = model.projects.active?.path else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    }
+
+    /// Výběr nadřazeného adresáře; složka projektu se do něj přesune.
+    private func moveProject() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = t("project.move").replacingOccurrences(of: "…", with: "")
+        guard panel.runModal() == .OK, let parent = panel.url else { return }
+        let id = projectID
+        Task { _ = await model.projects.move(id, toParent: parent) }
     }
 
     /// Koncept bez prázdných řádků.

@@ -96,7 +96,20 @@ struct MainView: View {
             }
             .task(id: model.projects.activeID) { await model.tree.load(model.projects.activeID) }
         } else if model.projects.restored {
-            EmptyState(title: t("sidebar.noProject"))
+            VStack(spacing: 8) {
+                EmptyState(title: t("sidebar.noProject"))
+                ForEach(model.projects.unavailable, id: \.self) { path in
+                    VStack(spacing: 4) {
+                        Text(t("project.missing", ["path": path])).font(.caption).foregroundStyle(.secondary)
+                        HStack {
+                            Button(t("project.locate")) { Task { await model.projects.relocate(path) } }
+                            Button(t("project.forget")) { Task { await model.projects.forget(path) } }
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                }
+            }
+            .padding(8)
         } else {
             Color.clear
         }
