@@ -143,7 +143,7 @@ struct TreeOutlineView: NSViewRepresentable {
 
         func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
             guard let i = item as? TreeItem else { return false }
-            return i.node.kind == .folder && i.node.error.isEmpty
+            return i.node.kind == .folder && i.node.error.isEmpty && !i.children.isEmpty
         }
 
         // MARK: Delegate
@@ -221,10 +221,9 @@ struct TreeOutlineView: NSViewRepresentable {
                     dragged.kind == .request ? (parent ?? root).children.firstIndex { $0 === txt }.map { $0 + 1 } : nil
             }
             let parent = target ?? root
-            let folders = parent.children.filter { $0.node.kind == .folder }.count
-            if let cur = child {
-                child = dragged.kind == .folder ? min(cur, folders) : max(cur, folders)
-            }
+            let folders = parent.children.count(where: { $0.node.kind == .folder })
+            if let cur = child { child = dragged.kind == .folder ? min(cur, folders) : max(cur, folders) }
+            if target != nil && parent.children.isEmpty { child = nil }  // prázdná složka: jen drop na ni
             let dest = parent.node.rel
             if dragged.kind == .folder && (dest == dragged.rel || dest.hasPrefix(dragged.rel + "/")) { return [] }
             guard let moveIndex = parent.node.moveIndex(of: nodes, before: child) else { return [] }
