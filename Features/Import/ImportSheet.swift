@@ -83,11 +83,13 @@ struct ImportSheet: View {
 
     private var options: some View {
         Form {
-            Picker(t("import.grouping"), selection: $session.grouping) {
-                Text(t("import.groupTag")).tag(ImportOptions.Grouping.tag)
-                Text(t("import.groupPath")).tag(ImportOptions.Grouping.pathSegment)
+            if session.spec?.postman != true {
+                Picker(t("import.grouping"), selection: $session.grouping) {
+                    Text(t("import.groupTag")).tag(ImportOptions.Grouping.tag)
+                    Text(t("import.groupPath")).tag(ImportOptions.Grouping.pathSegment)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             Picker(t("import.target"), selection: $session.target) {
                 Text(t("import.targetNew")).tag(ImportSession.Target.newProject)
                 Text(t("import.targetExisting", ["name": model.projects.active?.name ?? ""]))

@@ -4291,13 +4291,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soubor není platná specifikace OpenAPI / Swagger"
+            "value": "Soubor není platná specifikace OpenAPI / Swagger ani kolekce Postman"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not a valid OpenAPI / Swagger specification"
+            "value": "Not a valid OpenAPI / Swagger specification or Postman collection"
           }
         }
       }
@@ -7011,13 +7011,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importovat OpenAPI / Swagger…"
+            "value": "Importovat OpenAPI / Swagger / Postman…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import OpenAPI / Swagger…"
+            "value": "Import OpenAPI / Swagger / Postman…"
           }
         }
       }
@@ -7028,13 +7028,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import OpenAPI / Swagger"
+            "value": "Import OpenAPI / Swagger / Postman"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import OpenAPI / Swagger"
+            "value": "Import OpenAPI / Swagger / Postman"
           }
         }
       }
@@ -7045,13 +7045,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vyberte soubor specifikace (JSON nebo YAML) nebo zadejte URL."
+            "value": "Vyberte soubor specifikace nebo kolekce Postman (JSON nebo YAML) nebo zadejte URL."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a specification file (JSON or YAML) or enter a URL."
+            "value": "Choose a specification or Postman collection file (JSON or YAML) or enter a URL."
           }
         }
       }

@@ -97,7 +97,8 @@ nonisolated enum OpenAPIImport {
         cfg.description = spec.description
         cfg.auth = spec.auth ?? cfg.auth
         merge(&cfg.vars, names: spec.variables)
-        if spec.servers.isEmpty { merge(&cfg.vars, [Var(name: "baseUrl")]) }
+        merge(&cfg.vars, spec.varValues)
+        if spec.servers.isEmpty && !spec.postman { merge(&cfg.vars, [Var(name: "baseUrl")]) }
         try project.saveConfig(cfg)
 
         var firstEnv: String?
@@ -123,10 +124,11 @@ nonisolated enum OpenAPIImport {
         var fc = try project.loadFolderConfig(node.rel)
         if let str = spec.servers.first {
             merge(&fc.vars, [Var(name: "baseUrl", value: trimSlash(str.url))])
-        } else {
+        } else if !spec.postman {
             merge(&fc.vars, [Var(name: "baseUrl")])
         }
         merge(&fc.vars, names: spec.variables)
+        merge(&fc.vars, spec.varValues)
         fc.auth = spec.auth ?? fc.auth
         try project.saveFolderConfig(node.rel, fc)
         let num = try populate(project, parent: node.rel, spec, options)
@@ -162,7 +164,7 @@ nonisolated enum OpenAPIImport {
         var groups: [Group] = []
         for op in spec.operations {
             var name: String
-            switch opt.grouping {
+            switch spec.postman ? .tag : opt.grouping {
             case .tag: name = op.tag
             case .pathSegment: name = op.path.split(separator: "/").first { !$0.hasPrefix(":") }.map(String.init) ?? ""
             }
@@ -186,7 +188,7 @@ nonisolated enum OpenAPIImport {
                 let node = try project.createRequest(parent: folder.rel, name: op.title)
                 var res = try project.loadRequest(node.rel)
                 res.method = op.method
-                res.url = "{{baseUrl}}" + op.path
+                res.url = op.url.isEmpty ? "{{baseUrl}}" + op.path : op.url
                 res.params = Params(query: op.query, path: op.pathParams)
                 res.headers = op.headers
                 if let arg = op.auth { res.auth = arg }
