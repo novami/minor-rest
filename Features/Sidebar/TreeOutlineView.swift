@@ -32,7 +32,7 @@ struct TreeOutlineView: NSViewRepresentable {
         outline.registerForDraggedTypes([.treeRel])
         outline.setDraggingSourceOperationMask(.move, forLocal: true)
         outline.target = context.coordinator
-        outline.doubleAction = #selector(Coordinator.doubleClicked)
+        outline.action = #selector(Coordinator.clicked)
         context.coordinator.outline = outline
 
         let scroll = NSScrollView()
@@ -244,11 +244,12 @@ struct TreeOutlineView: NSViewRepresentable {
 
         // MARK: Klávesy a menu
 
-        @objc func doubleClicked() {
-            guard let outline, outline.clickedRow >= 0,
-                let i = outline.item(atRow: outline.clickedRow) as? TreeItem
-            else { return }
-            if i.node.kind == .request { Task { await store.open(i.node.rel) } } else { toggle(i.node.rel) }
+        /// Jeden klik otevře request (ne se Shift/⌘), dvojklik rozbalí/sbalí složku.
+        @objc func clicked() {
+            guard let outline, let i = outline.item(atRow: outline.clickedRow) as? TreeItem else { return }
+            if i.node.kind == .folder, NSApp.currentEvent?.clickCount == 2 { toggle(i.node.rel) }
+            let multi = !NSEvent.modifierFlags.isDisjoint(with: [.shift, .command])
+            if i.node.kind == .request, !multi { Task { await store.open(i.node.rel) } }
         }
 
         /// Enter: složku rozbalí/sbalí, request otevře v tabu.
