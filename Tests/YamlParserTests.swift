@@ -337,7 +337,13 @@ struct YamlParserLimitsTests {
 
     @Test func controlCharactersAreRejected() {
         #expect(yamlError("a: \u{1}\n")?.detail.contains("řídicí znak") == true)
-        #expect(yamlError("a: 1\rb: 2\n")?.code == .yamlInvalid)
+    }
+
+    @Test func loneCarriageReturnIsLineBreak() throws {
+        let tree = try YamlParser.parse("a: 1\rb: 2\r\nc: 3\r")
+        #expect(tree?["a"]?.string == "1")
+        #expect(tree?["b"]?.string == "2")
+        #expect(tree?["c"]?.string == "3")
     }
 
     @Test(arguments: [("1:30", 90), ("190:20:30", 685_230), ("-0", 0), ("0x1F", 31), ("1_000", 1000)])

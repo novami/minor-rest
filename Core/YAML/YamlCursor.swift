@@ -46,6 +46,7 @@ nonisolated struct YamlReader {
     init(text: String) {
         var data = Array(text.utf8)
         if data.starts(with: [0xEF, 0xBB, 0xBF]) { data.removeFirst(3) }
+        Self.normalizeLoneCR(&data)
         // Limit práce: nejméně milion uzlů, u velkých vstupů dva uzly na bajt
         workLimit = max(1_000_000, 2 * data.count)
         var ranges: [Range<Int>] = []
@@ -60,6 +61,15 @@ nonisolated struct YamlReader {
         }
         bytes = data
         lines = ranges
+    }
+
+    /// Osamocené CR (staré konce řádků) se mění na LF, CRLF zůstává a ořízne se až při dělení na řádky.
+    private static func normalizeLoneCR(_ data: inout [UInt8]) {
+        guard data.contains(cr) else { return }
+        for index in data.indices where data[index] == cr {
+            if index + 1 < data.count && data[index + 1] == lf { continue }
+            data[index] = lf
+        }
     }
 
     /// Konec řádku bez CR před LF.
@@ -116,7 +126,7 @@ nonisolated struct YamlReader {
                          "řádek \(line + 1), sloupec \(prefix.unicodeScalars.count + 1): \(message), „\(snippet)“")
     }
 
-    /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené. Holý CR uvnitř řádku je zalomení, které neumíme.
+    /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené.
     func checkCharacters() throws {
         for rowIndex in lines.indices {
             for column in 0..<lineLength(rowIndex) {
