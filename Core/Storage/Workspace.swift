@@ -27,9 +27,9 @@ nonisolated struct Workspace: Hashable, Sendable {
         URL.applicationSupportDirectory.appending(path: "MinorREST")
     }
 
-    /// Výchozí umístění nových projektů `~/MinorREST`.
+    /// Výchozí umístění nových projektů `~/Projects/MinorREST`.
     static var defaultProjectsDirectory: URL {
-        URL.homeDirectory.appending(path: "MinorREST")
+        URL.homeDirectory.appending(path: "Projects/MinorREST")
     }
 
     /// Načte workspace; chybějící soubor = výchozí hodnoty.

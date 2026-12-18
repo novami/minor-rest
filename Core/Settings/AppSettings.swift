@@ -7,7 +7,7 @@ nonisolated struct AppSettings: Equatable, Sendable {
     struct General: Equatable, Sendable {
         /// `auto` | `cs` | `en`
         var language = "auto"
-        /// Výchozí adresář nových projektů; prázdný = `~/MinorREST`.
+        /// Výchozí adresář nových projektů; prázdný = `~/Projects/MinorREST`.
         var projectsDir = ""
         /// Při startu znovu otevřít projekty a taby.
         var restoreSession = true

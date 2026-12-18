@@ -43,7 +43,7 @@ struct ProjectSwitcher: View {
     }
 }
 
-/// Založení projektu: název a umístění (výchozí `~/MinorREST`).
+/// Založení projektu: název a umístění (výchozí `~/Projects/MinorREST`).
 struct NewProjectSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
