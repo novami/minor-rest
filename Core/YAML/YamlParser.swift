@@ -1,0 +1,43 @@
+/// Parser YAML bez externích knihoven. Podporuje blokové mapy a sekvence, skaláry a bloková data.
+/// Flow styl, kotvy, aliasy a tagy zatím nejsou podporovány.
+nonisolated enum YamlParser {
+    /// Strom prvního dokumentu. Prázdný dokument vrací nil.
+    static func parse(_ text: String) throws -> YamlTree? {
+        var reader = YamlReader(text: text)
+        return try reader.parseDocument()
+    }
+}
+
+nonisolated extension YamlReader {
+    /// Volitelná hlavička `---`, kořen a volitelný konec `...`. Další dokumenty se nečtou.
+    mutating func parseDocument() throws -> YamlTree? {
+        guard var start = try nextContent(after: -1) else { return nil }
+        if documentMarker(start.row) == Self.dash {
+            move(to: start.row, indent: 3)
+            skipBlanks()
+            if !restIsBlank(row, col) { return try parseRoot() }
+            guard let next = try nextContent(after: start.row) else { return nil }
+            start = next
+        }
+        let marker = documentMarker(start.row)
+        if marker == Self.dot { return nil }
+        if marker == Self.dash { throw error("více dokumentů není podporováno", row: start.row, col: 0) }
+        move(to: start.row, indent: start.indent)
+        return try parseRoot()
+    }
+
+    private mutating func parseRoot() throws -> YamlTree {
+        let tree = try parseNode(parent: -1, inline: true)
+        try finishDocument()
+        return tree
+    }
+
+    /// Za kořenem smí být jen komentář, prázdné řádky nebo konec dokumentu `...`.
+    private func finishDocument() throws {
+        guard let next = try nextContent(after: row) else { return }
+        let marker = documentMarker(next.row)
+        if marker == Self.dot { return }
+        if marker == Self.dash { throw error("více dokumentů není podporováno", row: next.row, col: 0) }
+        throw error("neočekávaný obsah", row: next.row, col: next.indent)
+    }
+}
