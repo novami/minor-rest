@@ -8,7 +8,7 @@ A simple and clear REST client for macOS (Apple Silicon), written in Swift (Swif
 - Authorization: Basic, Bearer, API Key, OAuth2
 - HTTP/1.1 / HTTP/2 (as the server allows), redirects, detailed timing, IP addresses, header and body sizes
 - Saved responses with automatic versioning and a comparison of versions
-- OpenAPI 3.x / Swagger 2.0 import, copy a request as cURL with one click
+- OpenAPI 3.x / Swagger 2.0 and Postman collection (v2.x) import, copy a request as cURL with one click
 - Automatic updates from GitHub Releases
 
 ## Download
@@ -38,4 +38,4 @@ Status: in development, releases are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE). Licenses of bundled third-party software: [THIRD-PARTY-LICENSES.txt](App/THIRD-PARTY-LICENSES.txt).
+[MIT](LICENSE). The app bundles no third-party code.

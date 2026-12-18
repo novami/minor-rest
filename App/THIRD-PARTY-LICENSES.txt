@@ -1,1 +1,0 @@
-MinorREST currently bundles no third-party source code or libraries that require license texts here.
