@@ -43,7 +43,21 @@ final class OpenAPIImportTests: XCTestCase {
 
     func testCyclicSchemaDoesNotHang() async throws {
         let spec = try await spec("cycle31.yaml")
-        XCTAssertFalse(spec.operations.isEmpty)
+        XCTAssertEqual(spec.title, "Cycle")
+        XCTAssertEqual(spec.operations.map { "\($0.method) \($0.path)" }, ["POST /nodes"])
+    }
+
+    func testPetstore3KeyPropertiesSurviveParsing() async throws {
+        let spec = try await spec("petstore3.yaml")
+        XCTAssertEqual(spec.title, "Petstore 3")
+        XCTAssertEqual(spec.description, "d")
+        XCTAssertEqual(spec.servers.map(\.url), ["https://prod.example.com/api/v3", "http://localhost:8080/api"])
+        XCTAssertEqual(spec.auth?.type, AuthType.bearer)
+        let ops = spec.operations.map { "\($0.method) \($0.path)" }
+        XCTAssertEqual(ops, ["PUT /pet", "GET /pet", "POST /user/:name/avatar"])
+        XCTAssertEqual(spec.operations[1].query.map(\.name), ["status", "page"])
+        XCTAssertEqual(spec.operations[1].query.map(\.enabled), [true, false])
+        XCTAssertEqual(spec.operations[2].auth?.type, AuthType.basic)
     }
 }
 

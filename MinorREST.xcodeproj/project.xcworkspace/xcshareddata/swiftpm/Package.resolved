@@ -9,15 +9,6 @@
         "revision" : "b4aba3f1c8d3d65828ead34a10ad425f4ba4aee7",
         "version" : "0.1.18"
       }
-    },
-    {
-      "identity" : "yams",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/jpsim/Yams.git",
-      "state" : {
-        "revision" : "a27b21e0c81c5bf42049b897a62aaf387e80f279",
-        "version" : "6.2.2"
-      }
     }
   ],
   "version" : 3

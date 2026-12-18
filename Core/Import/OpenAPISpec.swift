@@ -1,5 +1,4 @@
 import Foundation
-import Yams
 
 /// Neutrální podoba specifikace (Swagger 2.0 i OpenAPI 3.x) – vstup generátoru (kap. 7).
 nonisolated struct APISpec: Sendable, Equatable {
@@ -53,15 +52,13 @@ nonisolated struct APIOperation: Sendable, Equatable {
 
 nonisolated enum OpenAPIParser {
     static func parse(_ text: String) throws -> APISpec {
-        let root: Node
+        let parsed: YamlTree?
         do {
-            guard let numVal = try Yams.compose(yaml: text) else { throw CoreError(.importInvalid, "empty") }
-            root = numVal
-        } catch let elem as CoreError {
-            throw elem
+            parsed = try YamlParser.parse(text)
         } catch {
-            throw CoreError(.importInvalid, "\(error)")
+            throw CoreError(.importInvalid, (error as? CoreError)?.detail ?? "\(error)")
         }
+        guard let root = parsed else { throw CoreError(.importInvalid, "empty") }
         guard root.mapping != nil else { throw CoreError(.importInvalid, "not an object") }
         if PostmanParser.matches(SpecNode(root)) {
             var post = PostmanParser(root: SpecNode(root))

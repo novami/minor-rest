@@ -1,5 +1,4 @@
 import Foundation
-import Yams
 
 /// Kolekce Postman v2.x (JSON) → `APISpec`. Složky se zploští do názvu skupiny (`A - B`),
 /// skripty a testy se přeskočí s varováním.

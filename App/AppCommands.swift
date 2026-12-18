@@ -72,7 +72,7 @@ struct AppCommands: Commands {
     }
 }
 
-/// Standardní okno O aplikaci, doplněné o popis, odkaz na repozitář a licence.
+/// Standardní okno O aplikaci, doplněné o popis, odkaz na repozitář a licenci.
 @MainActor
 enum AboutPanel {
     static func show() {
@@ -96,11 +96,7 @@ enum AboutPanel {
             let link = base.merging([.link: url]) { $1 }
             text.append(NSAttributedString(string: "github.com/\(repo)\n", attributes: link))
         }
-        text.append(NSAttributedString(string: t("about.license") + "\n", attributes: base))
-        if let url = Bundle.main.url(forResource: "THIRD-PARTY-LICENSES", withExtension: "txt") {
-            let link = base.merging([.link: url]) { $1 }
-            text.append(NSAttributedString(string: t("about.thirdParty"), attributes: link))
-        }
+        text.append(NSAttributedString(string: t("about.license"), attributes: base))
         return text
     }
 }
