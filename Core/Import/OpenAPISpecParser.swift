@@ -1,5 +1,4 @@
 import Foundation
-import Yams
 
 nonisolated struct SpecParser {
     let root: SpecNode

@@ -16,7 +16,7 @@ Get the latest `MinorREST-X.Y.Z.zip` from the [Releases](https://github.com/nova
 
 ## Requirements
 - macOS 26 or later, **Apple Silicon (arm64) only**.
-- Dependencies: [minor-swift-core](https://github.com/novami/minor-swift-core) (logging, Keychain, updater) and [Yams](https://github.com/jpsim/Yams) (YAML, an explicitly allowed exception). Everything else is a system framework.
+- Dependencies: [minor-swift-core](https://github.com/novami/minor-swift-core) (logging, Keychain, updater). YAML is handled by the app's own parser in `Core/YAML`. Everything else is a system framework.
 
 ## Build and tests
 ```bash

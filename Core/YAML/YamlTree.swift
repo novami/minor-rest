@@ -48,7 +48,7 @@ nonisolated extension YamlTree {
     }
 
     /// Převod pouze pro plain skaláry. Uvozované a blokové hodnoty zůstávají řetězce.
-    /// Yams přijímá i slova yes/no/on/off (YAML 1.1), držíme se jeho chování.
+    /// Přijímá i slova yes/no/on/off (YAML 1.1) kvůli kompatibilitě se staršími soubory.
     var bool: Bool? {
         switch plainText?.lowercased() {
         case "true", "yes", "on": true

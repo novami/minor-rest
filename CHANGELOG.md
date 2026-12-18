@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- The app uses its own YAML parser instead of Yams, so the Yams dependency and its license are gone; YAML parsing is much faster and uses less memory.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

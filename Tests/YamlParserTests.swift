@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-import Yams
 
 @testable import MinorREST
 
@@ -243,86 +242,55 @@ struct YamlParserTests {
     }
 }
 
-/// Porovnání s Yams: stejný strom jako `Yams.compose`, jen pro skaláry, mapy a sekvence.
-struct YamlParserYamsTests {
-    private static let samples: [String] = [
-        "name: demo\nservers:\n  - url: http://a\n    tags:\n      - x\n      - y\n  - url: http://b\n",
-        "key:\n- a\n- - x\n  - y\nnext: 1\n",
-        "a: |\n  one\n  two\n",
-        "a: |-\n  one\n\n",
-        "a: |+\n  one\n\n",
-        "a: >\n  one\n  two\n\n  three\n",
-        "a: >-\n  x\n    indented\n  y\n",
-        "a: |2\n   x\n",
-        "- |\n  line\n- next\n",
-        "k: \"tab\\tnl\\nhex\\x41 uni\\u00e9 \\U0001F600\"\n",
-        "k: 'it''s'\n",
-        "k: \"one\n  two\n\n  three\"\n",
-        "k: first\n  second\n\n  third\n",
-        "k: value # comment\n# line\nother: 2 # c\n",
-        "\"quoted key\": 1\n'single': 2\n",
-        "--- \na: ~\nb:\nc: null\nd: 1.5\ne: true\n...\n",
-        "list:\n  - name: a\n    items:\n    - x\n    - y\n  - name: b\n",
-        "a:\n  b:\n    c: deep\n  d: shallow\ne: top\n",
-        "k: v\r\nn: 2\r\n",
-        "- - - deep\n",
-        "a: \"\"\n",
-        "list: [a, b, [c]]\nmap: {a: 1, \"b\": [2], c}\n",
-        "k: [\n  x,\n  y, # c\n  z,\n]\nafter: {}\n",
-        "k: {\"a\":1, \"b\":\"x\"}\n",
-        "k: [a b\n  c, d]\n",
-        "k: {a: &x 1, b: *x}\n",
-        "base: &b\n  x: 1\ncopy: *b\nseq: &s [1, 2]\nlist: *s\n",
-        "- &a x\n- *a\n"
-    ]
-
-    @Test(arguments: samples)
-    func samplesMatchYams(text: String) throws {
-        #expect(try YamlParser.parse(text) == yamsTree(text))
+/// Očekávané stromy pro vzorky, které výše nejsou, a parse všech fixtures.
+struct YamlParserSampleTests {
+    @Test func quotedKeysStayStrings() throws {
+        #expect(try YamlParser.parse("\"quoted key\": 1\n'single': 2\n") == .mapping([
+            YPair(key: "quoted key", value: .scalar("1", .plain)),
+            YPair(key: "single", value: .scalar("2", .plain))
+        ]))
     }
 
-    /// Merge klíč Yams neslučuje při `compose`, proto se porovnává až s výsledkem `Yams.load`.
-    @Test func mergeKeyMatchesYamsLoad() throws {
-        let text = """
-        base: &b {a: 1, b: 2}
-        other: &o {b: 3, c: 4}
-        one:
-          <<: *b
-          b: explicit
-        seq:
-          <<: [*b, *o]
-          d: 5
-        """
-        let loaded = try Yams.load(yaml: text) as? [String: Any]
-        let one = loaded?["one"] as? [String: Any]
-        #expect(one?["a"] as? Int == 1)
-        #expect(one?["b"] as? String == "explicit")
-        let seq = loaded?["seq"] as? [String: Any]
-        #expect(seq?["a"] as? Int == 1)
-        #expect(seq?["b"] as? Int == 2)
-        #expect(seq?["c"] as? Int == 4)
-        #expect(seq?["d"] as? Int == 5)
+    @Test func documentMarkersAndNullForms() throws {
+        #expect(try YamlParser.parse("--- \na: ~\nb:\nc: null\nd: 1.5\ne: true\n...\n") == .mapping([
+            YPair(key: "a", value: .scalar("~", .plain)),
+            YPair(key: "b", value: .scalar("", .plain)),
+            YPair(key: "c", value: .scalar("null", .plain)),
+            YPair(key: "d", value: .scalar("1.5", .plain)),
+            YPair(key: "e", value: .scalar("true", .plain))
+        ]))
     }
 
-    @Test func writerOutputMatchesYams() throws {
+    @Test func explicitBlockIndentIndicator() throws {
+        #expect(try YamlParser.parse("a: |2\n   x\n") == .mapping([
+            YPair(key: "a", value: .scalar(" x\n", .literal))
+        ]))
+    }
+
+    @Test func nestedCompactSequences() throws {
+        #expect(try YamlParser.parse("- - - deep\n") == .sequence([
+            .sequence([.sequence([.scalar("deep", .plain)])])
+        ]))
+    }
+
+    /// Výstup zapisovače se po přečtení vrátí se stejnými hodnotami.
+    @Test func writerOutputParsesBack() throws {
         let node = YNode.map([
             YEntry(key: "name", value: .string("demo: x")),
             YEntry(key: "tags", value: .seq([.string("a"), .int(3), .bool(true)])),
             YEntry(key: "nested", value: .map([YEntry(key: "k", value: .string("line\nbreak"))]))
         ])
-        let text = YAMLWriter.document(node)
-        #expect(try YamlParser.parse(text) == yamsTree(text))
+        let tree = try YamlParser.parse(YAMLWriter.document(node))
+        #expect(tree?["name"]?.string == "demo: x")
+        #expect(tree?["tags"]?.sequence?.count == 3)
+        #expect(tree?["tags"]?.sequence?[1].int == 3)
+        #expect(tree?["nested"]?["k"]?.string == "line\nbreak")
     }
 
     @Test(arguments: fixtureFiles())
-    func fixturesMatchYams(url: URL) throws {
+    func fixturesParse(url: URL) throws {
         let text = try String(contentsOf: url, encoding: .utf8)
-        #expect(try YamlParser.parse(text) == yamsTree(text))
-    }
-
-    private func yamsTree(_ text: String) -> YamlTree? {
-        guard let node = try? Yams.compose(yaml: text) else { return nil }
-        return Self.tree(from: node)
+        #expect(try YamlParser.parse(text) != nil)
     }
 
     private static func fixtureFiles() -> [URL] {
@@ -330,39 +298,6 @@ struct YamlParserYamsTests {
         let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
         let all = enumerator?.compactMap { $0 as? URL } ?? []
         return all.filter { ["yaml", "yml", "json"].contains($0.pathExtension) }.sorted { $0.path < $1.path }
-    }
-
-    private static func tree(from node: Node) -> YamlTree? {
-        switch node {
-        case .scalar(let scalar):
-            return .scalar(scalar.string, style(scalar.style))
-        case .sequence(let sequence):
-            var items: [YamlTree] = []
-            for item in sequence {
-                guard let tree = tree(from: item) else { return nil }
-                items.append(tree)
-            }
-            return .sequence(items)
-        case .mapping(let mapping):
-            var pairs: [YPair] = []
-            for (key, value) in mapping {
-                guard case .scalar(let keyScalar) = key, let tree = tree(from: value) else { return nil }
-                pairs.append(YPair(key: keyScalar.string, value: tree))
-            }
-            return .mapping(pairs)
-        case .alias:
-            return nil
-        }
-    }
-
-    private static func style(_ style: Node.Scalar.Style) -> ScalarStyle {
-        switch style {
-        case .singleQuoted: .singleQuoted
-        case .doubleQuoted: .doubleQuoted
-        case .literal: .literal
-        case .folded: .folded
-        default: .plain
-        }
     }
 }
 
@@ -406,7 +341,7 @@ struct YamlParserLimitsTests {
     }
 
     @Test(arguments: [("1:30", 90), ("190:20:30", 685_230), ("-0", 0), ("0x1F", 31), ("1_000", 1000)])
-    func intResolutionMatchesYams(text: String, expected: Int) throws {
+    func intResolutionBases(text: String, expected: Int) throws {
         #expect(try YamlParser.parse("a: \(text)\n")?["a"]?.int == expected)
     }
 

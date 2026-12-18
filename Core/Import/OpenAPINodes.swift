@@ -1,16 +1,15 @@
 import Foundation
-import Yams
 
 nonisolated struct SpecNode {
-    var node: Node?
-    init(_ numVal: Node?) { node = numVal }
-    subscript(_ keyVal: String) -> SpecNode { SpecNode(node?.mapping != nil ? node?[keyVal] : nil) }
+    var node: YamlTree?
+    init(_ numVal: YamlTree?) { node = numVal }
+    subscript(_ keyVal: String) -> SpecNode { SpecNode(node?[keyVal]) }
     var exists: Bool { node != nil }
-    var str: String? { node?.scalar?.string }
-    var bool: Bool? { node?.scalar != nil ? node?.bool : nil }
+    var str: String? { node?.string }
+    var bool: Bool? { node?.bool }
     var items: [SpecNode] { node?.sequence?.map { SpecNode($0) } ?? [] }
     var pairs: [(key: String, value: SpecNode)] {
-        node?.mapping?.map { ($0.key.string ?? "", SpecNode($0.value)) } ?? []
+        node?.mapping?.map { ($0.key, SpecNode($0.value)) } ?? []
     }
     var isMapping: Bool { node?.mapping != nil }
     var isSequence: Bool { node?.sequence != nil }
