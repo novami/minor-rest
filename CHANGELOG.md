@@ -4,10 +4,19 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+### Added
+- Import of Postman collections (v2.x) next to OpenAPI and Swagger.
+
 ### Changed
+- New projects are created in `~/Projects/MinorREST` by default.
 - The app uses its own YAML parser instead of Yams, so the Yams dependency and its license are gone; YAML parsing is much faster and uses less memory.
 - YAML with duplicate mapping keys is rejected with the position of the repeated key, as it was with Yams.
 - The About window no longer links third-party licenses, because the app bundles no third-party code.
+
+### Fixed
+- Clicking quickly through the sidebar opens the request that was clicked last,.
 
 ## [0.4.0] - 2026-12-16
 
