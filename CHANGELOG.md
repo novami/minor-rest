@@ -16,7 +16,7 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - The About window no longer links third-party licenses, because the app bundles no third-party code.
 
 ### Fixed
-- Clicking quickly through the sidebar opens the request that was clicked last,.
+- Clicking quickly through the sidebar opens the request that was clicked last.
 
 ## [0.4.0] - 2026-12-16
 
