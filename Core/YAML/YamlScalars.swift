@@ -44,7 +44,7 @@ nonisolated extension YamlReader {
         var text = part.text
         var blanks = 0
         var next = row + 1
-        while !part.comment, next < lines.count {
+        while !part.comment, next < lineCount {
             if isBlankLine(next) {
                 blanks += 1
                 next += 1
@@ -85,6 +85,7 @@ nonisolated extension YamlReader {
     /// Čte uvozovkový skalár od kurzoru přes více řádků. Kurzor skončí za uzavírající uvozovkou.
     mutating func readQuoted() throws -> String {
         let quote = byte(row, col) ?? Self.singleQuote
+        if let simple = readSimpleQuoted(quote) { return simple }
         let isDouble = quote == Self.doubleQuote
         col += 1
         var buf = YamlQuoted()
@@ -118,6 +119,22 @@ nonisolated extension YamlReader {
         }
     }
 
+    /// Uvozovkový skalár na jednom řádku bez escapů a bez `''` se přečte přímo z bajtů. Jinak nil.
+    private mutating func readSimpleQuoted(_ quote: UInt8) -> String? {
+        var i = col + 1
+        while let ch = byte(row, i) {
+            if ch == quote {
+                if quote == Self.singleQuote && byte(row, i + 1) == quote { return nil }
+                let text = slice(row, col + 1, i)
+                col = i + 1
+                return text
+            }
+            if ch == Self.backslash && quote == Self.doubleQuote { return nil }
+            i += 1
+        }
+        return nil
+    }
+
     /// Přechod na další řádek uvozovkového skaláru. Prázdné řádky dají `\n`, jinak mezera.
     private mutating func foldQuoted(_ buf: inout YamlQuoted) throws {
         if !buf.escapedBreak { buf.trimLine() }
@@ -125,7 +142,10 @@ nonisolated extension YamlReader {
         var breaks = 0
         var indent = 0
         while true {
-            guard next < lines.count else { throw error("neukončený uvozovkový skalár") }
+            guard next < lineCount else { throw error("neukončený uvozovkový skalár") }
+            if documentMarker(next) != nil {
+                throw error("značka dokumentu uvnitř uvozovkového skaláru", row: next, col: 0)
+            }
             indent = 0
             while isWhitespace(byte(next, indent)) { indent += 1 }
             if byte(next, indent) != nil { break }
@@ -135,7 +155,9 @@ nonisolated extension YamlReader {
         row = next
         col = indent
         if buf.escapedBreak {
+            // Escapované zalomení se nesloučí, prázdné řádky za ním zůstanou jako `\n`
             buf.escapedBreak = false
+            buf.out.append(contentsOf: repeatElement(Self.lf, count: breaks))
         } else if breaks == 0 {
             buf.out.append(Self.space)
         } else {

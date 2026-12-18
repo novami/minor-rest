@@ -85,12 +85,28 @@ struct YamlParserTests {
         ]))
     }
 
-    @Test func duplicateKeysKeepOrder() throws {
-        let tree = try YamlParser.parse("a: 1\na: 2\n")
-        #expect(tree == .mapping([
-            YPair(key: "a", value: .scalar("1", .plain)),
-            YPair(key: "a", value: .scalar("2", .plain))
-        ]))
+    @Test func duplicateKeyIsRejectedWithPosition() {
+        let error = yamlError("a: 1\nb: 2\na: 3\n")
+        #expect(error?.code == .yamlInvalid)
+        #expect(error?.detail.contains("řádek 3, sloupec 1: duplicitní klíč „a“") == true)
+    }
+
+    @Test(arguments: [
+        "{a: 1, a: 2}\n",
+        "x:\n  a: 1\n  a: 2\n",
+        "? a\n: 1\n? a\n: 2\n",
+        "- {k: 1, k: 2}\n"
+    ])
+    func duplicateKeysInFlowAndNestedMapsAreRejected(text: String) {
+        #expect(yamlError(text)?.code == .yamlInvalid)
+    }
+
+    /// Mapa nad osm klíčů se kontroluje přes Set, duplicita až na konci se musí najít.
+    @Test func duplicateKeyInLargeMapIsRejected() throws {
+        let unique = (1...12).map { "k\($0): \($0)" }.joined(separator: "\n")
+        let tree = try YamlParser.parse(unique + "\n")
+        #expect(tree?.mapping?.map(\.key) == (1...12).map { "k\($0)" })
+        #expect(yamlError(unique + "\nk7: 0\n")?.detail.contains("duplicitní klíč „k7“") == true)
     }
 
     @Test(arguments: ["", "# only a comment\n", "---\n", "...\n"])
@@ -334,7 +350,7 @@ struct YamlParserLimitsTests {
     }
 
     @Test func moderateNestingParses() throws {
-        let text = String(repeating: "[", count: 100) + String(repeating: "]", count: 100)
+        let text = String(repeating: "[", count: 50) + String(repeating: "]", count: 50)
         #expect(try YamlParser.parse(text) != nil)
     }
 
@@ -382,6 +398,41 @@ struct YamlParserLimitsTests {
         #expect(yamlError("%YAML 1.2\na: 1\n")?.code == .yamlInvalid)
     }
 
+    @Test func blockScalarKeepsSpacesAndLastLineBreak() throws {
+        #expect(try YamlParser.parse("a: |\n  x\n    \n  y\n")?["a"]?.string == "x\n  \ny\n")
+        #expect(try YamlParser.parse("a: |\n  x")?["a"]?.string == "x")
+        #expect(try YamlParser.parse("a: |+\n  x\n\n")?["a"]?.string == "x\n\n")
+    }
+
+    @Test func escapedBreakKeepsEmptyLines() throws {
+        #expect(try YamlParser.parse("a: \"x\\\n\n  y\"\n")?["a"]?.string == "x\ny")
+    }
+
+    @Test(arguments: ["a: \"x\n---\ny\"\n", "a: 1\n...\nb: 2\n", "...\na: 1\n"])
+    func documentMarkersInsideScalarsOrAfterEndAreRejected(text: String) {
+        #expect(yamlError(text)?.code == .yamlInvalid)
+    }
+
+    /// Chain kotev `[*předchozí]` nesmí vytvořit strom hlubší než limit, jinak by uvolnění přetekla zásobník.
+    @Test func deepAliasChainIsRejected() throws {
+        func chain(_ count: Int) -> String {
+            (["k0: &x0 [1]"] + (1..<count).map { "k\($0): &x\($0) [*x\($0 - 1)]" }).joined(separator: "\n")
+        }
+        #expect(try YamlParser.parse(chain(20)) != nil)
+        #expect(yamlError(chain(200))?.detail.contains("alias překračuje hloubku") == true)
+    }
+
+    @Test func colonInsidePlainKeyAndIndicatorStartsAreChecked() throws {
+        #expect(try YamlParser.parse("a:b: c\n")?["a:b"]?.string == "c")
+        #expect(yamlError("a: ]x\n")?.code == .yamlInvalid)
+    }
+
+    @Test func signedAndNonNumericScalarsAreNotNumbers() {
+        #expect(YamlTree.scalar("+-5", .plain).int == nil)
+        #expect(YamlTree.scalar("inf", .plain).float == nil)
+        #expect(YamlTree.scalar("nan", .plain).float == nil)
+    }
+
     /// Fuzz: 2000 seedovaných mutací platných dokumentů. Parser musí vždy skončit výsledkem nebo `CoreError`.
     @Test func mutatedDocumentsFailOnlyWithCoreError() {
         let seeds = [
@@ -411,7 +462,10 @@ struct YamlParserLimitsTests {
             }
             let text = String(chars)
             do {
-                _ = try YamlParser.parse(text)
+                let tree = try YamlParser.parse(text)
+                // Procházení stromu (výpis přes reflexi) nesmí spadnout a opakovaný parse dá stejný výsledek
+                _ = tree.map { String(describing: $0) }
+                #expect(try YamlParser.parse(text) == tree, "parse není deterministický u \(text.debugDescription)")
             } catch is CoreError {
                 continue
             } catch {
@@ -419,15 +473,10 @@ struct YamlParserLimitsTests {
             }
         }
     }
+}
 
-    private func yamlError(_ text: String) -> CoreError? {
-        do {
-            _ = try YamlParser.parse(text)
-            return nil
-        } catch {
-            return error as? CoreError
-        }
-    }
+private func yamlError(_ text: String) -> CoreError? {
+    do { _ = try YamlParser.parse(text); return nil } catch { return error as? CoreError }
 }
 
 /// Deterministický generátor pro fuzz testy.

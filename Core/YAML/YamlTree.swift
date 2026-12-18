@@ -1,7 +1,7 @@
 /// Strom načteného YAML dokumentu. Pořadí klíčů mapy je zachované.
 ///
 /// Název `YNode` už používá zápisová strana (`YAMLWriter.swift`), proto `YamlTree`.
-nonisolated indirect enum YamlTree: Sendable, Equatable {
+nonisolated enum YamlTree: Sendable, Equatable {
     case scalar(String, ScalarStyle)
     case sequence([YamlTree])
     case mapping([YPair])
@@ -80,6 +80,7 @@ nonisolated extension YamlTree {
             sign = body.hasPrefix("-") ? "-" : ""
             body = body.dropFirst()
         }
+        if body.first == "-" || body.first == "+" { return nil }
         if body.contains(":") {
             return Self.sexagesimalInt(body).map { sign == "-" ? 0 - $0 : $0 }
         }
@@ -98,6 +99,10 @@ nonisolated extension YamlTree {
         case ".nan": return .nan
         default:
             let clean = text.filter { $0 != "_" }
+            // Double(_:) přijímá i inf a nan, které YAML jako číslo nebere
+            guard let first = clean.first(where: { $0 != "+" && $0 != "-" }), first.isNumber || first == "." else {
+                return nil
+            }
             guard clean.contains(":") else { return Double(clean) }
             var body = Substring(clean)
             var sign = 1.0

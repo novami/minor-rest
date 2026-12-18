@@ -1,3 +1,10 @@
+/// Složený klíč (`[a, b]` nebo `{a: 1}`) přečtený před dvojtečkou, s pozicí začátku.
+nonisolated struct YamlFlowKey {
+    let tree: YamlTree
+    let row: Int
+    let col: Int
+}
+
 nonisolated extension YamlReader {
     /// Uzel začínající na kurzoru. `parent` je odsazení rodiče.
     /// `inline` povoluje mapu nebo sekvenci na stejném řádku jako `- ` nebo klíč rodiče.
@@ -39,10 +46,11 @@ nonisolated extension YamlReader {
     /// Flow kolekce na začátku uzlu. Pokud za ní následuje `:`, je to mapa se složeným klíčem `[a, b]: c`.
     mutating func parseFlowStart(inline: Bool) throws -> YamlTree {
         let start = col
+        let startRow = row
         let tree = try parseFlow()
         guard isFlowKeyColon() else { return try finishInline(tree) }
         guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
-        return try parseMapping(indent: start, flowKey: tree)
+        return try parseMapping(indent: start, flowKey: YamlFlowKey(tree: tree, row: startRow, col: start))
     }
 
     /// Za hodnotou na řádku smí být jen mezery nebo komentář. Kurzor skončí na konci řádku.
@@ -62,6 +70,9 @@ nonisolated extension YamlReader {
             col = start
             return try parseMapping(indent: start)
         }
+        let base = depth
+        let outerPeak = peak
+        peak = depth
         let value: YamlTree
         if restIsBlank(row, col) {
             col = lineLength(row)
@@ -69,7 +80,9 @@ nonisolated extension YamlReader {
         } else {
             value = try parseNode(parent: parentIndent, inline: inline)
         }
-        return applyProperties(props, to: value)
+        let height = peak - base
+        peak = max(outerPeak, peak)
+        return applyProperties(props, to: value, height: height)
     }
 
     /// Uvozovkový nebo plain skalár. Za uvozovkami smí být jen komentář.
@@ -85,19 +98,25 @@ nonisolated extension YamlReader {
         return try parsePlain(parent: parentIndent)
     }
 
-    /// Bloková mapa s klíči na sloupci `mapIndent`. Duplicitní klíče zůstávají obě.
+    /// Bloková mapa s klíči na sloupci `mapIndent`. Duplicitní klíč je chyba.
     /// `flowKey` je už přečtený složený klíč, jehož dvojtečka čeká na kurzoru.
     /// Klíč `<<` je obyčejný klíč, merge se neprovádí.
-    mutating func parseMapping(indent mapIndent: Int, flowKey: YamlTree? = nil) throws -> YamlTree {
+    mutating func parseMapping(indent mapIndent: Int, flowKey: YamlFlowKey? = nil) throws -> YamlTree {
         var pairs: [YPair] = []
-        var pendingKey = flowKey
+        var seen: Set<String>?
+        var pending = flowKey
         while true {
-            if let key = pendingKey {
-                pairs.append(try parseFlowKeyEntry(key, parent: mapIndent))
-                pendingKey = nil
+            let keyRow = pending?.row ?? row
+            let keyCol = pending?.col ?? col
+            let pair: YPair
+            if let flow = pending {
+                pair = try parseFlowKeyEntry(flow.tree, parent: mapIndent)
+                pending = nil
             } else {
-                pairs.append(try parseMappingEntry(parent: mapIndent))
+                pair = try parseMappingEntry(parent: mapIndent)
             }
+            try checkDuplicate(pair.key, in: pairs, seen: &seen, row: keyRow, col: keyCol)
+            pairs.append(pair)
             guard let next = try nextContent(after: row), documentMarker(next.row) == nil else { break }
             if next.indent > mapIndent {
                 throw error("neočekávané odsazení", row: next.row, col: next.indent)
@@ -106,6 +125,20 @@ nonisolated extension YamlReader {
             move(to: next.row, indent: next.indent)
         }
         return .mapping(pairs)
+    }
+
+    /// Kontrola duplicitního klíče mapy. Do osmi klíčů se hledá lineárně bez alokace,
+    /// u větší mapy se `seen` postaví jednou a dál se do něj jen vkládá.
+    func checkDuplicate(_ key: String, in pairs: [YPair], seen: inout Set<String>?, row: Int, col: Int) throws {
+        let duplicate: Bool
+        if seen == nil && pairs.count < Self.linearKeyLimit {
+            duplicate = pairs.contains { $0.key == key }
+        } else {
+            if seen == nil { seen = Set(pairs.map(\.key)) }
+            duplicate = seen?.insert(key).inserted == false
+        }
+        guard duplicate else { return }
+        throw error("duplicitní klíč „\(key)“", row: row, col: col)
     }
 
     /// Jeden pár bloková mapy: explicitní `? klíč` nebo implicitní `klíč: hodnota`.

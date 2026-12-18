@@ -27,72 +27,106 @@ nonisolated struct YamlReader {
     static let at: UInt8 = 0x40
     static let backtick: UInt8 = 0x60
 
-    let bytes: [UInt8]
-    let lines: [Range<Int>]
+    /// Bajty vstupu bez BOM a bez CR. Ukazují do paměti, kterou drží `YamlParser`, reader je nesmí přežít.
+    let bytes: UnsafeBufferPointer<UInt8>
+    /// Začátky řádků. Konec řádku `r` je `lineStarts[r + 1] - 1`, poslední položka je vždy za koncem řádku.
+    let lineStarts: [UInt32]
+    /// Dokument končí koncem řádku. Bez něj je poslední řádek bez LF.
+    let endsWithBreak: Bool
+    /// Vstup obsahuje CR, který se musí odstranit před čtením (viz `YamlParser`).
+    let hasCR: Bool
+    /// Index prvního nepovoleného řídicího znaku.
+    let firstControl: Int?
     var row = 0
     var col = 0
     /// Kotvené hodnoty už přečtené části dokumentu. Alias dostává jejich kopii.
-    var anchors: [String: YamlTree] = [:]
-    /// Počet uzlů, které kotva představuje při rozvinutí (včetně vnořených aliasů).
-    var anchorCost: [String: Int] = [:]
+    var anchors: [String: YamlAnchor] = [:]
     /// Aktuální hloubka vnoření uzlů.
     var depth = 0
+    /// Největší hloubka dosažená od posledního začátku kotvené hodnoty. Měří výšku podstromu kotvy.
+    var peak = 0
     /// Práce parseru: načtené uzly plus uzly přidané rozvinutím aliasů.
     var work = 0
     let workLimit: Int
 
-    /// Mez hloubky. Blokové vnoření při 512 úrovních přetekla zásobník vlákna 512 KB (měřeno, asi 270 úrovní),
-    /// proto 128 s rezervou. Reálné dokumenty mají hloubku v jednotkách až desítkách.
-    static let maxDepth = 128
+    /// Mez hloubky. Debug build na vlákně se zásobníkem 512 KB přetekl při asi 115 úrovních (sekvence `- `),
+    /// proto 64 s rezervou. Reálné dokumenty mají hloubku v jednotkách až desítkách.
+    static let maxDepth = 64
 
-    init(text: String) {
-        var data = Array(text.utf8)
-        if data.starts(with: [0xEF, 0xBB, 0xBF]) { data.removeFirst(3) }
-        Self.normalizeLoneCR(&data)
+    /// Do tohoto počtu klíčů se duplicita hledá lineárně, nad ním přes Set.
+    static let linearKeyLimit = 8
+
+    /// Jeden průchod vstupem: začátky řádků z LF, výskyt CR a první řídicí znak.
+    init(bytes: UnsafeBufferPointer<UInt8>) {
+        self.bytes = bytes
         // Limit práce: nejméně milion uzlů, u velkých vstupů dva uzly na bajt
-        workLimit = max(1_000_000, 2 * data.count)
-        var ranges: [Range<Int>] = []
-        var start = 0
-        for (index, ch) in data.enumerated() where ch == YamlReader.lf {
-            ranges.append(start..<YamlReader.lineEnd(data, start, index))
-            start = index + 1
+        workLimit = max(1_000_000, 2 * bytes.count)
+        var starts: [UInt32] = [0]
+        starts.reserveCapacity(bytes.count / 32 + 2)
+        var sawCR = false
+        var control: Int?
+        for (index, ch) in bytes.enumerated() {
+            if ch == YamlReader.lf {
+                starts.append(UInt32(index + 1))
+            } else if ch == YamlReader.cr {
+                sawCR = true
+            } else if (ch < 0x20 && ch != YamlReader.tab) || ch == 0x7F, control == nil {
+                control = index
+            }
         }
-        // Za koncovým LF už nevzniká další řádek
-        if start < data.count || ranges.isEmpty {
-            ranges.append(start..<YamlReader.lineEnd(data, start, data.count))
+        hasCR = sawCR
+        firstControl = control
+        endsWithBreak = bytes.last == YamlReader.lf
+        // Za koncovým LF už nevzniká další řádek, jeho začátek je jen sentinel na konci posledního řádku
+        if !endsWithBreak { starts.append(UInt32(bytes.count + 1)) }
+        lineStarts = starts
+    }
+
+    /// Kopie vstupu s konci řádků jen jako LF. CRLF se zkrátí na LF, osamocené CR se změní na LF.
+    static func normalizedLineBreaks(_ bytes: UnsafeBufferPointer<UInt8>) -> [UInt8] {
+        var out: [UInt8] = []
+        out.reserveCapacity(bytes.count)
+        for index in bytes.indices {
+            let ch = bytes[index]
+            if ch == cr {
+                if index + 1 < bytes.count && bytes[index + 1] == lf { continue }
+                out.append(lf)
+            } else {
+                out.append(ch)
+            }
         }
-        bytes = data
-        lines = ranges
+        return out
     }
 
-    /// Osamocené CR (staré konce řádků) se mění na LF, CRLF zůstává a ořízne se až při dělení na řádky.
-    private static func normalizeLoneCR(_ data: inout [UInt8]) {
-        guard data.contains(cr) else { return }
-        for index in data.indices where data[index] == cr {
-            if index + 1 < data.count && data[index + 1] == lf { continue }
-            data[index] = lf
+    /// Text z UTF-8 bajtů. Vstup vzniká z platného textu, proto je výsledek vždy správný.
+    static func text<Bytes: Collection>(_ bytes: Bytes) -> String where Bytes.Element == UInt8 {
+        String(unsafeUninitializedCapacity: bytes.count) { buffer in
+            _ = buffer.initialize(from: bytes)
+            return bytes.count
         }
     }
 
-    /// Konec řádku bez CR před LF.
-    private static func lineEnd(_ data: [UInt8], _ start: Int, _ end: Int) -> Int {
-        end > start && data[end - 1] == cr ? end - 1 : end
-    }
+    /// Počet řádků dokumentu.
+    var lineCount: Int { lineStarts.count - 1 }
 
-    /// Text z UTF-8 bajtů. Vstup vzniká z platného textu, proto nenastane prázdný výsledek.
-    static func text(_ bytes: some Collection<UInt8>) -> String {
-        String(bytes: bytes, encoding: .utf8) ?? ""
-    }
-
+    /// Bajt na pozici `column` řádku, nil za koncem řádku.
+    @inline(__always)
     func byte(_ rowIndex: Int, _ column: Int) -> UInt8? {
-        let line = lines[rowIndex]
-        return column < line.count ? bytes[line.lowerBound + column] : nil
+        let index = Int(lineStarts[rowIndex]) + column
+        return index < Int(lineStarts[rowIndex + 1]) - 1 ? bytes[index] : nil
     }
 
-    func lineLength(_ rowIndex: Int) -> Int { lines[rowIndex].count }
+    func lineLength(_ rowIndex: Int) -> Int {
+        Int(lineStarts[rowIndex + 1]) - 1 - Int(lineStarts[rowIndex])
+    }
+
+    /// Rozsah bajtů řádku bez konce řádku.
+    func lineRange(_ rowIndex: Int) -> Range<Int> {
+        Int(lineStarts[rowIndex])..<(Int(lineStarts[rowIndex + 1]) - 1)
+    }
 
     func slice(_ rowIndex: Int, _ from: Int, _ to: Int) -> String {
-        let base = lines[rowIndex].lowerBound
+        let base = Int(lineStarts[rowIndex])
         return Self.text(bytes[(base + from)..<(base + to)])
     }
 
@@ -112,22 +146,23 @@ nonisolated struct YamlReader {
 
     func isSeparator(_ ch: UInt8?) -> Bool { ch == nil || isWhitespace(ch) }
 
-    /// Plain skalár nesmí začínat `@`, `` ` `` nebo `%`, stejně jako u Yams. Uvnitř textu jsou povolené.
+    /// Plain skalár nesmí začínat `@`, `` ` ``, `%` ani `,]}`, stejně jako u Yams. Uvnitř textu jsou povolené.
     func checkPlainStart(_ rowIndex: Int, _ column: Int) throws {
-        guard let ch = byte(rowIndex, column), ch == Self.at || ch == Self.backtick || ch == Self.percent else {
+        guard let ch = byte(rowIndex, column), ch == Self.at || ch == Self.backtick || ch == Self.percent
+            || ch == Self.comma || ch == Self.closeSquare || ch == Self.closeCurly else {
             return
         }
         throw error("plain skalár nesmí začínat znakem \(Character(Unicode.Scalar(ch)))", row: rowIndex, col: column)
     }
 
     func isBlankLine(_ rowIndex: Int) -> Bool {
-        bytes[lines[rowIndex]].allSatisfy { $0 == Self.space || $0 == Self.tab }
+        bytes[lineRange(rowIndex)].allSatisfy { $0 == Self.space || $0 == Self.tab }
     }
 
     /// Chyba s pozicí. Sloupec se počítá ve znacích, ne v bajtech. Za zprávou je úryvek řádku (max 60 znaků).
     func error(_ message: String, row rowIndex: Int? = nil, col column: Int? = nil) -> CoreError {
-        let line = min(rowIndex ?? row, lines.count - 1)
-        let range = lines[line]
+        let line = min(rowIndex ?? row, lineCount - 1)
+        let range = lineRange(line)
         let offset = min(column ?? col, range.count)
         let prefix = Self.text(bytes[range.lowerBound..<(range.lowerBound + offset)])
         let content = Self.text(bytes[range])
@@ -136,22 +171,23 @@ nonisolated struct YamlReader {
                          "řádek \(line + 1), sloupec \(prefix.unicodeScalars.count + 1): \(message), „\(snippet)“")
     }
 
-    /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené.
+    /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené. Pozice se dopočítá z índexu bajtu.
     func checkCharacters() throws {
-        for rowIndex in lines.indices {
-            for column in 0..<lineLength(rowIndex) {
-                guard let ch = byte(rowIndex, column) else { break }
-                if (ch < 0x20 && ch != Self.tab) || ch == 0x7F {
-                    throw error("nepovolený řídicí znak", row: rowIndex, col: column)
-                }
-            }
+        guard let index = firstControl else { return }
+        var low = 0
+        var high = lineCount - 1
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if Int(lineStarts[middle]) <= index { low = middle } else { high = middle - 1 }
         }
+        throw error("nepovolený řídicí znak", row: low, col: index - Int(lineStarts[low]))
     }
 
     /// Hloubka vnoření se počítá při každém uzlu, aby hluboký vstup skončil chybou místo přetečení zásobníku.
     mutating func enterNode() throws {
         depth += 1
         guard depth <= Self.maxDepth else { throw error("příliš hluboké vnoření (max \(Self.maxDepth))") }
+        peak = max(peak, depth)
     }
 
     /// Odsazení řádku s obsahem. Nil pro prázdný a komentářový řádek.
@@ -170,7 +206,7 @@ nonisolated struct YamlReader {
     /// Další řádek s obsahem za `rowIndex` a jeho odsazení.
     func nextContent(after rowIndex: Int) throws -> (row: Int, indent: Int)? {
         var next = rowIndex + 1
-        while next < lines.count {
+        while next < lineCount {
             if let indent = try contentIndent(of: next) { return (next, indent) }
             next += 1
         }
@@ -207,7 +243,7 @@ nonisolated struct YamlReader {
         }
         var i = column
         while let ch = byte(rowIndex, i) {
-            if ch == Self.colon { return isSeparator(byte(rowIndex, i + 1)) }
+            if ch == Self.colon && isSeparator(byte(rowIndex, i + 1)) { return true }
             if ch == Self.hash && i > column && isWhitespace(byte(rowIndex, i - 1)) { return false }
             i += 1
         }

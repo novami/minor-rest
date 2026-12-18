@@ -15,8 +15,9 @@ nonisolated extension YamlReader {
         var lastRow = header
         var width = explicit.map { parentIndent < 0 ? $0 : parentIndent + $0 }
         var next = header + 1
-        while next < lines.count, documentMarker(next) == nil {
-            if isBlankLine(next) {
+        while next < lineCount, documentMarker(next) == nil {
+            // Prázdný řádek. Řádek s mezerami nad odsazení obsahu je obsah (zbytek mezer se zachová)
+            if isBlankLine(next) && (width.map { lineLength(next) <= $0 } ?? true) {
                 texts.append("")
                 next += 1
                 continue
@@ -35,7 +36,11 @@ nonisolated extension YamlReader {
         let trailing = texts.count - bodyEnd
         row = lastRow
         col = lineLength(lastRow)
-        let text = Self.blockText(Array(texts.prefix(bodyEnd)), literal: literal, chomp: chomp, trailing: trailing)
+        var text = Self.blockText(Array(texts.prefix(bodyEnd)), literal: literal, chomp: chomp, trailing: trailing)
+        // Poslední řádek souboru bez konce řádku nemá zalomení, které by mu chomping přidal
+        if trailing == 0 && lastRow == lineCount - 1 && !endsWithBreak && text.hasSuffix("\n") {
+            text.removeLast()
+        }
         return .scalar(text, literal ? .literal : .folded)
     }
 

@@ -4,7 +4,27 @@
 nonisolated enum YamlParser {
     /// Strom prvního dokumentu. Prázdný dokument vrací nil.
     static func parse(_ text: String) throws -> YamlTree? {
-        var reader = YamlReader(text: text)
+        // Kopie vstupu nevzniká, pokud je text nativní UTF-8 řetězec
+        var copy = text
+        return try copy.withUTF8 { raw in
+            let reader = try makeReader(raw)
+            guard reader.hasCR else { return try read(reader) }
+            // CR se odstraní v kopii vstupu, až potom se čte
+            let owned = YamlReader.normalizedLineBreaks(reader.bytes)
+            return try owned.withUnsafeBufferPointer { try read(makeReader($0)) }
+        }
+    }
+
+    /// Čtení bez BOM. Úvodní BOM se přeskočí posunutím začátku, bajty se nekopírují.
+    private static func makeReader(_ raw: UnsafeBufferPointer<UInt8>) throws -> YamlReader {
+        guard raw.count < Int(UInt32.max) - 1 else { throw CoreError(.yamlInvalid, "dokument je příliš velký") }
+        var bytes = raw
+        if bytes.starts(with: [0xEF, 0xBB, 0xBF]) { bytes = UnsafeBufferPointer(rebasing: bytes.dropFirst(3)) }
+        return YamlReader(bytes: bytes)
+    }
+
+    private static func read(_ reader: YamlReader) throws -> YamlTree? {
+        var reader = reader
         try reader.checkCharacters()
         return try reader.parseDocument()
     }
@@ -37,7 +57,10 @@ nonisolated extension YamlReader {
             start = next
         }
         let marker = documentMarker(start.row)
-        if marker == Self.dot { return nil }
+        if marker == Self.dot {
+            try checkNoMoreDocuments(after: start.row, skipEndMarkers: false)
+            return nil
+        }
         if marker == Self.dash { throw error("více dokumentů není podporováno", row: start.row, col: 0) }
         move(to: start.row, indent: start.indent)
         return try parseRoot()
@@ -60,8 +83,23 @@ nonisolated extension YamlReader {
     private func finishDocument() throws {
         guard let next = try nextContent(after: row) else { return }
         let marker = documentMarker(next.row)
-        if marker == Self.dot { return }
+        if marker == Self.dot {
+            try checkNoMoreDocuments(after: next.row, skipEndMarkers: true)
+            return
+        }
         if marker == Self.dash { throw error("více dokumentů není podporováno", row: next.row, col: 0) }
         throw error("neočekávaný obsah", row: next.row, col: next.indent)
+    }
+
+    /// Za značkou `...` nesmí být obsah. Další dokumenty se nepodporují a nesmějí tiše zmizet.
+    /// Opakované `...` za obsahem se přeskočí, jinak ho Yams také přijímá.
+    private func checkNoMoreDocuments(after rowIndex: Int, skipEndMarkers: Bool) throws {
+        var from = rowIndex
+        while let next = try nextContent(after: from) {
+            guard skipEndMarkers && documentMarker(next.row) == Self.dot else {
+                throw error("více dokumentů není podporováno", row: next.row, col: 0)
+            }
+            from = next.row
+        }
     }
 }

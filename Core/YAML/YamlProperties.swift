@@ -1,3 +1,10 @@
+/// Kotvená hodnota: strom, cena rozvinutí v uzlech a výška podstromu.
+nonisolated struct YamlAnchor: Sendable {
+    let tree: YamlTree
+    let cost: Int
+    let height: Int
+}
+
 nonisolated struct YamlProperties: Sendable, Equatable {
     var anchor: String?
     var tag: String?
@@ -31,14 +38,14 @@ nonisolated extension YamlReader {
     }
 
     /// Uloží kotvu. Plain skalár s tagem `!!str` dostane uvozovkový styl, aby se nepřevedl na bool nebo číslo.
-    mutating func applyProperties(_ props: YamlProperties, to value: YamlTree) -> YamlTree {
+    /// `height` je výška podstromu hodnoty, alias ji převezme do hloubky.
+    mutating func applyProperties(_ props: YamlProperties, to value: YamlTree, height: Int = 0) -> YamlTree {
         var result = value
         if Self.strTags.contains(props.tag ?? ""), case .scalar(let text, .plain) = value {
             result = .scalar(text, .singleQuoted)
         }
         if let anchor = props.anchor {
-            anchors[anchor] = result
-            anchorCost[anchor] = work - props.mark
+            anchors[anchor] = YamlAnchor(tree: result, cost: work - props.mark, height: height)
         }
         return result
     }
@@ -52,13 +59,19 @@ nonisolated extension YamlReader {
             col += 1
         }
         let name = slice(row, nameStart, col)
-        guard let tree = anchors[name] else {
+        guard let anchor = anchors[name] else {
             throw error("neexistující alias \(name)", col: start)
         }
-        work += anchorCost[name] ?? 0
+        // Podstrom aliasu nesmí překročit hloubku, jinak by se při uvolnění stromu mohl přetéct zásobník
+        let top = depth + anchor.height
+        guard top <= Self.maxDepth else {
+            throw error("alias překračuje hloubku \(Self.maxDepth)", col: start)
+        }
+        peak = max(peak, top)
+        work += anchor.cost
         guard work <= workLimit else {
             throw error("rozvinutí aliasů překročilo limit \(workLimit) uzlů", col: start)
         }
-        return tree
+        return anchor.tree
     }
 }

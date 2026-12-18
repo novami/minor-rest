@@ -39,9 +39,12 @@ nonisolated extension YamlReader {
     private mutating func parseFlowMapping() throws -> YamlTree {
         col += 1
         var pairs: [YPair] = []
+        var seen: Set<String>?
         skipFlowSpace()
         while byte(row, col) != Self.closeCurly {
             skipFlowExplicitKey()
+            let keyRow = row
+            let keyCol = col
             let key = try parseFlowNode()
             skipFlowSpace()
             var value = YamlTree.scalar("", .plain)
@@ -51,7 +54,9 @@ nonisolated extension YamlReader {
                 value = try parseFlowValue()
                 skipFlowSpace()
             }
-            pairs.append(YPair(key: key.compactKey, value: value))
+            let pair = YPair(key: key.compactKey, value: value)
+            try checkDuplicate(pair.key, in: pairs, seen: &seen, row: keyRow, col: keyCol)
+            pairs.append(pair)
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeCurly else {
                 throw error("očekávána čárka nebo }")
             }
@@ -94,8 +99,13 @@ nonisolated extension YamlReader {
         case Self.amp, Self.bang:
             let props = try readProperties()
             skipFlowSpace()
+            let base = depth
+            let outerPeak = peak
+            peak = depth
             let value = try parseFlowValue()
-            return applyProperties(props, to: value)
+            let height = peak - base
+            peak = max(outerPeak, peak)
+            return applyProperties(props, to: value, height: height)
         case Self.comma, Self.closeSquare, Self.closeCurly:
             throw error("prázdná položka ve flow kolekci")
         default:
@@ -157,7 +167,7 @@ nonisolated extension YamlReader {
             if byte(row, col) == Self.hash {
                 col = lineLength(row)
             }
-            if col < lineLength(row) || row + 1 >= lines.count {
+            if col < lineLength(row) || row + 1 >= lineCount {
                 return breaks
             }
             row += 1
