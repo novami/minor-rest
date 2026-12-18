@@ -124,13 +124,117 @@ struct YamlParserTests {
         "- a\nb: c\n",
         "a: b: c\n",
         "a: 'x' y\n",
-        "a: &x 1\n",
-        "a: [1, 2]\n",
+        "a: [1, 2\n",
+        "a: {b: 1\n",
+        "a: [1,,2]\n",
+        "a: [1, 2] x\n",
+        "a: *missing\n",
         "a: \"\\q\"\n",
         "a: \"open\n"
     ])
     func invalidInputThrowsYamlInvalid(text: String) {
         #expect(throws: CoreError.self) { try YamlParser.parse(text) }
+    }
+
+    @Test func jsonDocument() throws {
+        let tree = try YamlParser.parse(#"{"name": "demo", "tags": ["a", 1, true, null], "n": {"x": 1.5}}"#)
+        #expect(tree == .mapping([
+            YPair(key: "name", value: .scalar("demo", .doubleQuoted)),
+            YPair(key: "tags", value: .sequence([
+                .scalar("a", .doubleQuoted), .scalar("1", .plain), .scalar("true", .plain), .scalar("null", .plain)
+            ])),
+            YPair(key: "n", value: .mapping([YPair(key: "x", value: .scalar("1.5", .plain))]))
+        ]))
+        #expect(try YamlParser.parse(#"{"a":1,"b":"x"}"#)?["b"]?.string == "x")
+    }
+
+    @Test func flowCollectionsInBlock() throws {
+        let text = """
+        list: [a, b, [c]]
+        map: {a: 1, "b": [2], c}
+        multi: [x,
+          y, # comment
+          z,
+        ]
+        empty: {}
+        after: done
+        """
+        #expect(try YamlParser.parse(text) == .mapping([
+            YPair(key: "list", value: .sequence([
+                .scalar("a", .plain), .scalar("b", .plain), .sequence([.scalar("c", .plain)])
+            ])),
+            YPair(key: "map", value: .mapping([
+                YPair(key: "a", value: .scalar("1", .plain)),
+                YPair(key: "b", value: .sequence([.scalar("2", .plain)])),
+                YPair(key: "c", value: .scalar("", .plain))
+            ])),
+            YPair(key: "multi", value: .sequence([.scalar("x", .plain), .scalar("y", .plain), .scalar("z", .plain)])),
+            YPair(key: "empty", value: .mapping([])),
+            YPair(key: "after", value: .scalar("done", .plain))
+        ]))
+    }
+
+    @Test func anchorsAndAliasesCopyValues() throws {
+        let text = """
+        base: &b
+          x: 1
+        copy: *b
+        name: &n first
+        again: *n
+        items: &i
+          - a
+        use: *i
+        """
+        let tree = try YamlParser.parse(text)
+        let base = YamlTree.mapping([YPair(key: "x", value: .scalar("1", .plain))])
+        #expect(tree?["base"] == base)
+        #expect(tree?["copy"] == base)
+        #expect(tree?["again"] == .scalar("first", .plain))
+        #expect(tree?["use"] == .sequence([.scalar("a", .plain)]))
+    }
+
+    @Test func mergeKeyKeepsExplicitKeysAndOrder() throws {
+        let text = """
+        base: &b {a: 1, b: 2}
+        other: &o {b: 3, c: 4}
+        one:
+          <<: *b
+          b: explicit
+        seq:
+          <<: [*b, *o]
+          d: 5
+        """
+        let tree = try YamlParser.parse(text)
+        #expect(tree?["one"] == .mapping([
+            YPair(key: "a", value: .scalar("1", .plain)),
+            YPair(key: "b", value: .scalar("explicit", .plain))
+        ]))
+        #expect(tree?["seq"] == .mapping([
+            YPair(key: "c", value: .scalar("4", .plain)),
+            YPair(key: "a", value: .scalar("1", .plain)),
+            YPair(key: "b", value: .scalar("2", .plain)),
+            YPair(key: "d", value: .scalar("5", .plain))
+        ]))
+    }
+
+    @Test func undefinedAliasReportsPosition() {
+        do {
+            _ = try YamlParser.parse("a: 1\nb: *missing\n")
+            Issue.record("neexistující alias měl selhat")
+        } catch let error as CoreError {
+            #expect(error.code == .yamlInvalid)
+            #expect(error.detail.hasPrefix("řádek 2, sloupec 4"))
+        } catch {
+            Issue.record("neočekávaná chyba: \(error)")
+        }
+    }
+
+    @Test func tagsAreIgnoredAndStrKeepsString() throws {
+        let tree = try YamlParser.parse("a: !!str 1\nb: !!str ~\nc: !custom 2\n")
+        #expect(tree?["a"] == .scalar("1", .singleQuoted))
+        #expect(tree?["a"]?.int == nil)
+        #expect(tree?["b"]?.isNull == false)
+        #expect(tree?["c"]?.int == 2)
     }
 
     @Test func blockScalarInSequenceItem() throws {
@@ -141,9 +245,6 @@ struct YamlParserTests {
 
 /// Porovnání s Yams: stejný strom jako `Yams.compose`, jen pro skaláry, mapy a sekvence.
 struct YamlParserYamsTests {
-    /// Soubory s flow stylem. Ten zatím parser nepodporuje a má vracet chybu.
-    private static let flowFixtures: Set<String> = ["cycle31.yaml", "petstore3.yaml"]
-
     private static let samples: [String] = [
         "name: demo\nservers:\n  - url: http://a\n    tags:\n      - x\n      - y\n  - url: http://b\n",
         "key:\n- a\n- - x\n  - y\nnext: 1\n",
@@ -165,12 +266,42 @@ struct YamlParserYamsTests {
         "a:\n  b:\n    c: deep\n  d: shallow\ne: top\n",
         "k: v\r\nn: 2\r\n",
         "- - - deep\n",
-        "a: \"\"\n"
+        "a: \"\"\n",
+        "list: [a, b, [c]]\nmap: {a: 1, \"b\": [2], c}\n",
+        "k: [\n  x,\n  y, # c\n  z,\n]\nafter: {}\n",
+        "k: {\"a\":1, \"b\":\"x\"}\n",
+        "k: [a b\n  c, d]\n",
+        "k: {a: &x 1, b: *x}\n",
+        "base: &b\n  x: 1\ncopy: *b\nseq: &s [1, 2]\nlist: *s\n",
+        "- &a x\n- *a\n"
     ]
 
     @Test(arguments: samples)
     func samplesMatchYams(text: String) throws {
         #expect(try YamlParser.parse(text) == yamsTree(text))
+    }
+
+    /// Merge klíč Yams neslučuje při `compose`, proto se porovnává až s výsledkem `Yams.load`.
+    @Test func mergeKeyMatchesYamsLoad() throws {
+        let text = """
+        base: &b {a: 1, b: 2}
+        other: &o {b: 3, c: 4}
+        one:
+          <<: *b
+          b: explicit
+        seq:
+          <<: [*b, *o]
+          d: 5
+        """
+        let loaded = try Yams.load(yaml: text) as? [String: Any]
+        let one = loaded?["one"] as? [String: Any]
+        #expect(one?["a"] as? Int == 1)
+        #expect(one?["b"] as? String == "explicit")
+        let seq = loaded?["seq"] as? [String: Any]
+        #expect(seq?["a"] as? Int == 1)
+        #expect(seq?["b"] as? Int == 2)
+        #expect(seq?["c"] as? Int == 4)
+        #expect(seq?["d"] as? Int == 5)
     }
 
     @Test func writerOutputMatchesYams() throws {
@@ -186,10 +317,6 @@ struct YamlParserYamsTests {
     @Test(arguments: fixtureFiles())
     func fixturesMatchYams(url: URL) throws {
         let text = try String(contentsOf: url, encoding: .utf8)
-        if Self.flowFixtures.contains(url.lastPathComponent) {
-            #expect(throws: CoreError.self) { try YamlParser.parse(text) }
-            return
-        }
         #expect(try YamlParser.parse(text) == yamsTree(text))
     }
 
@@ -202,7 +329,7 @@ struct YamlParserYamsTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
         let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
         let all = enumerator?.compactMap { $0 as? URL } ?? []
-        return all.filter { ["yaml", "yml"].contains($0.pathExtension) }.sorted { $0.path < $1.path }
+        return all.filter { ["yaml", "yml", "json"].contains($0.pathExtension) }.sorted { $0.path < $1.path }
     }
 
     private static func tree(from node: Node) -> YamlTree? {

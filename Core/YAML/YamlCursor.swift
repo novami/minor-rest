@@ -15,11 +15,21 @@ nonisolated struct YamlReader {
     static let doubleQuote: UInt8 = 0x22
     static let singleQuote: UInt8 = 0x27
     static let backslash: UInt8 = 0x5C
+    static let comma: UInt8 = 0x2C
+    static let amp: UInt8 = 0x26
+    static let star: UInt8 = 0x2A
+    static let bang: UInt8 = 0x21
+    static let openSquare: UInt8 = 0x5B
+    static let closeSquare: UInt8 = 0x5D
+    static let openCurly: UInt8 = 0x7B
+    static let closeCurly: UInt8 = 0x7D
 
     let bytes: [UInt8]
     let lines: [Range<Int>]
     var row = 0
     var col = 0
+    /// Kotvené hodnoty už přečtené části dokumentu. Alias dostává jejich kopii.
+    var anchors: [String: YamlTree] = [:]
 
     init(text: String) {
         var data = Array(text.utf8)
@@ -61,6 +71,18 @@ nonisolated struct YamlReader {
     }
 
     func isWhitespace(_ ch: UInt8?) -> Bool { ch == Self.space || ch == Self.tab }
+
+    /// Indikátor flow kontextu: `,[]{}`.
+    func isFlowIndicator(_ ch: UInt8) -> Bool {
+        ch == Self.comma || ch == Self.openSquare || ch == Self.closeSquare
+            || ch == Self.openCurly || ch == Self.closeCurly
+    }
+
+    /// Za plain skalárem ve flow kontextu smí být konec řádku, mezera nebo indikátor.
+    func isFlowColonEnd(_ ch: UInt8?) -> Bool {
+        guard let ch else { return true }
+        return isWhitespace(ch) || isFlowIndicator(ch)
+    }
 
     func isSeparator(_ ch: UInt8?) -> Bool { ch == nil || isWhitespace(ch) }
 

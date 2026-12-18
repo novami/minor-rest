@@ -1,0 +1,158 @@
+nonisolated extension YamlReader {
+    /// Flow sekvence `[...]` nebo mapa `{...}`. Kurzor skončí za uzavírací závorkou.
+    mutating func parseFlow() throws -> YamlTree {
+        if byte(row, col) == Self.openSquare {
+            return try parseFlowSequence()
+        }
+        return try parseFlowMapping()
+    }
+
+    private mutating func parseFlowSequence() throws -> YamlTree {
+        col += 1
+        var items: [YamlTree] = []
+        skipFlowSpace()
+        while byte(row, col) != Self.closeSquare {
+            items.append(try parseFlowSequenceItem())
+            skipFlowSpace()
+            guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeSquare else {
+                throw error("očekávána čárka nebo ]")
+            }
+            if ch == Self.comma { col += 1 }
+            skipFlowSpace()
+        }
+        col += 1
+        return .sequence(items)
+    }
+
+    /// Položka sekvence. Dvojice `klíč: hodnota` se převede na mapu o jednom páru.
+    private mutating func parseFlowSequenceItem() throws -> YamlTree {
+        let node = try parseFlowNode()
+        skipFlowSpace()
+        guard byte(row, col) == Self.colon else { return node }
+        guard let key = node.scalar?.value else { throw error("klíč páru musí být skalár") }
+        col += 1
+        skipFlowSpace()
+        let value = try parseFlowValue()
+        return .mapping([YPair(key: key, value: value)])
+    }
+
+    private mutating func parseFlowMapping() throws -> YamlTree {
+        col += 1
+        var explicit: [YPair] = []
+        var merged: [YPair] = []
+        skipFlowSpace()
+        while byte(row, col) != Self.closeCurly {
+            let key = try parseFlowNode()
+            skipFlowSpace()
+            var value = YamlTree.scalar("", .plain)
+            if byte(row, col) == Self.colon {
+                col += 1
+                skipFlowSpace()
+                value = try parseFlowValue()
+                skipFlowSpace()
+            }
+            guard let scalar = key.scalar else { throw error("klíč flow mapy musí být skalár") }
+            if scalar.style == .plain && scalar.value == "<<" {
+                merged += Self.mergePairs(value)
+            } else {
+                explicit.append(YPair(key: scalar.value, value: value))
+            }
+            guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeCurly else {
+                throw error("očekávána čárka nebo }")
+            }
+            if ch == Self.comma { col += 1 }
+            skipFlowSpace()
+        }
+        col += 1
+        return .mapping(Self.mergeKeys(merged, explicit: explicit))
+    }
+
+    /// Hodnota za klíčem. Prázdná hodnota (před `,`, `]` nebo `}`) je plain `""`.
+    private mutating func parseFlowValue() throws -> YamlTree {
+        guard let ch = byte(row, col), ch != Self.comma, ch != Self.closeSquare, ch != Self.closeCurly else {
+            return .scalar("", .plain)
+        }
+        return try parseFlowNode()
+    }
+
+    private mutating func parseFlowNode() throws -> YamlTree {
+        guard let ch = byte(row, col) else { throw error("neukončená flow kolekce") }
+        switch ch {
+        case Self.openSquare, Self.openCurly:
+            return try parseFlow()
+        case Self.doubleQuote, Self.singleQuote:
+            let style: ScalarStyle = ch == Self.doubleQuote ? .doubleQuoted : .singleQuoted
+            let text = try readQuoted()
+            return .scalar(text, style)
+        case Self.star:
+            return try parseAlias()
+        case Self.amp, Self.bang:
+            let props = try readProperties()
+            skipFlowSpace()
+            let value = try parseFlowValue()
+            return applyProperties(props, to: value)
+        case Self.comma, Self.closeSquare, Self.closeCurly:
+            throw error("prázdná položka ve flow kolekci")
+        default:
+            return try parseFlowPlain()
+        }
+    }
+
+    /// Plain skalár ve flow kontextu. Může přes více řádků, zalomení se spojí mezerou
+    /// a prázdné řádky se převedou na `\n`. Končí indikátorem, `: `, komentářem nebo koncem kolekce.
+    private mutating func parseFlowPlain() throws -> YamlTree {
+        var text = ""
+        while true {
+            let start = col
+            let (end, comment) = flowPlainEnd(from: start)
+            var trimmed = end
+            while trimmed > start && isWhitespace(byte(row, trimmed - 1)) { trimmed -= 1 }
+            text += slice(row, start, trimmed)
+            col = end
+            if comment {
+                col = lineLength(row)
+                break
+            }
+            let breaks = skipFlowSpace()
+            if breaks == 0 || flowStops(at: col) { break }
+            text += breaks == 1 ? " " : String(repeating: "\n", count: breaks - 1)
+        }
+        return .scalar(text, .plain)
+    }
+
+    /// Konec úseku plain skaláru na řádku. `comment` říká, že úsek končí komentářem.
+    private func flowPlainEnd(from column: Int) -> (end: Int, comment: Bool) {
+        var i = column
+        while let ch = byte(row, i), !flowStops(at: i) {
+            if ch == Self.hash && i > column && isWhitespace(byte(row, i - 1)) {
+                return (i, true)
+            }
+            i += 1
+        }
+        return (i, false)
+    }
+
+    /// Na této pozici končí plain skalár ve flow kontextu.
+    private func flowStops(at column: Int) -> Bool {
+        guard let ch = byte(row, column) else { return true }
+        return isFlowIndicator(ch) || (ch == Self.colon && isFlowColonEnd(byte(row, column + 1)))
+    }
+
+    /// Přeskočí mezery, zalomení řádků a komentáře. Vrací počet zalomení, která přeskočil.
+    @discardableResult
+    mutating func skipFlowSpace() -> Int {
+        var breaks = 0
+        while true {
+            skipBlanks()
+            if byte(row, col) == Self.hash {
+                col = lineLength(row)
+            }
+            if col < lineLength(row) || row + 1 >= lines.count {
+                return breaks
+            }
+            row += 1
+            col = 0
+            breaks += 1
+        }
+    }
+}

@@ -1,5 +1,5 @@
-/// Parser YAML bez externích knihoven. Podporuje blokové mapy a sekvence, skaláry a bloková data.
-/// Flow styl, kotvy, aliasy a tagy zatím nejsou podporovány.
+/// Parser YAML bez externích knihoven. Podporuje blokové a flow mapy a sekvence, skaláry, bloková data,
+/// kotvy, aliasy a klíč `<<`. Tagy se ignorují, `!!str` jen zachová řetězec.
 nonisolated enum YamlParser {
     /// Strom prvního dokumentu. Prázdný dokument vrací nil.
     static func parse(_ text: String) throws -> YamlTree? {
