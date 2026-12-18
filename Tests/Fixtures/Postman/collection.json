@@ -1,0 +1,18 @@
+{
+  "info": {"name": "Demo", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+  "variable": [{"key": "baseUrl", "value": "https://api.example.com"}, {"key": "token", "value": "abc"}],
+  "item": [
+    {"name": "Users", "item": [
+      {"name": "List", "request": {"method": "GET", "header": [{"key": "X-A", "value": "1"}],
+        "url": {"raw": "{{baseUrl}}/users?page=1&off=2", "query": [{"key": "page", "value": "1"}, {"key": "off", "value": "2", "disabled": true}]}}},
+      {"name": "Create", "request": {"method": "POST", "auth": {"type": "noauth"},
+        "body": {"mode": "raw", "raw": "{\"a\":1}", "options": {"raw": {"language": "json"}}},
+        "url": "{{baseUrl}}/users/:id"},
+        "event": [{"listen": "test", "script": {"exec": ["pm.test()"]}}]}
+    ]},
+    {"name": "Root", "request": {"method": "POST",
+      "body": {"mode": "formdata", "formdata": [{"key": "f", "type": "file", "src": "/tmp/x.png"}, {"key": "t", "value": "v", "type": "text"}]},
+      "url": {"raw": "{{baseUrl}}/root"}}}
+  ]
+}

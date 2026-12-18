@@ -32,7 +32,7 @@ struct TreeOutlineView: NSViewRepresentable {
         outline.registerForDraggedTypes([.treeRel])
         outline.setDraggingSourceOperationMask(.move, forLocal: true)
         outline.target = context.coordinator
-        outline.doubleAction = #selector(Coordinator.doubleClicked)
+        outline.action = #selector(Coordinator.clicked)
         context.coordinator.outline = outline
 
         let scroll = NSScrollView()
@@ -143,7 +143,7 @@ struct TreeOutlineView: NSViewRepresentable {
 
         func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
             guard let i = item as? TreeItem else { return false }
-            return i.node.kind == .folder && i.node.error.isEmpty
+            return i.node.kind == .folder && i.node.error.isEmpty && !i.children.isEmpty
         }
 
         // MARK: Delegate
@@ -221,10 +221,9 @@ struct TreeOutlineView: NSViewRepresentable {
                     dragged.kind == .request ? (parent ?? root).children.firstIndex { $0 === txt }.map { $0 + 1 } : nil
             }
             let parent = target ?? root
-            let folders = parent.children.filter { $0.node.kind == .folder }.count
-            if let cur = child {
-                child = dragged.kind == .folder ? min(cur, folders) : max(cur, folders)
-            }
+            let folders = parent.children.count(where: { $0.node.kind == .folder })
+            if let cur = child { child = dragged.kind == .folder ? min(cur, folders) : max(cur, folders) }
+            if target != nil && parent.children.isEmpty { child = nil }  // prázdná složka: jen drop na ni
             let dest = parent.node.rel
             if dragged.kind == .folder && (dest == dragged.rel || dest.hasPrefix(dragged.rel + "/")) { return [] }
             guard let moveIndex = parent.node.moveIndex(of: nodes, before: child) else { return [] }
@@ -245,11 +244,12 @@ struct TreeOutlineView: NSViewRepresentable {
 
         // MARK: Klávesy a menu
 
-        @objc func doubleClicked() {
-            guard let outline, outline.clickedRow >= 0,
-                let i = outline.item(atRow: outline.clickedRow) as? TreeItem
-            else { return }
-            if i.node.kind == .request { Task { await store.open(i.node.rel) } } else { toggle(i.node.rel) }
+        /// Jeden klik otevře request (ne se Shift/⌘), dvojklik rozbalí/sbalí složku.
+        @objc func clicked() {
+            guard let outline, let i = outline.item(atRow: outline.clickedRow) as? TreeItem else { return }
+            if i.node.kind == .folder, NSApp.currentEvent?.clickCount == 2 { toggle(i.node.rel) }
+            let multi = !NSEvent.modifierFlags.isDisjoint(with: [.shift, .command])
+            if i.node.kind == .request, !multi { Task { await store.open(i.node.rel) } }
         }
 
         /// Enter: složku rozbalí/sbalí, request otevře v tabu.

@@ -12,6 +12,9 @@ nonisolated struct APISpec: Sendable, Equatable {
     var variables: [String] = []
     var operations: [APIOperation] = []
     var warnings: [String] = []
+    /// Postman kolekce: operace mají vlastní `url`, proměnné mají hodnoty a skupiny jsou dané složkami.
+    var postman = false
+    var varValues: [Var] = []
 }
 
 nonisolated struct APIServer: Sendable, Equatable {
@@ -23,6 +26,8 @@ nonisolated struct APIOperation: Sendable, Equatable {
     var method = ""
     /// Cesta s parametry ve tvaru `:id`.
     var path = ""
+    /// Celá URL (Postman); prázdná = `{{baseUrl}}` + `path`.
+    var url = ""
     var tag = ""
     var summary = ""
     var operationId = ""
@@ -58,6 +63,10 @@ nonisolated enum OpenAPIParser {
             throw CoreError(.importInvalid, "\(error)")
         }
         guard root.mapping != nil else { throw CoreError(.importInvalid, "not an object") }
+        if PostmanParser.matches(SpecNode(root)) {
+            var post = PostmanParser(root: SpecNode(root))
+            return post.run()
+        }
         var par = SpecParser(root: SpecNode(root))
         guard par.v2 || par.v3 else { throw CoreError(.importInvalid, "swagger/openapi") }
         return par.run()

@@ -46,3 +46,24 @@ final class OpenAPIImportTests: XCTestCase {
         XCTAssertFalse(spec.operations.isEmpty)
     }
 }
+
+final class PostmanImportTests: XCTestCase {
+    func testCollectionMapsFoldersAuthBodyAndVariables() async throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        let spec = try await OpenAPIImport.load(source: dir.appending(path: "Fixtures/Postman/collection.json"))
+        XCTAssertTrue(spec.postman)
+        XCTAssertEqual(spec.title, "Demo")
+        XCTAssertEqual(spec.auth?.type, AuthType.bearer)
+        XCTAssertEqual(spec.varValues.map(\.name), ["baseUrl", "token"])
+        XCTAssertEqual(spec.operations.map(\.tag), ["Users", "Users", ""])
+        let list = spec.operations[0]
+        XCTAssertEqual(list.url, "{{baseUrl}}/users")
+        XCTAssertEqual(list.query.map(\.enabled), [true, false])
+        XCTAssertNil(list.auth)
+        let create = spec.operations[1]
+        XCTAssertEqual(create.auth?.type, AuthType.none)
+        XCTAssertEqual(create.body?.type, BodyType.json)
+        XCTAssertEqual(spec.operations[2].body?.multipart.map(\.kind), ["file", "text"])
+        XCTAssertEqual(spec.warnings, ["scripts"])
+    }
+}
