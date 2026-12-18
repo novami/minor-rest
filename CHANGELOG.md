@@ -4,6 +4,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- The app uses its own YAML parser instead of Yams, so the Yams dependency and its license are gone; YAML parsing is much faster and uses less memory.
+- YAML with duplicate mapping keys is rejected with the position of the repeated key, as it was with Yams.
+- The About window no longer links third-party licenses, because the app bundles no third-party code.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

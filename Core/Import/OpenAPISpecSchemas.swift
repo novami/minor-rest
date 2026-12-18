@@ -1,19 +1,19 @@
 import Foundation
-import Yams
 
 nonisolated extension SpecParser {
     func json(_ numVal: SpecNode) -> SpecJSON {
         guard let node = numVal.node else { return .null }
-        switch node {
+        switch node.kind {
         case .mapping: return .obj(numVal.pairs.map { ($0.key, json($0.value)) })
         case .sequence: return .arr(numVal.items.map(json))
-        default:
-            guard let strVal = node.scalar else { return .null }
-            if strVal.style != .plain && strVal.style != .any { return .str(strVal.string) }
-            if node.null != nil { return .null }
+        case .scalar:
+            guard let scalar = node.scalar else { return .null }
+            let text = scalar.value
+            if scalar.style != .plain { return .str(text) }
+            if node.isNull { return .null }
             if let buf = node.bool { return .bool(buf) }
-            if node.int != nil || node.float != nil { return .num(strVal.string) }
-            return .str(strVal.string)
+            if node.int != nil || node.float != nil { return .num(text) }
+            return .str(text)
         }
     }
 

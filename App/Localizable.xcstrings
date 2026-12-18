@@ -18,23 +18,6 @@
         }
       }
     },
-    "about.thirdParty": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Licence třetích stran"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Third-party licenses"
-          }
-        }
-      }
-    },
     "app.about": {
       "extractionState": "manual",
       "localizations": {

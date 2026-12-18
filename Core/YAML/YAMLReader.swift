@@ -1,5 +1,4 @@
 import Foundation
-import Yams
 
 nonisolated protocol YAMLEncodable {
     var yaml: YNode { get }
@@ -19,31 +18,26 @@ nonisolated enum YAML {
 
     /// Čtení dokumentu; chyba syntaxe nebo typu → `YAML_INVALID`. Řetězce se normalizují do NFC.
     static func decode<T: YAMLDecodable>(_ type: T.Type = T.self, from text: String) throws -> T {
-        let node: Node?
+        let tree: YamlTree?
         do {
-            node = try Yams.compose(yaml: text)
+            tree = try YamlParser.parse(text)
         } catch {
-            throw CoreError(.yamlInvalid, "\(error)")
+            throw CoreError(.yamlInvalid, (error as? CoreError)?.detail ?? "\(error)")
         }
-        return try T(yaml: YAMLObject(node: node, path: ""))
+        return try T(yaml: YAMLObject(node: tree, path: ""))
     }
 }
 
 /// Přístup k mapě YAML s výchozími hodnotami pro chybějící klíče.
 nonisolated struct YAMLObject {
-    let node: Node?
+    let node: YamlTree?
     let path: String
 
-    private func value(_ key: String) throws -> Node? {
-        guard let node, !isNull(node) else { return nil }
-        guard case .mapping = node else { throw invalid(path.isEmpty ? "document" : path, "expected mapping") }
-        guard let val = node[key], !isNull(val) else { return nil }
+    private func value(_ key: String) throws -> YamlTree? {
+        guard let node, !node.isNull else { return nil }
+        guard node.kind == .mapping else { throw invalid(path.isEmpty ? "document" : path, "expected mapping") }
+        guard let val = node[key], !val.isNull else { return nil }
         return val
-    }
-
-    private func isNull(_ node: Node) -> Bool {
-        guard let str = node.scalar, str.style == .plain else { return false }
-        return ["", "~", "null", "Null", "NULL"].contains(str.string)
     }
 
     private func invalid(_ key: String, _ message: String) -> CoreError {
@@ -58,8 +52,8 @@ nonisolated struct YAMLObject {
 
     func optionalString(_ key: String) throws -> String? {
         guard let val = try value(key) else { return nil }
-        guard let str = val.scalar else { throw invalid(keyPath(key), "expected string") }
-        return str.string.nfc
+        guard let str = val.string else { throw invalid(keyPath(key), "expected string") }
+        return str.nfc
     }
 
     func int(_ key: String) throws -> Int { try optionalInt(key) ?? 0 }
@@ -82,8 +76,8 @@ nonisolated struct YAMLObject {
 
     func optionalBool(_ key: String) throws -> Bool? {
         guard let val = try value(key) else { return nil }
-        guard let str = val.scalar else { throw invalid(keyPath(key), "expected boolean") }
-        switch str.string {
+        guard let str = val.string else { throw invalid(keyPath(key), "expected boolean") }
+        switch str {
         case "true", "True", "TRUE": return true
         case "false", "False", "FALSE": return false
         default: throw invalid(keyPath(key), "expected boolean")
@@ -92,18 +86,18 @@ nonisolated struct YAMLObject {
 
     func stringList(_ key: String) throws -> [String] {
         guard let val = try value(key) else { return [] }
-        guard case .sequence(let seq) = val else { throw invalid(keyPath(key), "expected list") }
+        guard let seq = val.sequence else { throw invalid(keyPath(key), "expected list") }
         return try seq.map { item in
-            guard let str = item.scalar else { throw invalid(keyPath(key), "expected string") }
-            return str.string.nfc
+            guard let str = item.string else { throw invalid(keyPath(key), "expected string") }
+            return str.nfc
         }
     }
 
     /// Mapa s libovolnými klíči a hodnotami-řetězci.
     func stringMap(_ key: String) throws -> [String: String] {
         try entries(key).reduce(into: [:]) { out, elem in
-            guard let str = elem.value.scalar else { throw invalid("\(keyPath(key)).\(elem.key)", "expected string") }
-            out[elem.key] = str.string.nfc
+            guard let str = elem.value.string else { throw invalid("\(keyPath(key)).\(elem.key)", "expected string") }
+            out[elem.key] = str.nfc
         }
     }
 
@@ -114,24 +108,24 @@ nonisolated struct YAMLObject {
         return try entries(key).reduce(into: [:]) { out, elem in out[elem.key] = try inner.stringList(elem.key) }
     }
 
-    private func entries(_ key: String) throws -> [(key: String, value: Node)] {
+    private func entries(_ key: String) throws -> [(key: String, value: YamlTree)] {
         guard let val = try value(key) else { return [] }
-        guard case .mapping(let map) = val else { throw invalid(keyPath(key), "expected mapping") }
-        return map.compactMap { keyVal, val in keyVal.scalar.map { ($0.string.nfc, val) } }
+        guard let map = val.mapping else { throw invalid(keyPath(key), "expected mapping") }
+        return map.map { ($0.key.nfc, $0.value) }
     }
 
     func object<T: YAMLDecodable>(_ key: String) throws -> T? {
         guard let val = try value(key) else { return nil }
-        guard case .mapping = val else { throw invalid(keyPath(key), "expected mapping") }
+        guard val.kind == .mapping else { throw invalid(keyPath(key), "expected mapping") }
         return try T(yaml: YAMLObject(node: val, path: keyPath(key)))
     }
 
     func list<T: YAMLDecodable>(_ key: String) throws -> [T] {
         guard let val = try value(key) else { return [] }
-        guard case .sequence(let seq) = val else { throw invalid(keyPath(key), "expected list") }
+        guard let seq = val.sequence else { throw invalid(keyPath(key), "expected list") }
         return try seq.enumerated().map { i, item in
             let par = "\(keyPath(key))[\(i)]"
-            guard case .mapping = item else { throw invalid(par, "expected mapping") }
+            guard item.kind == .mapping else { throw invalid(par, "expected mapping") }
             return try T(yaml: YAMLObject(node: item, path: par))
         }
     }

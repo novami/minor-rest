@@ -1,5 +1,4 @@
 import Foundation
-import Yams
 
 nonisolated extension SpecParser {
     // MARK: Operace
