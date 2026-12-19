@@ -3112,6 +3112,23 @@
         }
       }
     },
+    "extract.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpověď je větší než 64 MB, extrakce proměnných se přeskočila"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The response is larger than 64 MB, variable extraction was skipped"
+          }
+        }
+      }
+    },
     "request.section.docs": {
       "extractionState": "manual",
       "localizations": {

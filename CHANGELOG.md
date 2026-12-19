@@ -7,6 +7,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 ### Changed
 - A project whose folder was moved or deleted stays in the project list as not found, where it can be located at its new place or removed.
 - Project settings show the project folder and can move it.
+- Text sizes, spacing and the size of dialogs are unified across the app, so some small labels are slightly larger and dialogs share one width.
+
+### Fixed
+- Saving a request no longer freezes the window while the Keychain and the disk are written.
+- Extracting variables from a response larger than 64 MB is skipped with a message instead of loading the whole body into memory.
 
 ## [0.5.0] - 2026-12-18
 
