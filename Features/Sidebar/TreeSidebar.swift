@@ -23,7 +23,7 @@ struct TreeSidebar: View {
                 Button {
                     Task { await tree.createRequest(near: nil) }
                 } label: {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .bold)).frame(width: 18, height: 18)
+                    Image(systemName: "plus").font(AppFonts.icon(15, weight: .bold)).frame(width: 18, height: 18)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

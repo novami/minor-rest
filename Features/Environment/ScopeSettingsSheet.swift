@@ -51,7 +51,7 @@ struct ScopeSettingsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
+            Text(title).font(fonts.heading)
             Picker("", selection: $tab) {
                 Text(t("scope.tab.vars")).tag(Tab.vars)
                 Text(t("scope.tab.headers")).tag(Tab.headers)

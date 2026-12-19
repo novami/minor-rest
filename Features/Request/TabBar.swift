@@ -45,9 +45,9 @@ private struct TabItem: View {
             } label: {
                 Group {
                     if tab.dirty && !hover {
-                        Image(systemName: "circle.fill").font(.system(size: 7))
+                        Image(systemName: "circle.fill").font(AppFonts.icon(7))
                     } else {
-                        Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                        Image(systemName: "xmark").font(AppFonts.icon(9, weight: .semibold))
                     }
                 }
                 .frame(width: 16, height: 16)
@@ -58,7 +58,7 @@ private struct TabItem: View {
             .opacity(hover || tab.dirty ? 1 : 0)
             .help(t("tabs.close"))
             Text(tab.draft.method)
-                .font(.system(size: max(fonts.size - 3, 9), weight: .bold, design: .monospaced))
+                .font(fonts.badge)
                 .foregroundStyle(methodColor(tab.draft.method))
             Text(name).lineLimit(1).truncationMode(.tail)
         }

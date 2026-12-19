@@ -22,7 +22,8 @@ struct EditRow: View {
                 HStack(spacing: 6) {
                     Text(value.isEmpty ? placeholder : value)
                         .lineLimit(1).truncationMode(.tail).foregroundStyle(.secondary)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right")
+                        .font(AppFonts.icon(11, weight: .semibold)).foregroundStyle(.tertiary)
                 }
             }
             .contentShape(Rectangle())
@@ -62,6 +63,7 @@ struct EditRow: View {
 /// Výběr z pevných kroků (nabídka se šipkami nahoru a dolů), volitelně s popisem pod názvem.
 /// Aktuální hodnota mimo kroky se v nabídce zobrazí také.
 struct StepPicker: View {
+    @Environment(\.appFonts) private var fonts
     let title: String
     var detail: String?
     @Binding var value: Int
@@ -80,7 +82,7 @@ struct StepPicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                if let detail { Text(detail).font(fonts.small).foregroundStyle(.secondary) }
             }
         }
     }

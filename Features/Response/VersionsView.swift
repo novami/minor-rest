@@ -123,7 +123,7 @@ struct SavedResponseSheet: View {
     var body: some View {
         let elem = entry
         return VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
+            Text(title).font(fonts.heading)
             HStack(spacing: 8) {
                 Text(elem.request.method).bold()
                 Text(elem.request.url).lineLimit(1).truncationMode(.middle)
@@ -183,7 +183,7 @@ private struct DiffSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(t("versions.diff", ["a": String(content.from), "b": String(content.to)])).font(.headline)
+            Text(t("versions.diff", ["a": String(content.from), "b": String(content.to)])).font(fonts.heading)
             if content.text.isEmpty {
                 Text(t("versions.nodiff")).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

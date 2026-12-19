@@ -100,7 +100,8 @@ struct MainView: View {
                 EmptyState(title: t("sidebar.noProject"))
                 ForEach(model.projects.unavailable, id: \.self) { path in
                     VStack(spacing: 4) {
-                        Text(t("project.missing", ["path": path])).font(.caption).foregroundStyle(.secondary)
+                        Text(t("project.missing", ["path": path]))
+                            .font(AppFonts.forScale(scale).small).foregroundStyle(.secondary)
                         HStack {
                             Button(t("project.locate")) { Task { await model.projects.relocate(path) } }
                             Button(t("project.forget")) { Task { await model.projects.forget(path) } }

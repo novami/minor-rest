@@ -3,13 +3,14 @@ import UniformTypeIdentifiers
 
 /// Průvodce importem OpenAPI / Swagger (kap. 7): zdroj → náhled → cíl a seskupení → Import.
 struct ImportSheet: View {
+    @Environment(\.appFonts) private var fonts
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Bindable var session: ImportSession
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(t("import.title")).font(.headline)
+            Text(t("import.title")).font(fonts.heading)
             if session.step == .source { sourceStep } else { previewStep }
             if let error = session.error {
                 Text(error).foregroundStyle(.red).textSelection(.enabled)
@@ -35,7 +36,7 @@ struct ImportSheet: View {
                 Button(t("import.load")) { Task { await session.loadURLText() } }
                     .disabled(session.urlText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            Text(t("import.dropHint")).font(.callout).foregroundStyle(.secondary)
+            Text(t("import.dropHint")).font(fonts.small).foregroundStyle(.secondary)
         }
         .disabled(session.busy)
     }
@@ -43,7 +44,7 @@ struct ImportSheet: View {
     @ViewBuilder private var previewStep: some View {
         if let preview = session.preview {
             VStack(alignment: .leading, spacing: 12) {
-                Text(preview.title).font(.title3)
+                Text(preview.title).font(fonts.title)
                 Text(
                     t(
                         "import.summary",
@@ -68,12 +69,12 @@ struct ImportSheet: View {
 
     private func warnings(_ items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(t("import.warnings")).font(.callout.bold())
+            Text(t("import.warnings")).font(fonts.small.bold())
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, text in
                         Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                            .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
+                            .font(fonts.small).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }

@@ -249,7 +249,7 @@ private struct LiteralWarning: View {
             .help(env == nil ? t("auth.convertNoEnv") : "")
             .popover(isPresented: $asking, arrowEdge: .bottom) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(t("auth.convertTitle", ["env": env?.name ?? ""])).font(.headline)
+                    Text(t("auth.convertTitle", ["env": env?.name ?? ""])).font(fonts.heading)
                     TextField(t("auth.convertName"), text: $name)
                         .textFieldStyle(.roundedBorder).frame(width: 260)
                         .onSubmit { Task { await convert(env) } }

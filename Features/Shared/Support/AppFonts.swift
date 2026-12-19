@@ -9,6 +9,13 @@ struct AppFonts: Equatable, Sendable {
     var ui: Font { uiFont(size) }
     /// Menší text (nápovědy, popisky).
     var small: Font { uiFont(size - 1) }
+    /// Nadpis sekce nebo sheetu.
+    var heading: Font { ui.bold() }
+    /// Větší nadpis (název v náhledu).
+    var title: Font { uiFont(size + 2) }
+    var smallCode: Font { isRetina ? .system(size: size - 1, design: .monospaced) : .custom("Menlo", size: size - 1) }
+    /// Zkratka metody v tabu.
+    var badge: Font { .system(size: max(size - 3, 9), weight: .bold, design: .monospaced) }
     var code: Font { isRetina ? .system(size: size, design: .monospaced) : .custom("Menlo", size: size) }
 
     @MainActor var codeNSFont: NSFont {
@@ -18,6 +25,9 @@ struct AppFonts: Equatable, Sendable {
     }
 
     @MainActor var uiNSFont: NSFont { .systemFont(ofSize: size) }
+
+    /// Symbol v ovládacím prvku, velikost nezávislá na nastavení písma.
+    static func icon(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
 
     private func uiFont(_ size: CGFloat) -> Font { .system(size: size) }
 

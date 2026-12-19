@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Přepínač projektů v toolbaru: otevřené projekty, nový, otevřít adresář, zavřít.
 struct ProjectSwitcher: View {
+    @Environment(\.appFonts) private var fonts
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -52,6 +53,7 @@ struct ProjectSwitcher: View {
 
 /// Založení projektu: název a umístění (výchozí `~/Projects/MinorREST`).
 struct NewProjectSheet: View {
+    @Environment(\.appFonts) private var fonts
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -60,7 +62,7 @@ struct NewProjectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(t("project.newTitle")).font(.headline).padding([.horizontal, .top], 20)
+            Text(t("project.newTitle")).font(fonts.heading).padding([.horizontal, .top], 20)
             Form {
                 TextField(t("project.name"), text: $name).textFieldStyle(.roundedBorder)
                 LabeledContent(t("project.location")) {

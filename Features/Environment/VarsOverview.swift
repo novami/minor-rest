@@ -25,7 +25,7 @@ struct VarsOverview: View {
     var body: some View {
         let ctx = model.vars.context
         VStack(alignment: .leading, spacing: 8) {
-            Text(t("vars.overview")).font(.headline)
+            Text(t("vars.overview")).font(fonts.heading)
             if let ctx, !ctx.infos.isEmpty {
                 ScrollView {
                     Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 6) {

@@ -72,7 +72,7 @@ struct ErrorPanel: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "xmark.octagon.fill").foregroundStyle(.red).font(.title2)
+            Image(systemName: "xmark.octagon.fill").foregroundStyle(.red).font(AppFonts.icon(22))
             VStack(alignment: .leading, spacing: 4) {
                 Text(error.message).bold()
                 if !error.detail.isEmpty {
