@@ -24,7 +24,7 @@ struct VarsOverview: View {
 
     var body: some View {
         let ctx = model.vars.context
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.md) {
             Text(t("vars.overview")).font(fonts.heading)
             if let ctx, !ctx.infos.isEmpty {
                 ScrollView {
@@ -56,7 +56,7 @@ struct VarsOverview: View {
                 Text(t("vars.none")).foregroundStyle(.secondary)
             }
         }
-        .padding(12)
+        .padding(Metrics.lg)
         .frame(minWidth: 320)
     }
 }

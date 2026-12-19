@@ -28,7 +28,7 @@ struct KvEditor<Row: KvRow>: View {
     private var columns: KvColumns { KvColumns(name: nameShare, value: valueShare) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Metrics.xxs) {
             toolbar
             if let bulk {
                 TextEditor(
@@ -127,10 +127,10 @@ struct KvEditor<Row: KvRow>: View {
         let ghost = i >= rows.count
         let res = binding(i)
         columns {
-            HStack(spacing: 6) {
+            HStack(spacing: Metrics.sm) {
                 if !fixed { rowControls(i, res, ghost: ghost) }
             }
-            .padding(.leading, 6)
+            .padding(.leading, Metrics.sm)
             cell { nameCell(res, ghost: ghost) }
             cell { valueField(res, ghost: ghost) }
             cell {

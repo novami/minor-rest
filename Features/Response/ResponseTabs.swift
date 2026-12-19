@@ -22,25 +22,25 @@ struct ResponseTabs: View {
                     Spacer()
                 }
                 .frame(minHeight: 24)
-                .padding(.horizontal, 8).padding(.vertical, 6)
+                .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 content(current)
             }
         }
     }
 
     private func bar(_ sections: [ResponseSection], _ current: ResponseSection) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Metrics.xxs) {
             ForEach(sections, id: \.self) { str in
                 Button {
                     model.tabs.edit { $0.responseSection = str }
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Metrics.xs) {
                         Text(t("response.tab.\(str.rawValue)"))
                         if let num = count(str), num > 0 {
                             Text("\(num)").font(fonts.small).foregroundStyle(.secondary)
                         }
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                     .background(current == str ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: 5))
                     .contentShape(.rect)
                 }
@@ -67,7 +67,7 @@ struct ResponseTabs: View {
         case .body: EmptyView()
         case .headers: HeaderTable(rows: result.headers, empty: t("response.headers.none"))
         case .cookies: CookieTable(cookies: result.cookies)
-        case .timing: ScrollView { TimingDetail(result: result).padding(12) }
+        case .timing: ScrollView { TimingDetail(result: result).padding(Metrics.lg) }
         case .sent: SentView(sent: result.sent)
         case .redirects: RedirectList(redirects: result.redirects)
         case .versions:
@@ -185,7 +185,7 @@ struct TimingDetail: View {
     let result: RunResult
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Metrics.xl) {
             TimingView(timing: result.timing)
             section(
                 "response.connection",
@@ -209,7 +209,7 @@ struct TimingDetail: View {
     @ViewBuilder private func section(_ title: String, _ rows: [(String, String)]) -> some View {
         let shown = rows.filter { !$0.1.isEmpty }
         if !shown.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Metrics.sm) {
                 Text(t(title)).bold()
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
                     ForEach(shown, id: \.0) { key, value in
@@ -231,13 +231,13 @@ struct SentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: Metrics.md) {
                 Text(sent.method).bold()
                 Text(sent.url).lineLimit(1).truncationMode(.middle).help(sent.url)
             }
             .font(fonts.code)
             .textSelection(.enabled)
-            .padding(.horizontal, 10).padding(.bottom, 6)
+            .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
             if sent.bodySize > 0 {
                 VSplitView {
                     HeaderTable(rows: sent.headers, empty: t("response.headers.none")).frame(minHeight: 80)
@@ -249,7 +249,7 @@ struct SentView: View {
             Text(t("response.sent.note"))
                 .font(fonts.small).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10).padding(.vertical, 4)
+                .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.xs)
         }
     }
 
@@ -262,7 +262,7 @@ struct SentView: View {
                     ["size": fmtBytes(sent.bodySize)])
             )
             .font(fonts.small).foregroundStyle(.secondary)
-            .padding(.horizontal, 10).padding(.vertical, 4)
+            .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.xs)
             if sent.bodyPreview.isEmpty {
                 EmptyState(title: t("response.sent.noPreview"))
             } else {
@@ -296,7 +296,7 @@ struct RedirectList: View {
                         Text("\(i + 1).").foregroundStyle(.secondary).monospacedDigit()
                         StatusBadge(status: res.status, text: HTTPStatus.text(res.status))
                         Text(res.method).font(fonts.code).bold()
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Metrics.xxs) {
                             Text(res.url)
                             Text("→ " + res.location).foregroundStyle(.secondary)
                         }
@@ -305,7 +305,7 @@ struct RedirectList: View {
                     }
                 }
             }
-            .padding(12)
+            .padding(Metrics.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

@@ -1,0 +1,33 @@
+import SwiftUI
+
+/// Jediná škála odsazení a mezer v aplikaci (body), čísla ve views se nepíšou natvrdo.
+enum Metrics {
+    static let xxs: CGFloat = 2
+    static let xs: CGFloat = 4
+    static let sm: CGFloat = 6
+    static let md: CGFloat = 8
+    static let lg: CGFloat = 12
+    static let xl: CGFloat = 16
+    static let xxl: CGFloat = 20
+
+    /// Velikost sheetu: malý dialog (jen šířka, výšku určí obsah) nebo velký dvoupanelový sheet.
+    enum SheetSize {
+        case dialog, large
+
+        var width: CGFloat { self == .dialog ? 520 : 760 }
+        var height: CGFloat? { self == .dialog ? nil : 560 }
+    }
+}
+
+extension View {
+    /// Společný rámec sheetu: vnitřní okraj a velikost podle `Metrics.SheetSize`.
+    func sheetFrame(_ size: Metrics.SheetSize) -> some View {
+        padding(Metrics.xl)
+            .frame(width: size.width, height: size.height)
+    }
+
+    /// Formulář malého dialogu: seskupený, bez rolování, výšku určí obsah.
+    func dialogForm() -> some View {
+        formStyle(.grouped).scrollDisabled(true).fixedSize(horizontal: false, vertical: true)
+    }
+}

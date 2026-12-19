@@ -15,9 +15,16 @@ nonisolated protocol SecretStore: Sendable {
 nonisolated struct Secrets: SecretStore {
     static let service = "MinorREST"
     private let keychain: Keychain
+    /// Jen Debug s `--debug-no-keychain`: hodnoty v paměti, Keychain se nečte (bez dialogu při každém novém buildu).
+    private let memory: MemorySecrets?
 
     init(service: String = Self.service) {
         keychain = Keychain(service: service)
+        #if DEBUG
+            memory = DebugSecrets.enabled ? DebugSecrets.store : nil
+        #else
+            memory = nil
+        #endif
     }
 
     static func account(projectID: String, envID: String, name: String) -> String {
@@ -27,15 +34,18 @@ nonisolated struct Secrets: SecretStore {
     static func globalAccount(_ name: String) -> String { "global/\(name)" }
 
     func get(account: String) throws -> String? {
-        try wrap(account) { try keychain.string(for: account) }
+        if let memory { return try memory.get(account: account) }
+        return try wrap(account) { try keychain.string(for: account) }
     }
 
     func set(account: String, value: String) throws {
+        if let memory { return try memory.set(account: account, value: value) }
         if value.isEmpty { return try delete(account: account) }
         try wrap(account) { try keychain.set(value, for: account) }
     }
 
     func delete(account: String) throws {
+        if let memory { return try memory.delete(account: account) }
         try wrap(account) { try keychain.remove(account) }
     }
 
@@ -45,6 +55,14 @@ nonisolated struct Secrets: SecretStore {
         }
     }
 }
+
+#if DEBUG
+    /// `--debug-no-keychain`: sdílené paměťové úložiště místo Keychainu (jen Debug, Release přepínač nezná).
+    nonisolated enum DebugSecrets {
+        static let enabled = ProcessInfo.processInfo.arguments.contains("--debug-no-keychain")
+        static let store = MemorySecrets()
+    }
+#endif
 
 /// Tajemství jen v paměti (testy, read-only náhledy).
 nonisolated final class MemorySecrets: SecretStore {

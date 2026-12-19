@@ -19,7 +19,7 @@ struct EditRow: View {
             editing = true
         } label: {
             LabeledContent(title) {
-                HStack(spacing: 6) {
+                HStack(spacing: Metrics.sm) {
                     Text(value.isEmpty ? placeholder : value)
                         .lineLimit(1).truncationMode(.tail).foregroundStyle(.secondary)
                     Image(systemName: "chevron.right")
@@ -41,7 +41,7 @@ struct EditRow: View {
                     if let hint { Text(hint) }
                 }
             }
-            .formStyle(.grouped)
+            .dialogForm()
             HStack {
                 Spacer()
                 Button(t("common.cancel"), role: .cancel) { editing = false }
@@ -53,10 +53,9 @@ struct EditRow: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(!isValid(draft))
             }
-            .padding([.horizontal, .bottom])
+            .padding([.horizontal, .bottom], Metrics.xl)
         }
-        .frame(width: 420)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: Metrics.SheetSize.dialog.width)
     }
 }
 
@@ -80,7 +79,7 @@ struct StepPicker: View {
             .labelsHidden()
             .fixedSize()
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Metrics.xxs) {
                 Text(title)
                 if let detail { Text(detail).font(fonts.small).foregroundStyle(.secondary) }
             }

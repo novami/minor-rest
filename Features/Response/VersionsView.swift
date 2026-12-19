@@ -32,7 +32,7 @@ struct VersionsView: View {
                     .disabled(selection.count != 2)
                 Spacer()
             }
-            .padding(.horizontal, 10).padding(.bottom, 6)
+            .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
             if items.isEmpty {
                 Text(t("versions.empty")).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -62,7 +62,7 @@ struct VersionsView: View {
     }
 
     private func row(_ i: SavedInfo) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Metrics.md) {
             Text("v\(i.version)").font(fonts.code).bold().frame(width: 52, alignment: .leading)
             Text(i.status > 0 ? String(i.status) : "–").font(fonts.code).frame(width: 40, alignment: .leading)
             Text(Self.time(i.savedAt)).foregroundStyle(.secondary)
@@ -122,9 +122,9 @@ struct SavedResponseSheet: View {
 
     var body: some View {
         let elem = entry
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Metrics.md) {
             Text(title).font(fonts.heading)
-            HStack(spacing: 8) {
+            HStack(spacing: Metrics.md) {
                 Text(elem.request.method).bold()
                 Text(elem.request.url).lineLimit(1).truncationMode(.middle)
             }
@@ -144,7 +144,7 @@ struct SavedResponseSheet: View {
                             bytes: data.prefix(1 << 20), encoding: .isoLatin1) ?? ""
                     )
                     .font(fonts.code).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(Metrics.sm)
                 }
                 .frame(minHeight: 120)
             }
@@ -163,8 +163,7 @@ struct SavedResponseSheet: View {
                 Button(t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .padding(16)
-        .frame(width: 720, height: 560)
+        .sheetFrame(.large)
     }
 }
 
@@ -182,7 +181,7 @@ private struct DiffSheet: View {
     @Environment(\.appFonts) private var fonts
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.md) {
             Text(t("versions.diff", ["a": String(content.from), "b": String(content.to)])).font(fonts.heading)
             if content.text.isEmpty {
                 Text(t("versions.nodiff")).foregroundStyle(.secondary)
@@ -195,7 +194,6 @@ private struct DiffSheet: View {
                 Button(t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .padding(16)
-        .frame(width: 720, height: 560)
+        .sheetFrame(.large)
     }
 }

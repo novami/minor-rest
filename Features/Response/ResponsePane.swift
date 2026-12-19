@@ -13,7 +13,7 @@ struct ResponsePane: View {
             if run.running {
                 sending
             } else if let res = run.result, res.error == nil {
-                ResponseMetaBar(result: res).padding(.horizontal, 10).padding(.vertical, 6)
+                ResponseMetaBar(result: res).padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 warnings
                 Divider()
                 ResponseTabs(tabID: tabID, run: run, result: res, section: section)
@@ -26,8 +26,8 @@ struct ResponsePane: View {
     }
 
     private var sending: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(spacing: Metrics.md) {
+            HStack(spacing: Metrics.md) {
                 ProgressView().controlSize(.small)
                 TimelineView(.periodic(from: run.started, by: 0.1)) { ctx in
                     Text(
@@ -46,13 +46,13 @@ struct ResponsePane: View {
     @ViewBuilder private var warnings: some View {
         let items = warningTexts
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Metrics.xxs) {
                 ForEach(items, id: \.self) { str in
                     Label(str, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
             }
             .font(fonts.small)
-            .padding(.horizontal, 10).padding(.bottom, 6)
+            .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
         }
     }
 
@@ -71,9 +71,9 @@ struct ErrorPanel: View {
     @Environment(\.appFonts) private var fonts
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: Metrics.md) {
             Image(systemName: "xmark.octagon.fill").foregroundStyle(.red).font(AppFonts.icon(22))
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Metrics.xs) {
                 Text(error.message).bold()
                 if !error.detail.isEmpty {
                     Text(error.detail).font(fonts.small).foregroundStyle(.secondary)
@@ -82,10 +82,10 @@ struct ErrorPanel: View {
             .textSelection(.enabled)
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(Metrics.lg)
         .background(Color.red.opacity(0.1), in: .rect(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.red.opacity(0.4)))
-        .padding(10)
+        .padding(Metrics.md)
     }
 }
 

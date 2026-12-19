@@ -9,7 +9,7 @@ struct ImportSheet: View {
     @Bindable var session: ImportSession
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Metrics.xl) {
             Text(t("import.title")).font(fonts.heading)
             if session.step == .source { sourceStep } else { previewStep }
             if let error = session.error {
@@ -17,8 +17,7 @@ struct ImportSheet: View {
             }
             buttons
         }
-        .padding(20)
-        .frame(width: 520)
+        .sheetFrame(.dialog)
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first(where: { $0.isFileURL }) else { return false }
             Task { await session.load(url) }
@@ -27,7 +26,7 @@ struct ImportSheet: View {
     }
 
     private var sourceStep: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.lg) {
             Text(t("import.sourceHint")).foregroundStyle(.secondary)
             Button(t("import.chooseFile"), action: chooseFile)
             HStack {
@@ -43,7 +42,7 @@ struct ImportSheet: View {
 
     @ViewBuilder private var previewStep: some View {
         if let preview = session.preview {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Metrics.lg) {
                 Text(preview.title).font(fonts.title)
                 Text(
                     t(
@@ -68,10 +67,10 @@ struct ImportSheet: View {
     }
 
     private func warnings(_ items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Metrics.xxs) {
             Text(t("import.warnings")).font(fonts.small.bold())
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Metrics.xxs) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, text in
                         Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                             .font(fonts.small).frame(maxWidth: .infinity, alignment: .leading)
@@ -109,10 +108,8 @@ struct ImportSheet: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, -20)
+        .dialogForm()
+        .padding(.horizontal, -Metrics.xl)
         .disabled(session.busy)
     }
 

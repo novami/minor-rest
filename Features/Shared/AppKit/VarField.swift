@@ -361,7 +361,7 @@ struct VarHoverView: View {
     let known: Bool?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
             Text(name).font(fonts.code.bold())
             if let info {
                 Text(info.secret ? "••••" : info.resolved)
@@ -378,7 +378,7 @@ struct VarHoverView: View {
                 Text(t("vars.unknown")).font(fonts.small).foregroundStyle(.red)
             }
         }
-        .padding(10)
+        .padding(Metrics.md)
         .frame(maxWidth: 420, alignment: .leading)
     }
 }

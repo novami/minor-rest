@@ -7,7 +7,7 @@ struct EmptyState: View {
     @Environment(\.appFonts) private var fonts
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Metrics.xs) {
             Text(title)
             if let hint {
                 Text(hint).font(fonts.small).opacity(0.8)
@@ -15,7 +15,7 @@ struct EmptyState: View {
         }
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
-        .padding(12)
+        .padding(Metrics.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -7,7 +7,7 @@ macOS 26+ on Apple Silicon, Xcode 26+, SwiftLint.
 | `xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'` | tests (before every push, CI runs them only on `main` after the merge and on forks) |
 | `swiftlint lint --strict` | lint (CI runs it with `--strict` too) |
 | `python3 Scripts/check-i18n.py` | translations: complete cs/en, matching `{placeholders}`, used keys exist, no hard-coded UI texts |
-| `python3 Scripts/check-ui.py` | fonts: only `AppFonts` roles, no system text styles or fixed sizes in views |
+| `python3 Scripts/check-ui.py` | fonts only from `AppFonts` roles and spacing only from `Metrics`, no system text styles or numbers in views |
 
 Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconfig`, the version in `Version.xcconfig`).
 
@@ -24,4 +24,5 @@ Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconf
 - Versions are `MAJOR.MINOR.PATCH`, and tag = version = GitHub Release name.
 - Core errors are `CoreError` with a code, and UI texts live only in `App/Localizable.xcstrings`, through `t()`.
 - Text in views uses only the `AppFonts` roles (`ui`, `small`, `heading`, `title`, `code`, `smallCode`, `badge`, `AppFonts.icon` for symbols) from the environment, never `.headline`, `.caption` or `.system(size:`, so the whole app scales from one place.
+- Padding and spacing in views use only the `Metrics` scale (`xxs` to `xxl`), and sheets use `sheetFrame(.dialog)` or `sheetFrame(.large)` instead of their own sizes.
 - The release procedure is described only in the [README](README.md#distribution-and-updates).

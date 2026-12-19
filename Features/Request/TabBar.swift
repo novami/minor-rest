@@ -39,7 +39,7 @@ private struct TabItem: View {
     @State private var hover = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Metrics.sm) {
             Button {
                 Task { await model.tabs.close(tab.id) }
             } label: {
@@ -62,8 +62,8 @@ private struct TabItem: View {
                 .foregroundStyle(methodColor(tab.draft.method))
             Text(name).lineLimit(1).truncationMode(.tail)
         }
-        .padding(.leading, 4)
-        .padding(.trailing, 10)
+        .padding(.leading, Metrics.xs)
+        .padding(.trailing, Metrics.md)
         .frame(maxWidth: 220, maxHeight: .infinity)
         .background(active ? Color(nsColor: .controlBackgroundColor) : .clear)
         .overlay(alignment: .bottom) {
