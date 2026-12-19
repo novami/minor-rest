@@ -21,7 +21,7 @@ struct ResponseBodyPane<Bar: View>: View {
         let mode = run.mode.flatMap { modes.contains($0) ? $0 : nil } ?? defaultMode(modes)
         let filter = filterText
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: Metrics.md) {
                 bar
                 Spacer()
                 if canFilter { filterField }
@@ -62,7 +62,7 @@ struct ResponseBodyPane<Bar: View>: View {
                     .help(t("response.saveBody"))
                 }
             }
-            .padding(.horizontal, 8).padding(.vertical, 6)
+            .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
             notice(mode)
             content(mode)
         }
@@ -141,13 +141,13 @@ struct ResponseBodyPane<Bar: View>: View {
     }
 
     private func noticeBar(_ text: String, @ViewBuilder action: () -> some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Metrics.md) {
             Label(text, systemImage: "info.circle").foregroundStyle(.secondary)
             action().controlSize(.small)
             Spacer(minLength: 0)
         }
         .font(fonts.small)
-        .padding(.horizontal, 10).padding(.bottom, 4)
+        .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.xs)
     }
 
     @ViewBuilder private func content(_ mode: BodyMode) -> some View {
@@ -156,7 +156,7 @@ struct ResponseBodyPane<Bar: View>: View {
                 ImagePreview(data: data)
             } else {
                 let key = result.contentType.hasPrefix("image/") ? "response.imageTooLarge" : "response.binary"
-                VStack(spacing: 8) {
+                VStack(spacing: Metrics.md) {
                     EmptyState(
                         title: t(
                             key,
@@ -230,7 +230,7 @@ struct ImagePreview: View {
             Image(nsImage: img)
                 .resizable().scaledToFit()
                 .frame(maxWidth: img.size.width, maxHeight: img.size.height)
-                .padding(10)
+                .padding(Metrics.md)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             EmptyState(title: t("response.imageInvalid"))

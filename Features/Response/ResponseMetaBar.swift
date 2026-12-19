@@ -8,13 +8,17 @@ struct ResponseMetaBar: View {
     @Environment(\.appFonts) private var fonts
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Metrics.lg) {
             StatusBadge(status: result.status, text: result.statusText)
             Button(fmtMs(result.timing.totalMs)) { showTiming.toggle() }
-                .popover(isPresented: $showTiming, arrowEdge: .bottom) { TimingView(timing: result.timing).padding(12) }
+                .popover(isPresented: $showTiming, arrowEdge: .bottom) {
+                    TimingView(timing: result.timing).padding(Metrics.lg)
+                }
                 .help(t("timing.total"))
             Button(fmtBytes(result.sizes.bodyDecoded)) { showSizes.toggle() }
-                .popover(isPresented: $showSizes, arrowEdge: .bottom) { SizesView(sizes: result.sizes).padding(12) }
+                .popover(isPresented: $showSizes, arrowEdge: .bottom) {
+                    SizesView(sizes: result.sizes).padding(Metrics.lg)
+                }
                 .help(t("size.body"))
             if !result.proto.isEmpty {
                 Text(result.proto).help(t("response.proto"))
@@ -45,7 +49,7 @@ struct StatusBadge: View {
         Text("\(status) \(text)")
             .bold()
             .foregroundStyle(.white)
-            .padding(.horizontal, 7).padding(.vertical, 2)
+            .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.xxs)
             .background(color, in: .rect(cornerRadius: 4))
             .help(help)
     }
@@ -132,7 +136,7 @@ struct SizesView: View {
                 sizes.bodyWire == sizes.bodyDecoded
                     ? fmtBytes(sizes.bodyDecoded)
                     : t("size.transferred", ["wire": fmtBytes(sizes.bodyWire), "decoded": fmtBytes(sizes.bodyDecoded)]))
-            GridRow { Text(t("size.request")).bold().gridCellColumns(2) }.padding(.top, 6)
+            GridRow { Text(t("size.request")).bold().gridCellColumns(2) }.padding(.top, Metrics.sm)
             row("size.headers", fmtBytes(sizes.reqHeaders))
             row("size.body", fmtBytes(sizes.reqBody))
         }
@@ -141,7 +145,7 @@ struct SizesView: View {
 
     private func row(_ key: String, _ value: String) -> some View {
         GridRow {
-            Text(t(key)).foregroundStyle(.secondary).padding(.leading, 8)
+            Text(t(key)).foregroundStyle(.secondary).padding(.leading, Metrics.md)
             Text(value)
         }
     }

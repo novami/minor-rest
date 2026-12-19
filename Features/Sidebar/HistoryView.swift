@@ -27,7 +27,7 @@ struct HistoryView: View {
                     Spacer()
                     Button(t("history.clear")) { Task { await model.runs.clearHistory() } }.buttonStyle(.borderless)
                 }
-                .padding(6)
+                .padding(Metrics.sm)
             }
         }
         .task { await model.runs.loadHistory() }
@@ -46,8 +46,8 @@ struct HistoryView: View {
                 }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Metrics.xxs) {
+                HStack(spacing: Metrics.sm) {
                     Text(i.method).font(fonts.small.weight(.semibold)).foregroundStyle(methodColor(i.method))
                     Text(i.requestName.isEmpty ? i.url : i.requestName).font(fonts.ui).lineLimit(1)
                     Spacer()
@@ -57,7 +57,7 @@ struct HistoryView: View {
                 Text(i.url).font(fonts.small).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 Text(VersionsView.time(i.savedAt)).font(fonts.small).foregroundStyle(.tertiary)
             }
-            .padding(.vertical, 3).padding(.horizontal, 4)
+            .padding(.vertical, Metrics.xs).padding(.horizontal, Metrics.xs)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

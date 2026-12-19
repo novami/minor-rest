@@ -27,7 +27,7 @@ struct EnvironmentsSheet: View {
     private var projectID: String { model.projects.activeID }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.lg) {
             Picker("", selection: $tab) {
                 Text(t("envs.tab.envs")).tag(Tab.envs)
                 Text(t("envs.tab.project")).tag(Tab.project)
@@ -57,16 +57,15 @@ struct EnvironmentsSheet: View {
                     .disabled(original == nil || saving || !isDirty)
             }
         }
-        .padding(16)
-        .frame(width: 760, height: 520)
+        .sheetFrame(.large)
         .task { await load() }
     }
 
     // MARK: - Záložka Prostředí
 
     private var environments: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 6) {
+        HStack(alignment: .top, spacing: Metrics.lg) {
+            VStack(spacing: Metrics.sm) {
                 List(selection: $selection) {
                     ForEach(drafts) { dat in Text(dat.env.name.isEmpty ? t("envs.newName") : dat.env.name).tag(dat.id) }
                 }
@@ -95,7 +94,7 @@ struct EnvironmentsSheet: View {
             }
             .frame(width: 190)
             if let i = selectedIndex {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Metrics.md) {
                     TextField(t("envs.name"), text: $drafts[i].env.name).textFieldStyle(.roundedBorder)
                     ScrollView { VarsEditor(vars: $drafts[i].env.vars, reveal: reveal) }
                 }
@@ -106,7 +105,7 @@ struct EnvironmentsSheet: View {
     }
 
     private func single(_ hint: String, _ vars: Binding<[Var]>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.md) {
             Text(hint).font(fonts.small).foregroundStyle(.secondary)
             ScrollView { VarsEditor(vars: vars, reveal: reveal) }
         }
@@ -191,11 +190,11 @@ struct VarsEditor: View {
     var reveal: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            HStack(spacing: Metrics.sm) {
                 Color.clear.frame(width: 16, height: 1)
-                Text(t("kv.name")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
-                Text(t("kv.value")).padding(.leading, 6).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("kv.name")).padding(.leading, Metrics.sm).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t("kv.value")).padding(.leading, Metrics.sm).frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: 20, height: 1)
                 Color.clear.frame(width: 16, height: 1)
             }
@@ -207,7 +206,7 @@ struct VarsEditor: View {
     @ViewBuilder private func row(_ i: Int) -> some View {
         let ghost = i >= vars.count
         let buf = binding(i)
-        HStack(spacing: 6) {
+        HStack(spacing: Metrics.sm) {
             Toggle("", isOn: buf.enabled).labelsHidden().toggleStyle(.checkbox)
                 .frame(width: 16).opacity(ghost ? 0 : 1).disabled(ghost)
             TextField("", text: buf.name, prompt: ghost ? Text(t("kv.name")) : nil)

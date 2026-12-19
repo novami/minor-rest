@@ -25,7 +25,7 @@ struct MainView: View {
                 } else {
                     Text(t("response.empty") + " · " + t("response.emptyHint"))
                         .font(fonts.small).foregroundStyle(.secondary).lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -87,7 +87,7 @@ struct MainView: View {
                     Text(t("sidebar.history")).tag(1)
                 }
                 .pickerStyle(.segmented).labelsHidden()
-                .padding(.horizontal, 8).padding(.top, 6)
+                .padding(.horizontal, Metrics.md).padding(.top, Metrics.sm)
                 if sidebarTab == 0 {
                     TreeSidebar(font: AppFonts.forScale(scale).uiNSFont)
                 } else {
@@ -96,11 +96,12 @@ struct MainView: View {
             }
             .task(id: model.projects.activeID) { await model.tree.load(model.projects.activeID) }
         } else if model.projects.restored {
-            VStack(spacing: 8) {
+            VStack(spacing: Metrics.md) {
                 EmptyState(title: t("sidebar.noProject"))
                 ForEach(model.projects.unavailable, id: \.self) { path in
-                    VStack(spacing: 4) {
-                        Text(t("project.missing", ["path": path])).font(.caption).foregroundStyle(.secondary)
+                    VStack(spacing: Metrics.xs) {
+                        Text(t("project.missing", ["path": path]))
+                            .font(AppFonts.forScale(scale).small).foregroundStyle(.secondary)
                         HStack {
                             Button(t("project.locate")) { Task { await model.projects.relocate(path) } }
                             Button(t("project.forget")) { Task { await model.projects.forget(path) } }
@@ -109,7 +110,7 @@ struct MainView: View {
                     .multilineTextAlignment(.center)
                 }
             }
-            .padding(8)
+            .padding(Metrics.md)
         } else {
             Color.clear
         }

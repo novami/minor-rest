@@ -23,6 +23,7 @@ Get the latest `MinorREST-X.Y.Z.zip` from the [Releases](https://github.com/nova
 xcodebuild test -scheme MinorREST -destination 'platform=macOS,arch=arm64'
 swiftlint lint --strict
 python3 Scripts/check-i18n.py
+python3 Scripts/check-ui.py
 ```
 The Debug build is signed "to run locally" (no certificate) and the updater is off in it. Structure and rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 

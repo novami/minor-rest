@@ -237,7 +237,7 @@ private struct LiteralWarning: View {
 
     var body: some View {
         let env = model.environments.active(projectID)
-        HStack(spacing: 6) {
+        HStack(spacing: Metrics.sm) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
             Text(t("auth.literalWarning")).foregroundStyle(.secondary).fixedSize()
             Button(t("auth.convert")) {
@@ -248,8 +248,8 @@ private struct LiteralWarning: View {
             .disabled(env == nil)
             .help(env == nil ? t("auth.convertNoEnv") : "")
             .popover(isPresented: $asking, arrowEdge: .bottom) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(t("auth.convertTitle", ["env": env?.name ?? ""])).font(.headline)
+                VStack(alignment: .leading, spacing: Metrics.md) {
+                    Text(t("auth.convertTitle", ["env": env?.name ?? ""])).font(fonts.heading)
                     TextField(t("auth.convertName"), text: $name)
                         .textFieldStyle(.roundedBorder).frame(width: 260)
                         .onSubmit { Task { await convert(env) } }
@@ -261,7 +261,7 @@ private struct LiteralWarning: View {
                             .keyboardShortcut(.defaultAction).disabled(busy)
                     }
                 }
-                .padding(12)
+                .padding(Metrics.lg)
             }
         }
         .font(fonts.small)
@@ -313,8 +313,8 @@ private struct OAuthPanel: View {
     @State private var busy = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.sm) {
+            HStack(spacing: Metrics.md) {
                 Text(status).foregroundStyle(.secondary)
                 Spacer().frame(width: 8)
                 Button(t("auth.oauth.get")) { run { par, opt, cur in _ = try await cur.fetchToken(par, options: opt) } }

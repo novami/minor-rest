@@ -13,7 +13,7 @@ struct BodyEditor: View {
     private var type: String { requestBody.type.isEmpty ? BodyType.none : requestBody.type }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.md) {
             HStack {
                 Picker("", selection: Binding(get: { type }, set: { requestBody.type = $0 })) {
                     ForEach(BodyType.all, id: \.self) { Text(t("body.type.\($0)")).tag($0) }
@@ -54,7 +54,7 @@ struct BodyEditor: View {
                     valueCell: { part, ghost in AnyView(multipartValue(part, ghost)) })
             }
         } else if type == BodyType.binary {
-            HStack(spacing: 8) {
+            HStack(spacing: Metrics.md) {
                 FileButton(path: requestBody.binaryPath, pick: { await pick($0) }, set: { requestBody.binaryPath = $0 })
                     .fixedSize()
                 if !requestBody.binaryPath.isEmpty {
@@ -77,7 +77,7 @@ struct BodyEditor: View {
     }
 
     private func multipartValue(_ part: Binding<MultipartPart>, _ ghost: Bool) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Metrics.xs) {
             Picker("", selection: part.kind) {
                 Text(t("kv.kindText")).tag("text")
                 Text(t("kv.kindFile")).tag("file")

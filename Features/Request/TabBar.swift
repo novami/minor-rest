@@ -39,15 +39,15 @@ private struct TabItem: View {
     @State private var hover = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Metrics.sm) {
             Button {
                 Task { await model.tabs.close(tab.id) }
             } label: {
                 Group {
                     if tab.dirty && !hover {
-                        Image(systemName: "circle.fill").font(.system(size: 7))
+                        Image(systemName: "circle.fill").font(AppFonts.icon(7))
                     } else {
-                        Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                        Image(systemName: "xmark").font(AppFonts.icon(9, weight: .semibold))
                     }
                 }
                 .frame(width: 16, height: 16)
@@ -58,12 +58,12 @@ private struct TabItem: View {
             .opacity(hover || tab.dirty ? 1 : 0)
             .help(t("tabs.close"))
             Text(tab.draft.method)
-                .font(.system(size: max(fonts.size - 3, 9), weight: .bold, design: .monospaced))
+                .font(fonts.badge)
                 .foregroundStyle(methodColor(tab.draft.method))
             Text(name).lineLimit(1).truncationMode(.tail)
         }
-        .padding(.leading, 4)
-        .padding(.trailing, 10)
+        .padding(.leading, Metrics.xs)
+        .padding(.trailing, Metrics.md)
         .frame(maxWidth: 220, maxHeight: .infinity)
         .background(active ? Color(nsColor: .controlBackgroundColor) : .clear)
         .overlay(alignment: .bottom) {

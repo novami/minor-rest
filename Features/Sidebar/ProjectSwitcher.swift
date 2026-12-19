@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Přepínač projektů v toolbaru: otevřené projekty, nový, otevřít adresář, zavřít.
 struct ProjectSwitcher: View {
+    @Environment(\.appFonts) private var fonts
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -40,7 +41,7 @@ struct ProjectSwitcher: View {
             Label(projects.active.map(title) ?? t("project.none"), systemImage: "folder")
                 .labelStyle(.titleAndIcon)
                 .fontWeight(.semibold)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, Metrics.sm)
         }
         .help(projects.active?.path ?? "")
     }
@@ -52,6 +53,7 @@ struct ProjectSwitcher: View {
 
 /// Založení projektu: název a umístění (výchozí `~/Projects/MinorREST`).
 struct NewProjectSheet: View {
+    @Environment(\.appFonts) private var fonts
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -60,7 +62,7 @@ struct NewProjectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(t("project.newTitle")).font(.headline).padding([.horizontal, .top], 20)
+            Text(t("project.newTitle")).font(fonts.heading).padding([.horizontal, .top], Metrics.xl)
             Form {
                 TextField(t("project.name"), text: $name).textFieldStyle(.roundedBorder)
                 LabeledContent(t("project.location")) {
@@ -74,9 +76,7 @@ struct NewProjectSheet: View {
                     }
                 }
             }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .fixedSize(horizontal: false, vertical: true)
+            .dialogForm()
             HStack {
                 Spacer()
                 Button(t("common.cancel"), role: .cancel) { dismiss() }
@@ -85,9 +85,9 @@ struct NewProjectSheet: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || busy)
             }
-            .padding([.horizontal, .bottom], 20)
+            .padding([.horizontal, .bottom], Metrics.xl)
         }
-        .frame(width: 480)
+        .frame(width: Metrics.SheetSize.dialog.width)
         .onAppear { location = model.settings.value.general.projectsDirectory }
     }
 

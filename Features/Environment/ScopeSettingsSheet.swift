@@ -50,8 +50,8 @@ struct ScopeSettingsSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
+        VStack(alignment: .leading, spacing: Metrics.lg) {
+            Text(title).font(fonts.heading)
             Picker("", selection: $tab) {
                 Text(t("scope.tab.vars")).tag(Tab.vars)
                 Text(t("scope.tab.headers")).tag(Tab.headers)
@@ -93,8 +93,7 @@ struct ScopeSettingsSheet: View {
                     .disabled(original == nil || saving || original == cleaned)
             }
         }
-        .padding(16)
-        .frame(width: 720, height: 480)
+        .sheetFrame(.large)
         .task { await load() }
     }
 
@@ -109,7 +108,7 @@ struct ScopeSettingsSheet: View {
         Form {
             Section {
                 LabeledContent(t("project.directory")) {
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: Metrics.xs) {
                         Text(model.projects.active?.path ?? "").textSelection(.enabled).lineLimit(2)
                             .truncationMode(.middle)
                         HStack {

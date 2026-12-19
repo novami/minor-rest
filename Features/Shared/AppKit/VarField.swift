@@ -354,30 +354,31 @@ enum Highlighter {
 
 /// Obsah hover popoveru nad proměnnou: hodnota (tajná `••••`) a zdroj, nebo „neznámá“.
 struct VarHoverView: View {
+    @Environment(\.appFonts) private var fonts
     let name: String
     let info: VarInfo?
     /// `nil` = bez kontextu (jen název).
     let known: Bool?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(.system(.body, design: .monospaced)).bold()
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            Text(name).font(fonts.code.bold())
             if let info {
                 Text(info.secret ? "••••" : info.resolved)
-                    .font(.system(.body, design: .monospaced))
+                    .font(fonts.code)
                     .lineLimit(4).textSelection(.enabled)
                 if !info.secret && info.value != info.resolved {
-                    Text(info.value).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(
+                    Text(info.value).font(fonts.smallCode).foregroundStyle(.secondary).lineLimit(
                         2)
                 }
-                Text(VarSourceText.text(info)).font(.caption).foregroundStyle(.secondary)
+                Text(VarSourceText.text(info)).font(fonts.small).foregroundStyle(.secondary)
             } else if name.hasPrefix("$") && known != false {
-                Text(t("vars.dynamic")).font(.caption).foregroundStyle(.secondary)
+                Text(t("vars.dynamic")).font(fonts.small).foregroundStyle(.secondary)
             } else if known == false {
-                Text(t("vars.unknown")).font(.caption).foregroundStyle(.red)
+                Text(t("vars.unknown")).font(fonts.small).foregroundStyle(.red)
             }
         }
-        .padding(10)
+        .padding(Metrics.md)
         .frame(maxWidth: 420, alignment: .leading)
     }
 }

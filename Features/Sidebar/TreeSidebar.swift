@@ -8,7 +8,7 @@ struct TreeSidebar: View {
     var body: some View {
         @Bindable var tree = model.tree
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: Metrics.xs) {
                 TextField(t("tree.search"), text: $tree.query)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { tree.focusTree() }
@@ -23,15 +23,15 @@ struct TreeSidebar: View {
                 Button {
                     Task { await tree.createRequest(near: nil) }
                 } label: {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .bold)).frame(width: 18, height: 18)
+                    Image(systemName: "plus").font(AppFonts.icon(15, weight: .bold)).frame(width: 18, height: 18)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .help(t("tree.newRequest"))
                 .accessibilityLabel(t("tree.newRequest"))
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, Metrics.md)
+            .padding(.vertical, Metrics.sm)
             TreeOutlineView(
                 store: tree, version: tree.version, query: tree.query, pendingEdit: tree.pendingEdit,
                 focusRequest: tree.focusRequest, font: font

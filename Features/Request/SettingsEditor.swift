@@ -44,7 +44,7 @@ struct SettingsRows: View {
         -> some View {
         let own = settings[keyPath: path]
         return LabeledContent(t(key)) {
-            HStack(spacing: 6) {
+            HStack(spacing: Metrics.sm) {
                 Picker(
                     "",
                     selection: Binding(

@@ -19,13 +19,13 @@ struct RequestEditor: View {
         let tabs = model.tabs
         VStack(spacing: 0) {
             if tab.diskChanged != nil {
-                HStack(spacing: 8) {
+                HStack(spacing: Metrics.md) {
                     Text(t("request.changedOnDisk"))
                     Spacer()
                     Button(t("request.loadFromDisk")) { tabs.reloadFromDisk(tab.id) }
                     Button(t("request.keepMine")) { tabs.keepMine(tab.id) }
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
+                .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 .background(Color.accentColor.opacity(0.15))
                 Divider()
             }
@@ -43,11 +43,11 @@ struct RequestEditor: View {
                     }
                     Button(t("common.cancel")) { pendingCurl = nil }
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
+                .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 .background(Color.accentColor.opacity(0.15))
                 Divider()
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Metrics.md) {
                 MethodPicker(
                     method: Binding(
                         get: { tab.draft.method },
@@ -73,7 +73,7 @@ struct RequestEditor: View {
                     Button(t("request.send"), action: send)
                 }
             }
-            .padding(10)
+            .padding(Metrics.md)
             sectionBar
             Divider()
             if tab.section == .body {
@@ -81,17 +81,17 @@ struct RequestEditor: View {
                     requestBody: Binding(get: { tab.draft.body }, set: { buf in tabs.edit { $0.draft.body = buf } }),
                     tabID: tab.id, projectID: tab.projectID
                 )
-                .padding(10)
+                .padding(Metrics.md)
             } else if tab.section == .docs {
                 CodeTextView(
                     text: Binding(get: { tab.draft.docs }, set: { dat in tabs.edit { $0.draft.docs = dat } }),
                     lang: .markdown, font: fonts.codeNSFont
                 )
                 .id(tab.id + "/docs")
-                .padding(10)
+                .padding(Metrics.md)
             } else {
                 ScrollView {
-                    content.padding(10)
+                    content.padding(Metrics.md)
                 }
             }
         }
@@ -109,7 +109,7 @@ struct RequestEditor: View {
         .labelsHidden()
         .fixedSize()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8).padding(.bottom, 6)
+        .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
     }
 
     /// Název záložky s počtem položek, nebo tečkou u vyplněného obsahu.
@@ -147,7 +147,7 @@ struct RequestEditor: View {
         let tabs = model.tabs
         switch tab.section {
         case .params:
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Metrics.sm) {
                 KvEditor(
                     title: t("request.query"),
                     rows: Binding(
@@ -170,7 +170,7 @@ struct RequestEditor: View {
                             }),
                         fixed: true
                     )
-                    .padding(.top, 10)
+                    .padding(.top, Metrics.md)
                 }
             }
         case .headers:
@@ -203,7 +203,7 @@ struct RequestEditor: View {
             }
         case .vars:
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Metrics.lg) {
                     Text(t("request.vars")).font(fonts.ui.bold())
                     VarsEditor(
                         vars: Binding(get: { tab.draft.vars }, set: { val in tabs.edit { $0.draft.vars = val } }),

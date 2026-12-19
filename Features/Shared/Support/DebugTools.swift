@@ -13,7 +13,8 @@ import AppKit
 /// `--response-section <body|headers|cookies|timing|sent|redirects>` záložku odpovědi, `--response-filter <jsonpath>`
 /// filtr těla,
 /// `--debug-env <název>` vybere prostředí aktivního projektu, `--debug-secret <název>=<hodnota>` do něj uloží tajnou
-/// proměnnou. Jazyk lze vynutit standardním `-AppleLanguages '(en)'`.
+/// proměnnou, `--debug-no-keychain` drží tajemství jen v paměti (Keychain se nečte, v Release bez účinku).
+/// Jazyk lze vynutit standardním `-AppleLanguages '(en)'`.
 enum DebugTools {
     /// Náhradní adresář workspace (`--workspace-dir`), v Release vždy `nil`.
     static var workspaceDirectory: URL? {
