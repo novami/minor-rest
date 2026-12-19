@@ -121,7 +121,9 @@ final class TabsStore {
     private func save(_ tab: RequestTab, reloadTree: Bool = true) async -> Bool {
         do {
             let project = try await projects.project(tab.projectID)
-            try project.saveRequest(tab.rel, tab.draft)
+            let (rel, draft) = (tab.rel, tab.draft)
+            // Keychain a zápis na disk mimo hlavní vlákno.
+            try await Task.detached { try project.saveRequest(rel, draft) }.value
             if let j = index(tab.id, tab.projectID) {
                 list[j].saved = tab.draft
                 list[j].diskChanged = nil

@@ -158,13 +158,20 @@ final class RunStore {
         }
     }
 
+    /// Nejvyšší tělo odpovědi, ze kterého se extrahuje (větší se nenačítá celé do paměti).
+    private static let maxExtractBody = 64 << 20
+
     /// `extract` requestu → runtime proměnné projektu (jen odpověď 2xx); pravidla bez výsledku = toast, hodnota
     /// zůstane.
     private func applyExtract(_ tab: RequestTab, runID: String, result: RunResult) async {
         let rules = tab.draft.extract.filter { $0.enabled && !$0.name.isEmpty }
         guard !rules.isEmpty, result.error == nil, (200..<300).contains(result.status) else { return }
+        guard result.sizes.bodyDecoded <= Self.maxExtractBody else {
+            toasts.show(t("extract.tooLarge"), isError: true)
+            return
+        }
         let headers = result.headers
-        let data = (try? await engine.rawBody(runID: runID, limit: 1 << 30)) ?? Data()
+        let data = (try? await engine.rawBody(runID: runID, limit: Self.maxExtractBody)) ?? Data()
         let out = await Task.detached {
             Extractor.run(
                 rules, body: String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1) ?? "",
