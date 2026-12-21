@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+- The window shown after an update lists what is new in the installed version.
+
 ## [0.6.0] - 2026-12-19
 
 ### Changed

@@ -7974,6 +7974,23 @@
         }
       }
     },
+    "updates.notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt s přesunutou nebo smazanou složkou zůstane v seznamu a lze ho znovu najít nebo odebrat.\nSložku projektu lze přesunout v nastavení projektu.\nVelikosti textu, rozestupy a dialogy jsou v celé aplikaci sjednocené.\nUkládání requestu už nezasekne okno.\nZ odpovědí nad 64 MB se proměnné nevytahují, místo toho se ukáže hláška."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project whose folder was moved or deleted stays in the list, where it can be located or removed.\nProject settings can move the project folder.\nText sizes, spacing and dialogs are unified across the app.\nSaving a request no longer freezes the window.\nVariables are not extracted from responses over 64 MB, a message is shown instead."
+          }
+        }
+      }
+    },
     "updates.notStarted": {
       "extractionState": "manual",
       "localizations": {

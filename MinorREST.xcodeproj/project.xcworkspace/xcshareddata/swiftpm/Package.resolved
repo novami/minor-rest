@@ -1,13 +1,13 @@
 {
-  "originHash" : "9679a7cfb577c948760d79a65d2d59242ac3a7c2c7023597ad09209d73f2bcbb",
+  "originHash" : "841ed2d395bcfd487edfb2cb117e8ad1604c362ba0ab49731eddd1db6bbc5b13",
   "pins" : [
     {
       "identity" : "minor-swift-core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/novami/minor-swift-core.git",
       "state" : {
-        "revision" : "b4aba3f1c8d3d65828ead34a10ad425f4ba4aee7",
-        "version" : "0.1.18"
+        "revision" : "9275316001dbd46f03491820c24cc37ca943ba56",
+        "version" : "0.2.0"
       }
     }
   ],
