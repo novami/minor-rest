@@ -33,6 +33,8 @@ Secret variables, passwords, tokens, API keys and `Authorization` / `Cookie` val
 ## Distribution and updates
 Developer ID and notarization, updates from GitHub Releases (`MinorUpdater` checks the SHA-256, the Developer ID signature with the same Team ID, the Bundle ID and a higher version). A release is made by a tag `X.Y.Z` on `main` (`git tag 1.2.3 && git push origin 1.2.3`) and the asset is named `MinorREST-X.Y.Z.zip`.
 
+Before tagging, rewrite `updates.notes` in `App/Localizable.xcstrings` (every language) for the version being released: 3 to 6 short sentences, one per line. The window shown after an update lists them as bullets.
+
 **The release workflow fails without the repository secrets:** `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (lint and tests work without them). `DEVELOPMENT_TEAM` must be set in `Config/App.xcconfig`.
 
 Status: in development, releases are listed in the [CHANGELOG](CHANGELOG.md).

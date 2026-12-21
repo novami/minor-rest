@@ -44,7 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             ok: t("common.ok"),
             whatsNew: t("updates.whatsNew"),
-            releasePage: t("updates.releasePage")))
+            releasePage: t("updates.releasePage"),
+            installedNotes: t("updates.notes")))
         model.updater.startAutomaticChecks()
     }
 
