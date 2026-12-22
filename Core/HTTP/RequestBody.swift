@@ -27,13 +27,13 @@ nonisolated struct Payload: Sendable {
         }
     }
 
-    static let previewLimit = 64 << 10
+    /// Stejné jako limit těla v historii, jinak by se delší tělo do historie neuložilo.
+    static let previewLimit = Int(SavedResponse.maxRequestBody)
 
     static func bytes(_ dat: Data, _ contentType: String) -> Payload {
         Payload(
             source: .data(dat), contentType: contentType, size: Int64(dat.count),
-            preview: String(bytes: dat.prefix(previewLimit), encoding: .utf8) ?? String(
-                bytes: dat.prefix(previewLimit), encoding: .isoLatin1) ?? "")
+            preview: ContentSniff.toUTF8(Data(dat.prefix(previewLimit)), ""))
     }
 
     static let rawTypes = [

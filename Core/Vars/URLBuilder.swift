@@ -6,7 +6,9 @@ nonisolated enum URLBuilder {
     /// Nevyhodnocené proměnné hlásí `resolver.unresolved`; nevyhodnocený host → `VAR_UNRESOLVED_HOST`.
     static func build(_ raw: String, path: [PathParam], query: [KeyValue], resolver res: Resolver) throws -> String {
         let (resolved, unresolved) = try res.resolve(raw.trimmingCharacters(in: .whitespacesAndNewlines))
-        var url = resolved.contains("://") ? resolved : "http://" + resolved
+        // Jen na začátku: `web.archive.org/web/http://x` schéma nemá.
+        let hasScheme = resolved.range(of: "://").map { !resolved[..<$0.lowerBound].contains("/") } ?? false
+        var url = hasScheme ? resolved : "http://" + resolved
         url = try replacePathParams(url, path, res)
         var params: [KeyValue] = []
         for var que in query where que.enabled {

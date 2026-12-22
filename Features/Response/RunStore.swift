@@ -102,6 +102,9 @@ final class RunStore {
         { host in await SendConsent.insecure(host: host, projectID: projectID) }
     }
 
+    /// Běžící přípravy podle runID.
+    @ObservationIgnored private var preparing: [String: Task<Prepared, any Error>] = [:]
+
     func run(_ tabID: String) -> Run? { runs[tabID] }
 
     /// Uvolní odpovědi a filtry zavřených tabů (běžící odeslání nechá doběhnout).
@@ -117,7 +120,9 @@ final class RunStore {
         let runID = ULID.make()
         runs[tab.id] = Run(runID: runID)
         do {
-            let prepared = try await prepare(tab.projectID, tab.rel, tab.draft)
+            let prepared = try await cancellable(runID) { [self] in
+                try await prepare(tab.projectID, tab.rel, tab.draft)
+            }
             guard FileAccess.confirm(prepared.request, projectID: tab.projectID) else {
                 runs[tab.id] = nil  // odmítnuto uživatelem, žádná chyba
                 return
@@ -147,6 +152,17 @@ final class RunStore {
                 $0.error = ErrorParts(error)
             }
         }
+    }
+
+    /// Příprava může čekat na OAuth server; „Zrušit“ ji přeruší a request se pak neodešle.
+    private func cancellable(_ runID: String, _ body: @escaping @MainActor () async throws -> Prepared)
+        async throws -> Prepared {
+        let task = Task { try await body() }
+        preparing[runID] = task
+        defer { preparing[runID] = nil }
+        let result = await task.result
+        if task.isCancelled { throw CoreError(.canceled) }
+        return try result.get()
     }
 
     /// Připraví request (proměnné, auth, path params) přesně tak, jak se odešle.
@@ -192,12 +208,10 @@ final class RunStore {
             toasts.show(t("extract.tooLarge"), isError: true)
             return
         }
-        let headers = result.headers
+        let (headers, charset) = (result.headers, result.charset)
         let data = (try? await engine.rawBody(runID: runID, limit: Self.maxExtractBody)) ?? Data()
         let out = await Task.detached {
-            Extractor.run(
-                rules, body: String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1) ?? "",
-                headers: headers)
+            Extractor.run(rules, body: ContentSniff.toUTF8(data, charset), headers: headers)
         }.value
         for kv in out.values { vars.setRuntime(tab.projectID, kv.name, kv.value) }
         if !out.warnings.isEmpty {
@@ -270,6 +284,8 @@ final class RunStore {
         guard !expr.isEmpty else { return update(tabID, res.runID) { $0.filtered = nil } }
         var fn = Filtered(expr: expr)
         do { fn.text = try await engine.filter(runID: res.runID, jsonPath: expr) } catch { fn.error = errorText(error) }
+        // Starší výraz mohl doběhnout až po novějším.
+        guard filters[tabID, default: ""].trimmingCharacters(in: .whitespaces) == expr else { return }
         update(tabID, res.runID) { $0.filtered = fn }
     }
 
@@ -300,7 +316,8 @@ final class RunStore {
         guard let res = runs[tabID], !res.running, let entry = res.entry else { return nil }
         do {
             let store = try await responses(projectID, requestID)
-            let body = res.result?.error == nil ? try? await engine.rawBody(runID: res.runID, limit: 1 << 30) : nil
+            // Engine drží jen posledních pár těl: bez těla radši chyba než prázdná verze.
+            let body = res.result?.error == nil ? try await engine.rawBody(runID: res.runID, limit: 1 << 30) : nil
             let info = try await Task.detached { try store.save(entry, body: body, label: label) }.value
             await loadVersions(projectID, requestID)
             return info.version
@@ -336,6 +353,7 @@ final class RunStore {
 
     func cancel(_ tabID: String) async {
         guard let res = runs[tabID], res.running else { return }
+        preparing[res.runID]?.cancel()
         await engine.cancel(runID: res.runID)
     }
 

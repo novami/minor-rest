@@ -51,7 +51,9 @@ nonisolated struct Responses: Sendable {
     }
 
     func get(_ version: Int) throws -> SavedResponse {
-        try FileIO.readYAML(SavedResponse.self, from: file(version, "yaml"))
+        var elem = try FileIO.readYAML(SavedResponse.self, from: file(version, "yaml"))
+        elem.version = version  // platí název souboru, obsah mohl někdo zkopírovat
+        return elem
     }
 
     func body(_ version: Int) throws -> Data {
@@ -84,7 +86,8 @@ nonisolated struct Responses: Sendable {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
         return names.compactMap { num -> Int? in
             guard num.hasPrefix("v"), num.hasSuffix(".yaml") else { return nil }
-            return Int(num.dropFirst().dropLast(5))
+            // Nesmyslně velké číslo z cizího projektu by při uložení další verze přeteklo.
+            return Int(num.dropFirst().dropLast(5)).flatMap { (1..<1_000_000_000).contains($0) ? $0 : nil }
         }.sorted()
     }
 

@@ -35,7 +35,9 @@ nonisolated enum MarkupFormatter {
         let tokens = tokenize(text, html: html)
         var out: [String] = []
         var stack: [String] = []
-        func line(_ strVal: String) { out.append(String(repeating: "  ", count: stack.count) + strVal) }
+        // Neuzavřené značky zanořují donekonečna, odsazení bez stropu by zabralo gigabajty.
+        func pad() -> String { String(repeating: "  ", count: min(stack.count, 100)) }
+        func line(_ strVal: String) { out.append(pad() + strVal) }
         var i = 0
         while i < tokens.count {
             switch tokens[i] {
@@ -65,7 +67,7 @@ nonisolated enum MarkupFormatter {
             case .text(let txt):
                 let strVal = txt.trimmed
                 if !strVal.isEmpty {
-                    let pad = String(repeating: "  ", count: stack.count)
+                    let pad = pad()
                     out.append(
                         contentsOf: strVal.split(separator: "\n", omittingEmptySubsequences: false)
                             .map { pad + $0.trimmingCharacters(in: .whitespaces) })

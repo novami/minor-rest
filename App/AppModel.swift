@@ -25,13 +25,15 @@ final class AppModel {
         projects = ProjectsStore(workspace: workspace, toasts: toasts)
         tree = TreeStore(workspace: workspace, projects: projects, toasts: toasts)
         tabs = TabsStore(workspace: workspace, projects: projects, toasts: toasts)
-        // A restart for an update must not lose unsaved tabs.
-        updater.canInstallNow = { [tabs] in !tabs.anyDirty }
         environments = EnvironmentsStore(workspace: workspace, projects: projects, toasts: toasts)
         vars = VarsStore(projects: projects, tabs: tabs, environments: environments)
         runs = RunStore(
             projects: projects, environments: environments, vars: vars, toasts: toasts, settings: settings,
             appDir: workspace.directory)
+        // A restart for an update must not lose unsaved tabs or a sheet being edited.
+        updater.canInstallNow = { [unowned self] in
+            !tabs.anyDirty && !showEnvironments && !showNewProject && scopeSettings == nil && importSession == nil
+        }
         projects.onDiskChange = { [tree, tabs, environments, vars] id, rels in
             tree.diskChanged(id)
             vars.invalidate()

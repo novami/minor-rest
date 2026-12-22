@@ -73,6 +73,7 @@ struct ResponseTabs: View {
         case .versions:
             if let tab = model.tabs.list.first(where: { $0.id == tabID }) {
                 VersionsView(tabID: tabID, projectID: tab.projectID, requestID: tab.draft.id)
+                    .id(RunStore.key(tab.projectID, tab.draft.id))  // výběr a rozepsaný popisek patří requestu
             }
         }
     }

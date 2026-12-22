@@ -139,7 +139,9 @@ nonisolated enum ContentSniff {
     static func sniff(_ contentType: String, _ sample: Data) -> Sniffed {
         let (mt, param) = parse(contentType)
         if sample.isEmpty { return Sniffed(mediaType: mt, charset: "", binary: false) }
-        if !textTypes.contains(where: { mt.contains($0) }), !looksText(sample) {
+        // Dokumenty Office mají v názvu typu „openxmlformats“, ale jsou to ZIP archivy.
+        let textual = !mt.contains("openxmlformats") && textTypes.contains { mt.contains($0) }
+        if !textual, !looksText(sample) {
             return Sniffed(mediaType: mt, charset: "", binary: true)
         }
         if let bom = bom(sample) { return Sniffed(mediaType: mt, charset: bom, binary: false) }
@@ -160,11 +162,19 @@ nonisolated enum ContentSniff {
             binary: false)
     }
 
-    /// Převod do UTF-8 pro zobrazení; neplatné sekvence nahradí `�`.
+    /// Převod do UTF-8 pro zobrazení; useknutý znak na konci zahodí, jinak neplatný text čte jako Latin-1.
     static func toUTF8(_ dat: Data, _ charset: String) -> String {
-        if let enc = encoding(charset), enc != .utf8, let str = String(data: dat, encoding: enc) { return str }
+        if let enc = encoding(charset), enc != .utf8, let str = decode(dat, enc) { return str }
         let bomless = dat.starts(with: [0xEF, 0xBB, 0xBF]) ? dat.dropFirst(3) : dat[...]
-        return String(bytes: bomless, encoding: .utf8) ?? String(bytes: bomless, encoding: .isoLatin1) ?? ""
+        return decode(bomless, .utf8) ?? String(bytes: bomless, encoding: .isoLatin1) ?? ""
+    }
+
+    /// Text oříznutý limitem velikosti může končit uprostřed znaku (nejvýš 3 bajty navíc).
+    private static func decode(_ dat: Data, _ enc: String.Encoding) -> String? {
+        for cut in 0...3 {
+            if let str = String(bytes: dat.dropLast(cut), encoding: enc) { return str }
+        }
+        return nil
     }
 
     static func encoding(_ charset: String) -> String.Encoding? {
@@ -193,9 +203,7 @@ nonisolated enum ContentSniff {
 
     /// `<meta charset="x">` nebo `content="…; charset=x"` v prvních 1024 bajtech.
     private static func metaCharset(_ dat: Data) -> String? {
-        let head =
-            String(bytes: dat.prefix(1024), encoding: .utf8) ?? String(bytes: dat.prefix(1024), encoding: .isoLatin1)
-            ?? "".lowercased()
+        let head = toUTF8(Data(dat.prefix(1024)), "").lowercased()
         guard let map = head.firstMatch(of: /<meta[^>]+charset\s*=\s*[\x22']?([a-z0-9_\-:.]+)/) else { return nil }
         return String(map.1)
     }
