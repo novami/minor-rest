@@ -7980,13 +7980,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projekt s přesunutou nebo smazanou složkou zůstane v seznamu a lze ho znovu najít nebo odebrat.\nSložku projektu lze přesunout v nastavení projektu.\nVelikosti textu, rozestupy a dialogy jsou v celé aplikaci sjednocené.\nUkládání requestu už nezasekne okno.\nZ odpovědí nad 64 MB se proměnné nevytahují, místo toho se ukáže hláška."
+            "value": "Hlavní okno zůstane po restartu maximalizované.\nCizí projekt se nedostane k cookies ani tokenům mimo své vlastní.\nKopírování jako cURL bezpečně uzavře neobvyklou metodu do uvozovek.\nPřihlašovací tokeny OAuth 2.0 je potřeba jednou získat znovu."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project whose folder was moved or deleted stays in the list, where it can be located or removed.\nProject settings can move the project folder.\nText sizes, spacing and dialogs are unified across the app.\nSaving a request no longer freezes the window.\nVariables are not extracted from responses over 64 MB, a message is shown instead."
+            "value": "The main window stays maximized after a restart.\nAnother project cannot reach cookies or tokens that are not its own.\nCopy as cURL safely quotes an unusual method.\nOAuth 2.0 tokens have to be obtained once again."
           }
         }
       }
