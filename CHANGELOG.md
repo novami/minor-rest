@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-22
+
 ### Security
 - Passwords and tokens saved for a request or folder belong to its project, so another project that copies their ID cannot read them. Secrets of projects already on your list are carried over.
 - When a project's settings turn off certificate verification, the app asks before sending to that host for the first time.
