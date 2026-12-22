@@ -29,6 +29,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - A request sent right after launch uses the active environment.
 - An address without a scheme that contains another address in its path works.
 - An automatic update no longer restarts the app while environments, project or folder settings, a new project or an import are open.
+- A project no longer disappears from the list when moving its folder fails or when you decline to open it at launch.
+- Locating a missing project refuses the folder of a different project.
+- A missing project that you open again is no longer listed twice.
 
 ## [0.7.1] - 2026-12-22
 

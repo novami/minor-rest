@@ -63,7 +63,10 @@ final class ProjectsStore {
         for path in workspace.ws.projects {
             do {
                 let dir = URL(fileURLWithPath: path)
-                guard allow(dir) else { continue }
+                guard allow(dir) else {
+                    unavailable.append(path)
+                    continue
+                }
                 _ = try await register(dir)
             } catch {
                 AppLog.app.error(
@@ -121,8 +124,18 @@ final class ProjectsStore {
     /// Najde nenalezený projekt na novém místě (adresář s `minorrest.yaml`); zůstanou mu taby i prostředí.
     func relocate(_ oldPath: String) async {
         guard let dir = chooseDirectory(prompt: t("project.locate")) else { return }
+        await relocate(oldPath, to: dir)
+    }
+
+    func relocate(_ oldPath: String, to dir: URL) async {
         guard Project.isProjectDir(dir) else {
             toasts.show(t("project.notProjectDir", ["path": dir.path]), isError: true, seconds: 6)
+            return
+        }
+        let bindings = UserDefaults.standard.dictionary(forKey: Self.bindingsKey) as? [String: String] ?? [:]
+        let expected = bindings.filter { $0.value == oldPath }.keys
+        if let id = Project.id(at: dir), !expected.isEmpty, !expected.contains(id) {
+            toasts.show(t("project.differentProject", ["path": dir.path]), isError: true, seconds: 6)
             return
         }
         do {
@@ -162,7 +175,11 @@ final class ProjectsStore {
             return true
         } catch {
             toasts.show(errorText(error), isError: true, seconds: 6)
-            _ = try? await register(src)
+            let files = FileManager.default
+            if !files.fileExists(atPath: src.path) { try? files.moveItem(at: dest, to: src) }
+            let current = files.fileExists(atPath: src.path) ? src : dest
+            _ = allow(current)
+            if (try? await register(current)) == nil { unavailable.append(current.path) }
             await sync(activate: id)
             return false
         }
@@ -248,8 +265,9 @@ final class ProjectsStore {
             watched.insert(info.id)
         }
         let paths = await registry.paths()
+        unavailable.removeAll(where: paths.contains)
         workspace.update { ws in
-            ws.projects = paths + unavailable.filter { !paths.contains($0) }
+            ws.projects = paths + unavailable
             if let id { ws.activeProject = id }
             if !list.contains(where: { $0.id == ws.activeProject }) { ws.activeProject = list.first?.id ?? "" }
         }

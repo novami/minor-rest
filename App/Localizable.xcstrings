@@ -2585,6 +2585,23 @@
         }
       }
     },
+    "project.differentProject": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V adresáři je jiný projekt než ten, který hledáte: {path}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder contains a different project than the one you are looking for: {path}"
+          }
+        }
+      }
+    },
     "project.moveExists": {
       "extractionState": "manual",
       "localizations": {
