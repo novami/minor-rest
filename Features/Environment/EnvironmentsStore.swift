@@ -91,10 +91,16 @@ final class EnvironmentsStore {
         let project = try await projects.project(projectID)
         let secrets = secrets
         let dir = workspace.directory
-        try await Task.detached {
+        let result = await Task.detached {
+            // Chyba v názvu se musí poznat dřív, než se něco smaže nebo zapíše.
+            for elem in edited.environments { _ = try Project.cleanName(elem.name) }
             let kept = Set(edited.environments.map(\.id))
             for elem in original.environments where !kept.contains(elem.id) {
-                try project.deleteEnvironment(id: elem.id, secrets: secrets)
+                do {
+                    try project.deleteEnvironment(id: elem.id, secrets: secrets)
+                } catch let error as CoreError where error.code == .notFound {
+                    continue  // smazané předchozím pokusem nebo zvenku
+                }
             }
             for elem in edited.environments where original.environments.first(where: { $0.id == elem.id }) != elem {
                 _ = try project.saveEnvironment(elem, secrets: secrets)
@@ -107,9 +113,10 @@ final class EnvironmentsStore {
             if edited.globals != original.globals {
                 try Globals.save(edited.globals, to: dir, secrets: secrets)
             }
-        }.value
-        await load(projectID)
+        }.result
+        await load(projectID)  // i po chybě, část změn už může být zapsaná
         loadGlobals()
+        try result.get()
     }
 
     /// Přidá tajnou proměnnou do aktivního prostředí („Převést na tajnou proměnnou“ u auth).
@@ -132,6 +139,8 @@ final class EnvironmentsStore {
 
     /// Proměnné aktivního prostředí a globální s hodnotami z Keychain (pro `Prepare`).
     func varsForSend(_ projectID: String) async throws -> (environment: [Var], globals: [Var]) {
+        // Hned po startu se seznam ještě načítá, request by odešel bez proměnných prostředí.
+        if lists[projectID] == nil { await load(projectID) }
         let env = active(projectID)
         let globals = globals
         let secrets = secrets

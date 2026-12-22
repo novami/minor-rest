@@ -20,6 +20,8 @@ struct VersionsView: View {
     }
 
     private var items: [SavedInfo] { model.runs.versions[RunStore.key(projectID, requestID)] ?? [] }
+    /// Výběr bez mezitím smazaných verzí.
+    private var picked: [Int] { items.map(\.version).filter(selection.contains).sorted() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -29,7 +31,7 @@ struct VersionsView: View {
                 }
                 .disabled(model.runs.run(tabID)?.entry == nil)
                 Button(t("versions.compare")) { compare() }
-                    .disabled(selection.count != 2)
+                    .disabled(picked.count != 2)
                 Spacer()
             }
             .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
@@ -49,15 +51,17 @@ struct VersionsView: View {
 
     /// Starší vybraná verze → novější.
     private func compare() {
-        let pair = selection.sorted()
+        let pair = picked
         guard pair.count == 2 else { return }
         Task {
             guard let arg = await model.runs.version(projectID, requestID, pair[0]),
                 let buf = await model.runs.version(projectID, requestID, pair[1])
             else { return }
-            let lines = LineDiff.diff(LineDiff.text(arg.0, body: arg.1), LineDiff.text(buf.0, body: buf.1))
-            let changed = lines.contains { $0.kind != .same }
-            diff = DiffSheet.Content(from: pair[0], to: pair[1], text: changed ? LineDiff.render(lines) : "")
+            let text = await Task.detached {
+                let lines = LineDiff.diff(LineDiff.text(arg.0, body: arg.1), LineDiff.text(buf.0, body: buf.1))
+                return lines.contains { $0.kind != .same } ? LineDiff.render(lines) : ""
+            }.value
+            diff = DiffSheet.Content(from: pair[0], to: pair[1], text: text)
         }
     }
 
@@ -139,10 +143,7 @@ struct SavedResponseSheet: View {
             VSplitView {
                 HeaderTable(rows: elem.response.headers, empty: t("response.headers.none")).frame(minHeight: 80)
                 ScrollView {
-                    Text(
-                        String(bytes: data.prefix(1 << 20), encoding: .utf8) ?? String(
-                            bytes: data.prefix(1 << 20), encoding: .isoLatin1) ?? ""
-                    )
+                    Text(ContentSniff.toUTF8(Data(data.prefix(1 << 20)), elem.response.charset))
                     .font(fonts.code).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(Metrics.sm)
                 }

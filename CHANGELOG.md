@@ -17,6 +17,18 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Importing a JSON specification with escaped emoji no longer fails.
 - Importing a large OpenAPI specification with schemas that reference each other no longer freezes the app.
 - A failed import into an existing project leaves no unfinished folder behind.
+- Cancel also works while the app is waiting for an OAuth 2.0 token, and the request is then not sent.
+- A long response cut at the size limit no longer shows broken accented characters. Saved versions, history and variable extraction respect the encoding of the response.
+- Word and Excel files in a response are treated as binary instead of unreadable text.
+- Comparing two large, very different versions no longer freezes the app.
+- Formatting HTML with many unclosed tags no longer uses up all memory.
+- Saving a version of an older response whose body is no longer available reports an error instead of saving an empty body.
+- A label being edited or versions selected in one request no longer carry over to another request.
+- Request bodies between 64 and 256 kB are kept in the history.
+- When saving environments fails, you can fix the problem and save again without duplicates. Changed project variables show up right away.
+- A request sent right after launch uses the active environment.
+- An address without a scheme that contains another address in its path works.
+- An automatic update no longer restarts the app while environments, project or folder settings, a new project or an import are open.
 
 ## [0.7.1] - 2026-12-22
 

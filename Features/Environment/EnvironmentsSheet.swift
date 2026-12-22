@@ -37,7 +37,7 @@ struct EnvironmentsSheet: View {
             .labelsHidden()
 
             if original == nil {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView().opacity(error == nil ? 1 : 0).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 switch tab {
                 case .envs: environments
@@ -115,15 +115,18 @@ struct EnvironmentsSheet: View {
 
     private var selectedIndex: Int? { drafts.firstIndex { $0.id == selection } }
 
+    /// ID se přidělí hned, aby opakované uložení po chybě nezaložilo prostředí podruhé.
     private func add() {
-        drafts.append(Draft(env: EnvironmentConfig(name: t("envs.newName"))))
+        var env = EnvironmentConfig(name: t("envs.newName"))
+        env.id = ULID.make()
+        drafts.append(Draft(env: env))
         selection = drafts.last?.id
     }
 
     private func duplicate() {
         guard let i = selectedIndex else { return }
         var elem = drafts[i].env
-        elem.id = ""
+        elem.id = ULID.make()
         elem.name = t("envs.copyName", ["name": elem.name])
         drafts.insert(Draft(env: elem), at: i + 1)
         selection = drafts[i + 1].id
@@ -173,6 +176,7 @@ struct EnvironmentsSheet: View {
             elem.vars = elem.vars.filter { !$0.name.isEmpty }
             return elem
         }
+        defer { model.vars.invalidate() }  // proměnné projektu se mohly změnit
         do {
             try await model.environments.saveEditable(projectID, original: original, edited: edited)
             dismiss()

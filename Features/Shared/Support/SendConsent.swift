@@ -30,8 +30,9 @@ enum SendConsent {
 
     /// Redirect na jinou adresu, který by tam znovu poslal tělo requestu (nepamatuje se).
     static func redirect(to url: URL) -> Bool {
-        ask(
-            "redirect.title", "redirect.message", ["url": "\(url.scheme ?? "")://\(url.host() ?? "")"],
+        let port = url.port.map { ":\($0)" } ?? ""
+        return ask(
+            "redirect.title", "redirect.message", ["url": "\(url.scheme ?? "")://\(url.host() ?? "")\(port)"],
             confirm: "redirect.send")
     }
 
