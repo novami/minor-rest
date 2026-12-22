@@ -4,6 +4,7 @@ import Synchronization
 /// Odesílá připravené requesty přes URLSession (kap. 4 plánu); každé odeslání má vlastní session.
 actor HTTPEngine {
     static let keepResults = 20
+    typealias RedirectConfirm = @Sendable (URL) async -> Bool
 
     /// Tělo posledních výsledků s údaji potřebnými pro zobrazení.
     struct Stored: Sendable {
@@ -42,7 +43,11 @@ actor HTTPEngine {
 
     /// Odešle request; chyby jsou v `RunResult.error` (s částečným výsledkem).
     /// `jar` se použije jen při `o.cookieJar` (doplní `Cookie`, uloží `Set-Cookie` i ze skoků redirectu; na disk ne).
-    func send(runID: String, _ resVal: PreparedRequest, _ opt: Options, jar: CookieJar? = nil) async -> RunResult {
+    /// `confirm` = souhlas s posláním těla na jinou adresu; bez něj se takový redirect nenásleduje.
+    func send(
+        runID: String, _ resVal: PreparedRequest, _ opt: Options, jar: CookieJar? = nil,
+        confirm: RedirectConfirm? = nil
+    ) async -> RunResult {
         var res = RunResult(runID: runID)
         var req: URLRequest
         var payload: Payload
@@ -60,15 +65,11 @@ actor HTTPEngine {
 
         let dat = RunDelegate(
             options: opt, payload: payload, jar: jar, userCookie: userCookie,
-            sensitiveNames: resVal.sensitiveHeaders, protocolClasses: protocolClasses)
+            sensitiveNames: resVal.sensitiveHeaders, protocolClasses: protocolClasses, confirmBodyRedirect: confirm)
+        if confirm != nil { req.timeoutInterval = 7 * 86400 }
         runs[runID] = dat
         defer { if runs[runID] === dat { runs[runID] = nil } }
-        let timeout: Task<Void, Never>? =
-            opt.timeoutMs > 0
-            ? Task { [dat] in
-                try? await Task.sleep(for: .milliseconds(opt.timeoutMs))
-                if !Task.isCancelled { dat.cancel(CoreError(.netTimeout, "\(opt.timeoutMs) ms")) }
-            } : nil
+        let timeout = Self.watchdog(opt.timeoutMs, dat)
         let out = await withTaskCancellationHandler {
             await dat.run(req)
         } onCancel: {
@@ -94,6 +95,20 @@ actor HTTPEngine {
         (res.contentType, res.charset, res.isBinary) = (sniffed.mediaType, sniffed.charset, sniffed.binary)
         keep(runID, Stored(body: out.body, contentType: res.contentType, charset: res.charset, isBinary: res.isBinary))
         return res
+    }
+
+    /// Celkový časový limit; čekání na potvrzení redirectu se do něj nepočítá. 0 = bez limitu.
+    private static func watchdog(_ timeoutMs: Int, _ dat: RunDelegate) -> Task<Void, Never>? {
+        guard timeoutMs > 0 else { return nil }
+        return Task {
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                let deadline = start + .milliseconds(timeoutMs) + dat.waited
+                if ContinuousClock.now >= deadline { break }
+                try? await Task.sleep(until: deadline, clock: .continuous)
+            }
+            if !Task.isCancelled { dat.cancel(CoreError(.netTimeout, "\(timeoutMs) ms")) }
+        }
     }
 
     private static func applyTransport(_ out: RunOutcome, to res: inout RunResult, requestMethod: String?) {

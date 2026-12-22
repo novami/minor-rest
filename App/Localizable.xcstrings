@@ -2738,6 +2738,108 @@
         }
       }
     },
+    "redirect.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server přesměrovává na {url}. Tělo requestu může obsahovat hesla nebo tokeny. Když odmítnete, zobrazí se odpověď s přesměrováním."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server redirects to {url}. The request body may contain passwords or tokens. If you cancel, the redirect response is shown."
+          }
+        }
+      }
+    },
+    "redirect.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslat tělo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send body"
+          }
+        }
+      }
+    },
+    "redirect.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslat tělo requestu na jinou adresu?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the request body to another address?"
+          }
+        }
+      }
+    },
+    "tls.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení projektu vypíná ověření certifikátu pro {host}. Komunikaci pak může číst a měnit kdokoli po cestě. Pokračujte jen u serveru, kterému věříte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project settings turn off certificate verification for {host}. Anyone on the network path could then read and change the traffic. Continue only for a server you trust."
+          }
+        }
+      }
+    },
+    "tls.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odeslat bez ověření"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send without verification"
+          }
+        }
+      }
+    },
+    "tls.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odeslat bez ověření certifikátu?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send without verifying the certificate?"
+          }
+        }
+      }
+    },
     "project.trustTitle": {
       "extractionState": "manual",
       "localizations": {

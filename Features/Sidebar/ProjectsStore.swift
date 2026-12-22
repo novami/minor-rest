@@ -8,6 +8,8 @@ final class ProjectsStore {
     private(set) var restored = false
 
     private static let bindingsKey = "projects.paths"
+    /// ID a cesty projektů známých před navázáním účtů Keychainu na ID projektu; jen ty smí převzít staré.
+    private static let legacyKey = "secrets.legacyProjects"
 
     @ObservationIgnored let registry = ProjectRegistry()
     @ObservationIgnored private let workspace: WorkspaceStore
@@ -26,6 +28,23 @@ final class ProjectsStore {
         watcher = ProjectWatcher { [weak self] id, rels in
             Task { @MainActor in await self?.diskChanged(id, rels) }
         }
+        if UserDefaults.standard.stringArray(forKey: Self.legacyKey) == nil {
+            let bound = UserDefaults.standard.dictionary(forKey: Self.bindingsKey)?.keys.map { $0 } ?? []
+            UserDefaults.standard.set(bound + workspace.ws.projects, forKey: Self.legacyKey)
+        }
+    }
+
+    /// Otevře projekt v registru; známý projekt převezme staré účty Keychainu jen jednou.
+    private func register(_ dir: URL) async throws -> Project {
+        var known = UserDefaults.standard.stringArray(forKey: Self.legacyKey) ?? []
+        let keys = [dir.path, Project.id(at: dir)].compactMap(\.self)
+        let claim = keys.contains(where: known.contains)
+        let project = try await registry.open(dir, claimLegacy: claim)
+        if claim {
+            known.removeAll(where: keys.contains)
+            UserDefaults.standard.set(known, forKey: Self.legacyKey)
+        }
+        return project
     }
 
     var activeID: String { workspace.ws.activeProject }
@@ -45,7 +64,7 @@ final class ProjectsStore {
             do {
                 let dir = URL(fileURLWithPath: path)
                 guard allow(dir) else { continue }
-                try await registry.open(dir)
+                _ = try await register(dir)
             } catch {
                 AppLog.app.error(
                     "projekt \(path, privacy: .public) nelze otevřít: \(error.localizedDescription, privacy: .public)")
@@ -143,7 +162,7 @@ final class ProjectsStore {
             return true
         } catch {
             toasts.show(errorText(error), isError: true, seconds: 6)
-            _ = try? await registry.open(src)
+            _ = try? await register(src)
             await sync(activate: id)
             return false
         }
@@ -175,7 +194,7 @@ final class ProjectsStore {
 
     /// Projekt se stejným ID jako už otevřený se neotevře; uživatel se to dozví.
     private func open(_ dir: URL) async throws -> Project {
-        let project = try await registry.open(dir)
+        let project = try await register(dir)
         let path = project.root.path
         if path != dir.standardizedFileURL.path {
             toasts.show(t("project.sameIDOpen", ["path": path]), isError: true, seconds: 8)

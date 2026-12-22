@@ -75,18 +75,24 @@ final class RunStore {
     }
 
     /// Vyhodnocená OAuth2 pole a nastavení odeslání pro panel tokenu; `rel` = cesta, od které se skládají složky.
-    func oauthParams(_ arg: OAuth2Auth, projectID: String, rel: String?) async throws -> (
+    /// `sending` = volání pošle request na token endpoint (vypnuté ověření TLS se musí potvrdit).
+    func oauthParams(_ arg: OAuth2Auth, projectID: String, rel: String?, sending: Bool = false) async throws -> (
         OAuthParams, HTTPEngine.Options
     ) {
         let project = try await projects.project(projectID)
         let vars = try await environments.varsForSend(projectID)
         let input = PrepareInput(
             request: Request(), project: project.config, folders: try rel.map { try project.folderChain($0) } ?? [],
-            runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals)
-        return (
-            try Prepare.oauthParams(arg, input),
-            settings.options(project: project.config.settings)
-        )
+            runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals,
+            defaults: settings.value.requests.http, allowInsecure: insecureConsent(projectID))
+        let params = try Prepare.oauthParams(arg, input)
+        var options = settings.options(project: project.config.settings)
+        if sending { try await Prepare.restrictInsecure(&options, input, urls: [params.tokenURL]) }
+        return (params, options)
+    }
+
+    private func insecureConsent(_ projectID: String) -> @Sendable (String) async -> Bool {
+        { host in await SendConsent.insecure(host: host, projectID: projectID) }
     }
 
     func run(_ tabID: String) -> Run? { runs[tabID] }
@@ -111,7 +117,9 @@ final class RunStore {
             }
             update(tab.id, runID) { $0.unresolved = prepared.unresolved }
             let jar = jar(tab.projectID)
-            let result = await engine.send(runID: runID, prepared.request, prepared.options, jar: jar)
+            let result = await engine.send(
+                runID: runID, prepared.request, prepared.options, jar: jar,
+                confirm: { url in await SendConsent.redirect(to: url) })
             let body = result.error == nil ? try? await engine.body(runID: runID, pretty: false) : nil
             update(tab.id, runID) {
                 $0.running = false
@@ -124,6 +132,8 @@ final class RunStore {
             (entry.projectID, entry.requestID, entry.requestName) = (tab.projectID, tab.draft.id, tab.draft.name)
             update(tab.id, runID) { $0.entry = entry }
             await persist(runID: runID, entry: entry, hasBody: result.error == nil, jar: jar)
+        } catch let error as CoreError where error.code == .canceled {
+            runs[tab.id] = nil  // odmítnuto uživatelem, žádná chyba
         } catch {
             update(tab.id, runID) {
                 $0.running = false
@@ -133,15 +143,17 @@ final class RunStore {
     }
 
     /// Připraví request (proměnné, auth, path params) přesně tak, jak se odešle.
-    private func prepare(_ projectID: String, _ rel: String, _ draft: Request) async throws -> Prepared {
+    private func prepare(_ projectID: String, _ rel: String, _ draft: Request, exportOnly: Bool = false)
+        async throws -> Prepared {
         let project = try await projects.project(projectID)
         let vars = try await environments.varsForSend(projectID)
-        var prepared = try await Prepare.prepare(
-            PrepareInput(
+        var input = PrepareInput(
                 request: draft, project: project.config, folders: try project.folderChain(rel),
                 runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals,
                 defaults: settings.value.requests.http, baseDir: project.root.path, userAgent: settings.userAgent,
-                oauth: oauth))
+                oauth: oauth, allowInsecure: insecureConsent(projectID))
+        input.exportOnly = exportOnly
+        var prepared = try await Prepare.prepare(input)
         prepared.options.maxBodyBytes = settings.value.responses.maxBodyBytes
         return prepared
     }
@@ -149,10 +161,12 @@ final class RunStore {
     /// cURL requestu do schránky; chyba přípravy = toast.
     func copyCurl(_ projectID: String, _ rel: String, _ draft: Request, mask: Bool) async {
         do {
-            let par = try await prepare(projectID, rel, draft)
+            let par = try await prepare(projectID, rel, draft, exportOnly: true)
             copyText(
                 Export.curl(par.request, options: par.options, multiline: true, mask: mask, secrets: par.secrets))
             toasts.show(t(mask ? "curl.copiedMasked" : "curl.copied"))
+        } catch let error as CoreError where error.code == .canceled {
+            return  // odmítnuto uživatelem
         } catch {
             toasts.show(errorText(error), isError: true)
         }

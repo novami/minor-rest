@@ -11,9 +11,9 @@ actor ProjectRegistry {
 
     /// Otevře projekt; už otevřený (stejné ID) vrátí beze změny.
     @discardableResult
-    func open(_ root: URL) throws -> Project {
+    func open(_ root: URL, claimLegacy: Bool = false) throws -> Project {
         let project = try Project.open(root.standardizedFileURL, trash: trash)
-        project.migrateSecrets()
+        project.migrateSecrets(claimLegacy: claimLegacy)
         return add(project)
     }
 

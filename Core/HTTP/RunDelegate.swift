@@ -60,6 +60,9 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
         var metrics = RunOutcome()
         /// Leaf certifikát podle hostu (subjekt, vydavatel, expirace).
         var certs: [String: TLSInfo] = [:]
+        /// Čekání na potvrzení redirectu (nepočítá se do časového limitu).
+        var waited = Duration.zero
+        var waitingSince: ContinuousClock.Instant?
     }
 
     private let state: Mutex<State>
@@ -70,11 +73,14 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
 
     private let sensitiveNames: Set<String>
     private let protocolClasses: [AnyClass]
+    private let confirmBodyRedirect: HTTPEngine.RedirectConfirm?
 
     init(
         options: HTTPEngine.Options, payload: Payload, jar: CookieJar? = nil, userCookie: String? = nil,
-        sensitiveNames: [String] = [], protocolClasses: [AnyClass] = []
+        sensitiveNames: [String] = [], protocolClasses: [AnyClass] = [],
+        confirmBodyRedirect: HTTPEngine.RedirectConfirm? = nil
     ) {
+        self.confirmBodyRedirect = confirmBodyRedirect
         self.protocolClasses = protocolClasses
         self.sensitiveNames = RedirectPolicy.sensitiveNames(sensitiveNames)
         self.options = options
@@ -93,7 +99,10 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
             cfg.httpShouldSetCookies = false
             cfg.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
             // Celkový limit hlídá engine; tohle je jen limit nečinnosti.
-            cfg.timeoutIntervalForRequest = options.timeoutMs > 0 ? Double(options.timeoutMs) / 1000 + 5 : 7 * 86400
+            // S dialogem redirectu by limit nečinnosti vypršel během čekání na uživatele.
+            cfg.timeoutIntervalForRequest =
+                options.timeoutMs > 0 && confirmBodyRedirect == nil
+                ? Double(options.timeoutMs) / 1000 + 5 : 7 * 86400
             cfg.timeoutIntervalForResource = 7 * 86400
             if let par = options.proxy.dictionary { cfg.connectionProxyDictionary = par }
             let session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
@@ -119,6 +128,11 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
         task?.cancel()
     }
 
+    /// Celkový čas strávený čekáním na uživatele, včetně právě probíhajícího.
+    var waited: Duration {
+        state.withLock { str in str.waited + (str.waitingSince.map { $0.duration(to: .now) } ?? .zero) }
+    }
+
     func urlSession(
         _ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
@@ -131,7 +145,8 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
             state.withLock { $0.certs[space.host.lowercased()] = info }
         }
         if space.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-            !options.verifyTLS, let trust = space.serverTrust {
+            !options.verifyTLS, options.insecureHosts?.contains(space.host.lowercased()) ?? true,
+            let trust = space.serverTrust {
             completionHandler(.useCredential, URLCredential(trust: trust))
         } else {
             completionHandler(.performDefaultHandling, nil)
@@ -167,11 +182,8 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
             status: response.statusCode, method: prev?.httpMethod ?? "",
             url: prev?.url?.absoluteString ?? "",
             location: response.value(forHTTPHeaderField: "Location") ?? request.url?.absoluteString ?? "")
-        let count = state.withLock { str in
-            str.redirects.append(hop)
-            return str.redirects.count
-        }
-        if count > options.maxRedirects {
+        if state.withLock({ $0.redirects.count }) >= options.maxRedirects {
+            state.withLock { $0.redirects.append(hop) }
             cancel(CoreError(.redirectLimit, String(options.maxRedirects)))
             return completionHandler(nil)
         }
@@ -182,7 +194,25 @@ nonisolated final class RunDelegate: NSObject, URLSessionDataDelegate, @unchecke
                 HTTPEngine.cookieHeader(trusted ? userCookie : nil, jar.header(for: urlVal)),
                 forHTTPHeaderField: "Cookie")
         }
-        completionHandler(next)
+        // 307/308 (a zachovaná metoda) pošlou tělo znovu: na jinou adresu jen se souhlasem.
+        let method = next.httpMethod ?? ""
+        let resends = [307, 308].contains(response.statusCode) || ![HTTPMethod.get, HTTPMethod.head].contains(method)
+        guard !trusted, resends, !payload.isEmpty, let target = next.url else {
+            state.withLock { $0.redirects.append(hop) }
+            return completionHandler(next)
+        }
+        // Bez potvrzení se vrátí samotná odpověď 3xx.
+        guard let confirm = confirmBodyRedirect else { return completionHandler(nil) }
+        state.withLock { $0.waitingSince = .now }
+        Task { [next] in
+            let allowed = await confirm(target)
+            state.withLock { str in
+                str.waited += str.waitingSince.map { $0.duration(to: .now) } ?? .zero
+                str.waitingSince = nil
+                if allowed { str.redirects.append(hop) }
+            }
+            completionHandler(allowed ? next : nil)
+        }
     }
 
     func urlSession(

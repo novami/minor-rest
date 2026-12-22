@@ -138,6 +138,8 @@ nonisolated extension HTTPEngine {
         /// 0 = bez limitu
         var timeoutMs = 30_000
         var verifyTLS = true
+        /// Při `verifyTLS == false` jen tyto hosty (vypnutí z YAML projektu), nil = všechny (volba uživatele).
+        var insecureHosts: Set<String>?
         var userAgent = ""
         var maxBodyBytes: Int64 = 100 << 20
         /// Použít cookie jar předaný do `send` (posílat i ukládat cookies).
