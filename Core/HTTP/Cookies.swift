@@ -82,7 +82,7 @@ nonisolated final class CookieJar: Sendable {
         guard let data else { return }
         do {
             try FileIO.createDirectory(file.deletingLastPathComponent(), intermediate: true)
-            try FileIO.writeAtomic(data, to: file)
+            try FileIO.writeAtomic(data, to: file, permissions: 0o600)
         } catch {
             state.withLock { $0.changed = true }
             throw error
@@ -123,12 +123,18 @@ nonisolated enum SetCookie {
         }
     }
 
+    /// `Domain=com` by cookie poslal všem webům pod touto doménou.
+    private static func isTopLevel(_ domain: String, host: String) -> Bool {
+        let name = domain.drop { $0 == "." }.lowercased()
+        return name != host && !name.contains(".")
+    }
+
     /// Cookies z hlaviček odpovědi na `url`; `Domain` mimo host se zahodí.
     static func parse(_ lines: [String], for url: URL) -> [Cookie] {
         guard let host = url.host(percentEncoded: false)?.lowercased() else { return [] }
         let fn = ISO8601DateFormatter()
         return lines.flatMap { HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": $0], for: url) }
-            .filter { CookieJar.domainMatch(host, $0.domain) }
+            .filter { CookieJar.domainMatch(host, $0.domain) && !isTopLevel($0.domain, host: host) }
             .map { cur in
                 Cookie(
                     name: cur.name, value: cur.value, domain: cur.domain, path: cur.path,

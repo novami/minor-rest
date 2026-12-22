@@ -215,7 +215,8 @@ nonisolated extension Project {
             do { try trash(target) } catch { throw CoreError(.trashFailed, error.localizedDescription) }
             let inUse = ids.isEmpty ? [] : Set(requestIDs(in: root))
             for id in ids where !inUse.contains(id) {
-                let dir = root.appending(path: ProjectFormat.responsesDir).appending(path: id)
+                let dir = root.appending(path: ProjectFormat.responsesDir)
+                    .appending(path: Responses.safeName(id))
                 guard FileIO.exists(dir) else { continue }
                 do { try trash(dir) } catch { throw CoreError(.trashFailed, error.localizedDescription) }
             }
@@ -325,9 +326,7 @@ nonisolated extension Project {
 
     private func requestIDs(in url: URL) -> [String] {
         requestFiles(in: url).compactMap { file in
-            guard let res = try? FileIO.readYAML(Request.self, from: file), !res.id.isEmpty,
-                !res.id.contains(where: { "/\\.".contains($0) })
-            else { return nil }
+            guard let res = try? FileIO.readYAML(Request.self, from: file), !res.id.isEmpty else { return nil }
             return res.id
         }
     }

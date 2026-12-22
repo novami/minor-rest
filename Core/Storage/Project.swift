@@ -68,6 +68,13 @@ nonisolated final class Project: @unchecked Sendable {
         return cfg.flatMap { $0.id.isEmpty ? nil : $0.id }
     }
 
+    /// ID z YAML (i cizího projektu) se skládá do cesty jaru a účtu Keychainu: nesmí opustit adresář
+    /// ani zasáhnout do jiného jmenného prostoru tajemství.
+    static func isSafeID(_ id: String) -> Bool {
+        !id.contains("/") && !id.contains("\\") && !id.contains("..")
+            && !["global", "oauth", "req", "folder", "proj"].contains(id.lowercased())
+    }
+
     static func open(_ root: URL, trash: @escaping Trash = systemTrash) throws -> Project {
         let cfg: ProjectConfig
         do {
@@ -76,6 +83,7 @@ nonisolated final class Project: @unchecked Sendable {
             throw CoreError(.projectInvalid, elem.detail)
         }
         if cfg.id.isEmpty { throw CoreError(.projectInvalid, "missing id") }
+        if !isSafeID(cfg.id) { throw CoreError(.projectInvalid, "invalid id") }
         let project = Project(root: root, config: cfg, trash: trash)
         project.cfg = (try? cfg.fillingSecrets(project.secrets)) ?? cfg
         return project

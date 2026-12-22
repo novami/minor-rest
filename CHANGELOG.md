@@ -4,6 +4,12 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Security
+- A project with a crafted ID can no longer write its cookie file outside the app folder or point at other secrets in the Keychain.
+- Copy as cURL quotes an unusual HTTP method, so pasting it into a terminal cannot run another command.
+- Cookies set for a whole top-level domain are ignored.
+- The cookie file is readable only by your user account.
+
 ### Fixed
 - The main window stays maximized after the app restarts.
 
