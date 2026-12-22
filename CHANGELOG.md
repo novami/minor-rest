@@ -4,6 +4,9 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Fixed
+- The main window stays maximized after the app restarts.
+
 ## [0.7.0] - 2026-12-21
 
 ### Changed

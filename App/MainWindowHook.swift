@@ -32,10 +32,37 @@ struct MainWindowHook: NSViewRepresentable {
             }
             wrd.isDocumentEdited = edited
             attach?(wrd)
+            guard !restored else { return }
+            restored = true
+            WindowState.restore(wrd)
+            WindowState.observe(wrd)
         }
+
+        private var restored = false
 
         @objc private func closeClicked(_ sender: Any?) {
             NSApp.terminate(sender)
+        }
+    }
+}
+
+/// Pamatuje si, jestli bylo hlavní okno maximalizované (SwiftUI po restartu po aktualizaci obnoví jen rámec).
+@MainActor
+enum WindowState {
+    private static let key = "mainWindowZoomed"
+
+    static func restore(_ wrd: NSWindow) {
+        guard UserDefaults.standard.bool(forKey: key) else { return }
+        DispatchQueue.main.async { if !wrd.isZoomed { wrd.zoom(nil) } }
+    }
+
+    static func observe(_ wrd: NSWindow) {
+        for name in [NSWindow.didResizeNotification, NSWindow.didMoveNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: wrd, queue: .main) { [weak wrd] _ in
+                MainActor.assumeIsolated {
+                    if let wrd { UserDefaults.standard.set(wrd.isZoomed, forKey: key) }
+                }
+            }
         }
     }
 }
