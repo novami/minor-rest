@@ -8,6 +8,13 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Passwords and tokens saved for a request or folder belong to its project, so another project that copies their ID cannot read them. Secrets of projects already on your list are carried over.
 - When a project's settings turn off certificate verification, the app asks before sending to that host for the first time.
 - A redirect to another address that would send the request body there again asks first. If you cancel, the redirect response is shown.
+- Secret variables from an imported Postman collection are stored in the Keychain instead of the project files.
+
+### Fixed
+- Pasting a cURL command with `-m inf` or a similar value no longer crashes the app, and an OpenAPI file with a broken `$ref` no longer does either.
+- cURL import keeps the data of `-G` when the address already has a query, no longer takes the value of options such as `--retry-delay` for the address, and reads emoji and Windows line breaks correctly.
+- Importing a JSON specification with escaped emoji no longer fails.
+- A failed import into an existing project leaves no unfinished folder behind.
 
 ## [0.7.1] - 2026-12-22
 

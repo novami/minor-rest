@@ -57,7 +57,7 @@ nonisolated enum YAMLWriter {
     private static func writeMap(_ entries: [YEntry], indent: Int, firstInline: Bool = false, into out: inout String) {
         for (i, elem) in entries.enumerated() {
             if !(firstInline && i == 0) { out += String(repeating: " ", count: indent) }
-            out += elem.key + ":"
+            out += key(elem.key) + ":"
             writeValue(elem.value, indent: indent, into: &out)
         }
     }
@@ -102,6 +102,11 @@ nonisolated enum YAMLWriter {
         case .seq: return "[]"
         case .string(let str): return string(str, indent: indent)
         }
+    }
+
+    /// Klíče map mohou být cizí data (ID projektu ve `workspace.yaml`): nikdy víc řádků, jinak stejně jako hodnota.
+    private static func key(_ str: String) -> String {
+        str.contains("\n") ? doubleQuoted(str) : string(str, indent: 0)
     }
 
     static func string(_ str: String, indent: Int) -> String {

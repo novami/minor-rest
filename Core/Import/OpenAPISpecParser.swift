@@ -173,7 +173,7 @@ nonisolated struct SpecParser {
                 .replacingOccurrences(of: "~1", with: "/").replacingOccurrences(of: "~0", with: "~")
             if cur.isSequence {
                 let items = cur.items
-                guard let i = Int(key), i < items.count else { return nil }
+                guard let i = Int(key), items.indices.contains(i) else { return nil }
                 cur = items[i]
             } else {
                 cur = cur[key]

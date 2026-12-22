@@ -52,7 +52,9 @@ final class TreeStore {
             query = ""
         }
         projectID = id
-        guard !id.isEmpty, let project = try? await projects.project(id) else {
+        let found = id.isEmpty ? nil : try? await projects.project(id)
+        guard id == projectID else { return }  // mezitím se přepnul projekt, jeho strom sem nepatří
+        guard let project = found else {
             root = nil
             version += 1
             await onLoaded?(id, nil)
