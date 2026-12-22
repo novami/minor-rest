@@ -8150,13 +8150,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hlavní okno zůstane po restartu maximalizované.\nCizí projekt se nedostane k cookies ani tokenům mimo své vlastní.\nKopírování jako cURL bezpečně uzavře neobvyklou metodu do uvozovek.\nPřihlašovací tokeny OAuth 2.0 je potřeba jednou získat znovu."
+            "value": "Hesla a tokeny uložené u requestu nebo složky patří jen svému projektu.\nPřed odesláním bez ověření certifikátu, přesměrováním těla na jinou adresu a prvním použitím globálních tajemství se aplikace zeptá.\nImport z cURL, OpenAPI a Postmanu si poradí s chybnými i velkými soubory.\nZrušit odeslání lze i při čekání na token OAuth 2.0.\nProjekt nezmizí ze seznamu, když se nepovede přesun jeho složky."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The main window stays maximized after a restart.\nAnother project cannot reach cookies or tokens that are not its own.\nCopy as cURL safely quotes an unusual method.\nOAuth 2.0 tokens have to be obtained once again."
+            "value": "Passwords and tokens saved for a request or folder belong only to its project.\nThe app asks before sending without certificate verification, redirecting a body to another address and first using global secrets.\nImport from cURL, OpenAPI and Postman handles broken and large files.\nSending can also be cancelled while waiting for an OAuth 2.0 token.\nA project no longer disappears from the list when moving its folder fails."
           }
         }
       }
