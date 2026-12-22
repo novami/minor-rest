@@ -76,7 +76,7 @@ nonisolated enum AuthApply {
         _ resVal: Resolver
     ) async throws -> (query: KeyValue?, secrets: [String]) {
         let (client, options) = (context.client, context.options)
-        let par = try OAuthParams(arg) { try resVal.resolve($0).value }
+        let par = try OAuthParams(arg, projectID: context.projectID) { try resVal.resolve($0).value }
         guard !par.tokenURL.isEmpty else { return (nil, []) }
         let inHeader = par.tokenPlacement == "header"
         if inHeader {
@@ -98,4 +98,5 @@ nonisolated enum AuthApply {
 nonisolated struct OAuthContext {
     let client: OAuthClient
     let options: HTTPEngine.Options
+    let projectID: String
 }
