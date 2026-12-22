@@ -44,7 +44,13 @@ nonisolated enum Export {
         let hasBody = hasBody(par.body)
 
         var head = ["curl"]
-        if method == "HEAD" { head.append("--head") } else if method != "GET" || hasBody { head.append("-X " + method) }
+        // Metoda z YAML může být cokoli, bez uvozovek jen obyčejné slovo (jinak injekce do shellu).
+        let plain = method.allSatisfy { ($0.isASCII && $0.isLetter) || $0 == "-" }
+        if method == "HEAD" {
+            head.append("--head")
+        } else if method != "GET" || hasBody {
+            head.append("-X " + (plain ? method : quote(method)))
+        }
         head.append(quote(map.text(par.url)))
         parts.append(head.joined(separator: " "))
 

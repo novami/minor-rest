@@ -78,7 +78,8 @@ nonisolated enum Prepare {
         let applied: (query: KeyValue?, secrets: [String])
         if auth.auth.type == AuthType.oauth2, let client = input.oauth {
             applied = try await AuthApply.applyOAuth(
-                auth.auth.oauth2 ?? OAuth2Auth(), context: OAuthContext(client: client, options: options),
+                auth.auth.oauth2 ?? OAuth2Auth(),
+                context: OAuthContext(client: client, options: options, projectID: input.project.id),
                 headers: &headers, queryNames: queryNames, resVal)
         } else {
             applied = try AuthApply.apply(auth.auth, headers: &headers, queryNames: queryNames, resVal)
@@ -118,7 +119,7 @@ nonisolated enum Prepare {
     /// Vyhodnocená pole OAuth2 pro panel tokenu (stejné proměnné jako při odeslání).
     static func oauthParams(_ arg: OAuth2Auth, _ input: PrepareInput) throws -> OAuthParams {
         let resVal = Resolver(scopes: scopes(input))
-        return try OAuthParams(arg) { try resVal.resolve($0).value }
+        return try OAuthParams(arg, projectID: input.project.id) { try resVal.resolve($0).value }
     }
 
     static func scopes(_ i: PrepareInput) -> [VarScope] {

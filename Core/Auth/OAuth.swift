@@ -5,6 +5,8 @@ import Foundation
 nonisolated struct OAuthParams: Sendable, Equatable {
     static let clientCredentials = "client_credentials", password = "password", authorizationCode = "authorization_code"
 
+    /// Token patří projektu: cizí projekt se stejným klientem cizí token nedostane.
+    var projectID: String
     var grantType: String
     var authURL: String
     var tokenURL: String
@@ -22,7 +24,8 @@ nonisolated struct OAuthParams: Sendable, Equatable {
     var headerPrefix: String
     var autoRefresh: Bool
 
-    init(_ arg: OAuth2Auth, resolve: (String) throws -> String) rethrows {
+    init(_ arg: OAuth2Auth, projectID: String, resolve: (String) throws -> String) rethrows {
+        self.projectID = projectID
         func r(_ str: String) throws -> String { try resolve(str).trimmingCharacters(in: .whitespaces) }
         let grp = arg.grantType.trimmingCharacters(in: .whitespaces)
         grantType = grp.isEmpty ? Self.clientCredentials : grp
@@ -42,9 +45,9 @@ nonisolated struct OAuthParams: Sendable, Equatable {
         autoRefresh = arg.autoRefresh
     }
 
-    /// Klíč cache tokenu: `sha256(tokenUrl|clientId|scope|grantType|username)[:16]` (hex).
+    /// Klíč cache tokenu: `sha256(projectId|tokenUrl|clientId|scope|grantType|username)[:16]` (hex).
     var cacheKey: String {
-        let str = [tokenURL, clientID, scope, grantType, username].joined(separator: "|")
+        let str = [projectID, tokenURL, clientID, scope, grantType, username].joined(separator: "|")
         return SHA256.hash(data: Data(str.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 }
