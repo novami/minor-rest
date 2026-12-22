@@ -40,7 +40,7 @@ struct FolderSecretsTests {
         var request = try project.loadRequest(node.rel)
         request.vars = [Var(name: "pw", value: "s3cret", secret: true)]
         try project.saveRequest(node.rel, request)
-        let account = "req/\(request.id)/var.pw"
+        let account = "\(project.config.id)/req/\(request.id)/var.pw"
         #expect(try store.get(account: account) == "s3cret")
 
         request.vars = []

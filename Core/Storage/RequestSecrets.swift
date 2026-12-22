@@ -1,7 +1,8 @@
 import Foundation
 
 /// Citlivé hodnoty requestů (hesla, tokeny, API klíče, Authorization/Cookie) žijí v Keychainu.
-/// V YAML zůstává jen `{{keychain}}`; účet = `<vlastník>/<pole>`, vlastník `req/<id>`, `folder/<id>` nebo `proj/<id>`.
+/// V YAML zůstává jen `{{keychain}}`; účet = `<vlastník>/<pole>`, vlastník `<projectId>/req/<id>`,
+/// `<projectId>/folder/<id>` nebo `proj/<id>`.
 /// Tajné proměnné mají pole `var.<název>`.
 nonisolated enum RequestSecrets {
     static let marker = "{{keychain}}"
@@ -65,6 +66,22 @@ nonisolated enum RequestSecrets {
         }
     }
 
+    /// Účet requestu a složky patří projektu: cizí projekt se stejným ID requestu cizí tajemství nedostane.
+    static func owner(_ projectID: String, _ kind: String, _ id: String) -> String { "\(projectID)/\(kind)/\(id)" }
+
+    /// Zkopíruje hodnoty ze starých účtů (bez ID projektu) do chybějících nových; staré nechá.
+    static func claim(
+        _ move: (from: String, to: String), auth: inout Auth, headers: inout [KeyValue], vars: inout [Var],
+        secrets: SecretStore
+    ) throws {
+        try visit(&auth, &headers, &vars) { slot, value in
+            guard value == marker, try secrets.get(account: "\(move.to)/\(slot)") == nil,
+                let old = try secrets.get(account: "\(move.from)/\(slot)")
+            else { return }
+            try secrets.set(account: "\(move.to)/\(slot)", value: old)
+        }
+    }
+
     /// Smaže položky tajných proměnných, které v `new` nejsou.
     static func deleteRemovedVars(owner: String, old: [Var], new: [Var], secrets: SecretStore) throws {
         let keep = Set(new.filter(\.secret).map(\.name))
@@ -93,18 +110,28 @@ nonisolated enum RequestSecrets {
 
 nonisolated extension Request {
     /// Kopie s literály nahrazenými značkou; hodnoty zapíše do Keychainu.
-    func storingSecrets(_ secrets: SecretStore) throws -> Request {
+    func storingSecrets(_ secrets: SecretStore, projectID: String) throws -> Request {
         var res = self
         try RequestSecrets.store(
-            owner: "req/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+            owner: RequestSecrets.owner(projectID, "req", id), auth: &res.auth, headers: &res.headers,
+            vars: &res.vars, secrets: secrets)
         return res
     }
 
-    func fillingSecrets(_ secrets: SecretStore) throws -> Request {
+    func fillingSecrets(_ secrets: SecretStore, projectID: String) throws -> Request {
         var res = self
         try RequestSecrets.fill(
-            owner: "req/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+            owner: RequestSecrets.owner(projectID, "req", id), auth: &res.auth, headers: &res.headers,
+            vars: &res.vars, secrets: secrets)
         return res
+    }
+
+    /// Zkopíruje tajemství ze starého účtu bez ID projektu.
+    func claimingLegacySecrets(_ secrets: SecretStore, projectID: String) throws {
+        var probe = self
+        try RequestSecrets.claim(
+            ("req/\(id)", RequestSecrets.owner(projectID, "req", id)), auth: &probe.auth,
+            headers: &probe.headers, vars: &probe.vars, secrets: secrets)
     }
 }
 
@@ -126,7 +153,7 @@ nonisolated extension ProjectConfig {
 
 nonisolated extension FolderConfig {
     /// Složka dostane `id` až ve chvíli, kdy má co uložit do Keychainu.
-    func storingSecrets(_ secrets: SecretStore) throws -> FolderConfig {
+    func storingSecrets(_ secrets: SecretStore, projectID: String) throws -> FolderConfig {
         var res = self
         if res.id.isEmpty {
             var needed = false
@@ -138,15 +165,25 @@ nonisolated extension FolderConfig {
             res.id = ULID.make()
         }
         try RequestSecrets.store(
-            owner: "folder/\(res.id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+            owner: RequestSecrets.owner(projectID, "folder", res.id), auth: &res.auth, headers: &res.headers,
+            vars: &res.vars, secrets: secrets)
         return res
     }
 
-    func fillingSecrets(_ secrets: SecretStore) throws -> FolderConfig {
+    func fillingSecrets(_ secrets: SecretStore, projectID: String) throws -> FolderConfig {
         guard !id.isEmpty else { return self }
         var res = self
         try RequestSecrets.fill(
-            owner: "folder/\(id)", auth: &res.auth, headers: &res.headers, vars: &res.vars, secrets: secrets)
+            owner: RequestSecrets.owner(projectID, "folder", id), auth: &res.auth, headers: &res.headers,
+            vars: &res.vars, secrets: secrets)
         return res
+    }
+
+    func claimingLegacySecrets(_ secrets: SecretStore, projectID: String) throws {
+        guard !id.isEmpty else { return }
+        var probe = self
+        try RequestSecrets.claim(
+            ("folder/\(id)", RequestSecrets.owner(projectID, "folder", id)), auth: &probe.auth,
+            headers: &probe.headers, vars: &probe.vars, secrets: secrets)
     }
 }

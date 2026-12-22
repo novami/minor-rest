@@ -37,7 +37,9 @@ nonisolated extension Project {
     // MARK: - Requesty a konfigurace složek
 
     func loadRequest(_ rel: String) throws -> Request {
-        try locked { try FileIO.readYAML(Request.self, from: try requestURL(rel)).fillingSecrets(secrets) }
+        try locked {
+            try FileIO.readYAML(Request.self, from: try requestURL(rel)).fillingSecrets(secrets, projectID: cfg.id)
+        }
     }
 
     /// Uloží obsah requestu; ID, název a pořadí zůstanou z disku (identitu drží strom).
@@ -56,28 +58,29 @@ nonisolated extension Project {
                 oldVars = current.vars
                 oldHeaders = current.headers
             }
-            let stored = try res.storingSecrets(secrets)
+            let stored = try res.storingSecrets(secrets, projectID: cfg.id)
+            let owner = RequestSecrets.owner(cfg.id, "req", res.id)
             try RequestSecrets.deleteRemovedHeaders(
-                owner: "req/\(res.id)", old: oldHeaders, new: stored.headers, secrets: secrets)
-            try RequestSecrets.deleteRemovedVars(
-                owner: "req/\(res.id)", old: oldVars, new: stored.vars, secrets: secrets)
+                owner: owner, old: oldHeaders, new: stored.headers, secrets: secrets)
+            try RequestSecrets.deleteRemovedVars(owner: owner, old: oldVars, new: stored.vars, secrets: secrets)
             try FileIO.writeYAML(stored, to: file)
         }
     }
 
     /// Jednorázově přesune literály tajných hodnot ze všech requestů projektu do Keychainu.
-    func migrateSecrets() {
+    /// `claimLegacy` jen u projektů známých před navázáním účtů na ID projektu (`ProjectsStore`).
+    func migrateSecrets(claimLegacy: Bool = false) {
         locked {
             for file in requestFiles(in: root) {
-                guard let res = try? FileIO.readYAML(Request.self, from: file), !res.id.isEmpty,
-                    let stored = try? res.storingSecrets(secrets), stored != res
-                else { continue }
+                guard let res = try? FileIO.readYAML(Request.self, from: file), !res.id.isEmpty else { continue }
+                if claimLegacy { try? res.claimingLegacySecrets(secrets, projectID: cfg.id) }
+                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id), stored != res else { continue }
                 try? FileIO.writeYAML(stored, to: file)
             }
             for file in folderFiles(in: root) {
-                guard let res = try? FileIO.readYAML(FolderConfig.self, from: file),
-                    let stored = try? res.storingSecrets(secrets), stored != res
-                else { continue }
+                guard let res = try? FileIO.readYAML(FolderConfig.self, from: file) else { continue }
+                if claimLegacy { try? res.claimingLegacySecrets(secrets, projectID: cfg.id) }
+                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id), stored != res else { continue }
                 try? FileIO.writeYAML(stored, to: file)
             }
             if let cur = try? FileIO.readYAML(
@@ -90,7 +93,8 @@ nonisolated extension Project {
 
     func loadFolderConfig(_ rel: String) throws -> FolderConfig {
         try locked {
-            try FileIO.readYAML(FolderConfig.self, from: try folderFile(rel)).fillingSecrets(secrets)
+            try FileIO.readYAML(FolderConfig.self, from: try folderFile(rel))
+                .fillingSecrets(secrets, projectID: cfg.id)
         }
     }
 
@@ -102,12 +106,12 @@ nonisolated extension Project {
             let old = try? FileIO.readYAML(FolderConfig.self, from: file)
             var config = config
             if config.id.isEmpty { config.id = old?.id ?? "" }
-            let stored = try config.storingSecrets(secrets)
+            let stored = try config.storingSecrets(secrets, projectID: cfg.id)
             if let old, !old.id.isEmpty {
+                let owner = RequestSecrets.owner(cfg.id, "folder", old.id)
                 try RequestSecrets.deleteRemovedHeaders(
-                    owner: "folder/\(old.id)", old: old.headers, new: stored.headers, secrets: secrets)
-                try RequestSecrets.deleteRemovedVars(
-                    owner: "folder/\(old.id)", old: old.vars, new: stored.vars, secrets: secrets)
+                    owner: owner, old: old.headers, new: stored.headers, secrets: secrets)
+                try RequestSecrets.deleteRemovedVars(owner: owner, old: old.vars, new: stored.vars, secrets: secrets)
             }
             try FileIO.writeYAML(stored, to: file)
         }
@@ -191,10 +195,10 @@ nonisolated extension Project {
             let src = try url(rel)
             let dst = try url(newRel)
             if kind == .request {
-                var res = try FileIO.readYAML(Request.self, from: src).fillingSecrets(secrets)
+                var res = try FileIO.readYAML(Request.self, from: src).fillingSecrets(secrets, projectID: cfg.id)
                 res.id = ULID.make()
                 res.name = name
-                try FileIO.writeYAML(res.storingSecrets(secrets), to: dst)
+                try FileIO.writeYAML(res.storingSecrets(secrets, projectID: cfg.id), to: dst)
             } else {
                 try copyFolder(src, to: dst, name: name)
             }
@@ -295,21 +299,22 @@ nonisolated extension Project {
     private func copyFolder(_ src: URL, to dst: URL, name: String) throws {
         do { try FileIO.fm.copyItem(at: src, to: dst) } catch { throw FileIO.error(error) }
         let cfgFile = dst.appending(path: ProjectFormat.folderFile)
-        var cfg: FolderConfig = try FileIO.readYAML(from: cfgFile)
-        cfg.name = name
-        try FileIO.writeYAML(cfg, to: cfgFile)
+        var folder: FolderConfig = try FileIO.readYAML(from: cfgFile)
+        folder.name = name
+        try FileIO.writeYAML(folder, to: cfgFile)
         for file in folderFiles(in: dst) {
             guard let raw = try? FileIO.readYAML(FolderConfig.self, from: file), !raw.id.isEmpty,
-                var res = try? raw.fillingSecrets(secrets)
+                var res = try? raw.fillingSecrets(secrets, projectID: cfg.id)
             else { continue }
             res.id = ULID.make()
-            try FileIO.writeYAML(res.storingSecrets(secrets), to: file)
+            try FileIO.writeYAML(res.storingSecrets(secrets, projectID: cfg.id), to: file)
         }
         for file in requestFiles(in: dst) {
             // poškozený nech být
-            guard var res = try? FileIO.readYAML(Request.self, from: file).fillingSecrets(secrets) else { continue }
+            guard var res = try? FileIO.readYAML(Request.self, from: file).fillingSecrets(secrets, projectID: cfg.id)
+            else { continue }
             res.id = ULID.make()
-            try FileIO.writeYAML(res.storingSecrets(secrets), to: file)
+            try FileIO.writeYAML(res.storingSecrets(secrets, projectID: cfg.id), to: file)
         }
     }
 

@@ -21,12 +21,16 @@ nonisolated struct PrepareInput: Sendable {
     var userAgent: String
     /// OAuth2 klient; bez něj se OAuth2 auth nepřidá.
     var oauth: OAuthClient?
+    /// Potvrzení vypnutého ověření TLS pro host; bez něj zůstane ověření z YAML projektu zapnuté.
+    var allowInsecure: (@Sendable (String) async -> Bool)?
+    /// Request se jen exportuje (cURL): na cílový host se nic neposílá, potvrzuje se jen token endpoint.
+    var exportOnly = false
 
     init(
         request: Request, project: ProjectConfig = ProjectConfig(), folders: [PrepareFolder] = [],
         runtime: [Var] = [], environment: [Var] = [], globals: [Var] = [],
         defaults: HTTPSettings = .builtin, baseDir: String = "", userAgent: String = "",
-        oauth: OAuthClient? = nil
+        oauth: OAuthClient? = nil, allowInsecure: (@Sendable (String) async -> Bool)? = nil
     ) {
         self.request = request
         self.project = project
@@ -38,6 +42,7 @@ nonisolated struct PrepareInput: Sendable {
         self.baseDir = baseDir
         self.userAgent = userAgent
         self.oauth = oauth
+        self.allowInsecure = allowInsecure
     }
 }
 
@@ -74,11 +79,17 @@ nonisolated enum Prepare {
         let auth = AuthApply.effective(req.auth, folders: input.folders, project: input.project.auth)
         let queryNames = Set(try req.params.query.filter(\.enabled).map { try resVal.resolve($0.name).value })
         let str = req.settings.over(input.project.settings).over(input.defaults)
-        let options = HTTPEngine.Options(str, userAgent: input.userAgent)
+        var options = HTTPEngine.Options(str, userAgent: input.userAgent)
+        // Potvrdit dřív, než OAuth pošle tajemství na token endpoint.
+        let oauth2 = auth.auth.type == AuthType.oauth2 && input.oauth != nil ? auth.auth.oauth2 ?? OAuth2Auth() : nil
+        let tokenURL = try oauth2.map {
+            try OAuthParams($0, projectID: input.project.id) { try resVal.resolve($0).value }.tokenURL
+        }
+        try await restrictInsecure(&options, input, urls: [input.exportOnly ? nil : url, tokenURL].compactMap(\.self))
         let applied: (query: KeyValue?, secrets: [String])
-        if auth.auth.type == AuthType.oauth2, let client = input.oauth {
+        if let oauth2, let client = input.oauth {
             applied = try await AuthApply.applyOAuth(
-                auth.auth.oauth2 ?? OAuth2Auth(),
+                oauth2,
                 context: OAuthContext(client: client, options: options, projectID: input.project.id),
                 headers: &headers, queryNames: queryNames, resVal)
         } else {
@@ -99,6 +110,26 @@ nonisolated enum Prepare {
         return Prepared(
             request: request, options: options, unresolved: resVal.unresolved, authSource: auth.source,
             secrets: secrets)
+    }
+
+    /// Ověření TLS vypnuté YAML projektu (ne uživatelem v Nastavení) platí jen pro potvrzené hosty.
+    /// Odmítnutí = `CANCELED`.
+    static func restrictInsecure(_ options: inout HTTPEngine.Options, _ input: PrepareInput, urls: [String])
+        async throws {
+        guard !options.verifyTLS, input.defaults.verifyTLS != false else { return }
+        guard let allow = input.allowInsecure else {
+            options.verifyTLS = true
+            return
+        }
+        var approved: Set<String> = []
+        for text in urls {
+            guard let url = URL(string: text), url.scheme?.lowercased() != "http",
+                let host = url.host()?.lowercased(), !approved.contains(host)
+            else { continue }
+            guard await allow(host) else { throw CoreError(.canceled) }
+            approved.insert(host)
+        }
+        options.insecureHosts = approved
     }
 
     /// Platné proměnné pro UI (zvýraznění, hover, „oko“). Tajné proměnné bez načtené hodnoty

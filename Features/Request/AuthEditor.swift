@@ -354,8 +354,10 @@ private struct OAuthPanel: View {
         Task {
             defer { busy = false }
             do {
-                let (par, opt) = try await model.runs.oauthParams(auth, projectID: projectID, rel: rel)
+                let (par, opt) = try await model.runs.oauthParams(auth, projectID: projectID, rel: rel, sending: true)
                 try await action(par, opt, model.runs.oauth)
+            } catch let error as CoreError where error.code == .canceled {
+                // odmítnuto uživatelem
             } catch {
                 self.error = errorText(error)
             }
