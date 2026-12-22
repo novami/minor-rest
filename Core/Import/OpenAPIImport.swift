@@ -121,7 +121,17 @@ nonisolated enum OpenAPIImport {
         -> ImportResult {
         let title = spec.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let node = try project.createFolder(parent: "", name: title.isEmpty ? "API" : title)
-        var fc = try project.loadFolderConfig(node.rel)
+        do {
+            return try fill(folder: node.rel, of: project, spec, options)
+        } catch {
+            try? project.delete(node.rel)  // nedokončený import nezůstane ve stromu
+            throw error
+        }
+    }
+
+    private static func fill(folder rel: String, of project: Project, _ spec: APISpec, _ options: ImportOptions) throws
+        -> ImportResult {
+        var fc = try project.loadFolderConfig(rel)
         if let str = spec.servers.first {
             merge(&fc.vars, [Var(name: "baseUrl", value: trimSlash(str.url))])
         } else if !spec.postman {
@@ -130,14 +140,14 @@ nonisolated enum OpenAPIImport {
         merge(&fc.vars, names: spec.variables)
         merge(&fc.vars, spec.varValues)
         fc.auth = spec.auth ?? fc.auth
-        try project.saveFolderConfig(node.rel, fc)
-        let num = try populate(project, parent: node.rel, spec, options)
+        try project.saveFolderConfig(rel, fc)
+        let num = try populate(project, parent: rel, spec, options)
         return ImportResult(project: project.info, environmentID: nil, requestCount: num)
     }
 
     // MARK: - Interní
 
-    private static let secretVars: Set<String> = ["password", "token", "apiKey", "clientSecret"]
+    static let secretVars: Set<String> = ["password", "token", "apiKey", "clientSecret"]
 
     private static func trimSlash(_ url: String) -> String { url.hasSuffix("/") ? String(url.dropLast()) : url }
 

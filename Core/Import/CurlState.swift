@@ -53,10 +53,16 @@ nonisolated struct CurlState {
         case "-k", "--insecure": insecure = true
         case "-I", "--head": head = true
         case "-G", "--get": get = true
-        case "-m", "--max-time": timeoutMs = Double(val).map { Int($0 * 1000) }
+        case "-m", "--max-time": timeoutMs = Self.milliseconds(val)
         default: return false
         }
         return true
+    }
+
+    /// Sekundy z `-m`; `inf`, `nan` a nesmyslně velké hodnoty se ignorují (převod na `Int` by spadl).
+    private static func milliseconds(_ val: String) -> Int? {
+        guard let sec = Double(val), sec >= 0, sec < 1e9 else { return nil }
+        return Int(sec * 1000)
     }
 
     /// Hlavičky zadané přímo či zkratkou (`-A`, `-e`, `-b`); `false` = přepínač sem nepatří.
@@ -191,9 +197,10 @@ nonisolated struct CurlState {
         let body = makeBody(query: &query)
         let hasBody = !data.isEmpty || !urlencoded.isEmpty && !get || !multipart.isEmpty
         res.method = head ? "HEAD" : (method ?? (hasBody ? "POST" : "GET"))
-        let (urlVal, que) = URLBar.parse(url, query: query)
+        // Query z adresy a data z `-G` se spojí, `parse` s řádky by je navzájem přepsal.
+        let (urlVal, own) = URLBar.parse(url, query: [])
         res.url = urlVal
-        res.params = Params(query: que, path: PathParams.sync(urlVal, []) ?? [])
+        res.params = Params(query: own + query, path: PathParams.sync(urlVal, []) ?? [])
         res.headers = headers
         res.body = body
         if let auth = basicAuth() { res.auth = auth }

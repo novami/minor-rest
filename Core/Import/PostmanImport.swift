@@ -182,7 +182,10 @@ nonisolated struct PostmanParser {
     private static func variables(_ node: SpecNode) -> [Var] {
         node.items.compactMap { item in
             guard let name = item["key"].str ?? item["id"].str, !name.isEmpty else { return nil }
-            return Var(name: name, value: item["value"].str ?? "", enabled: !(item["disabled"].bool ?? false))
+            let secret = item["type"].str == "secret" || OpenAPIImport.secretVars.contains(name)
+            return Var(
+                name: name, value: item["value"].str ?? "", secret: secret,
+                enabled: !(item["disabled"].bool ?? false))
         }
     }
 }

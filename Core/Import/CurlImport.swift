@@ -82,7 +82,8 @@ nonisolated enum CurlImport {
     // MARK: - Přepínače
 
     static let shortWithValue: Set<Character> = [
-        "X", "H", "d", "F", "u", "A", "b", "m", "e", "o", "T", "w", "x", "c", "D", "K", "E", "z", "Y", "y"
+        "X", "H", "d", "F", "u", "A", "b", "m", "e", "o", "T", "w", "x", "c", "D", "K", "E", "z", "Y", "y", "r", "P",
+        "Q", "C", "t", "U"
     ]
     static let longWithValue: Set<String> = [
         "--request", "--header", "--data", "--data-raw", "--data-binary", "--data-ascii", "--data-urlencode", "--form",
@@ -91,7 +92,12 @@ nonisolated enum CurlImport {
         "--upload-file",
         "--write-out", "--proxy", "--cookie-jar", "--config", "--cert", "--key", "--cacert", "--connect-timeout",
         "--retry",
-        "--limit-rate", "--resolve", "--interface", "--oauth2-bearer", "--proxy-user", "--dump-header", "--json"
+        "--limit-rate", "--resolve", "--interface", "--oauth2-bearer", "--proxy-user", "--dump-header", "--json",
+        "--retry-delay", "--retry-max-time", "--noproxy", "--ciphers", "--unix-socket", "--cert-type", "--key-type",
+        "--capath", "--pass", "--tls-max", "--proto", "--proto-redir", "--connect-to", "--local-port", "--stderr",
+        "--trace", "--trace-ascii", "--range", "--netrc-file", "--speed-limit", "--speed-time", "--keepalive-time",
+        "--expect100-timeout", "--max-filesize", "--aws-sigv4", "--time-cond", "--dns-servers", "--preproxy",
+        "--socks4", "--socks4a", "--socks5", "--socks5-hostname", "--pinnedpubkey", "--crlfile", "--quote"
     ]
     static let ignored: Set<String> = [
         "-s", "-S", "-v", "-i", "-f", "-g", "-#", "-N", "-O", "-J", "-Z", "-q", "-4", "-6",

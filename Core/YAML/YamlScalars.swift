@@ -175,11 +175,22 @@ nonisolated extension YamlReader {
         } else if let value = YamlQuoted.namedEscapes[ch] {
             try appendScalar(value, &buf)
         } else if let digits = YamlQuoted.hexEscapes[ch] {
-            try appendScalar(try readHex(digits), &buf)
+            try appendScalar(joinSurrogates(try readHex(digits)), &buf)
         } else {
             throw error("neznámá escape sekvence")
         }
         buf.mark = buf.out.count
+    }
+
+    /// JSON zapisuje znaky mimo BMP dvojicí `\uD83D\uDE00`; osamocená polovina zůstane a skončí chybou.
+    private mutating func joinSurrogates(_ high: UInt32) throws -> UInt32 {
+        guard (0xD800..<0xDC00).contains(high), byte(row, col) == Self.backslash,
+            byte(row, col + 1) == UInt8(ascii: "u")
+        else { return high }
+        col += 2
+        let low = try readHex(4)
+        guard (0xDC00..<0xE000).contains(low) else { return high }
+        return 0x10000 + ((high - 0xD800) << 10) + (low - 0xDC00)
     }
 
     private mutating func readHex(_ digits: Int) throws -> UInt32 {
