@@ -1,5 +1,10 @@
 import Foundation
 
+/// Zbývající počet uzlů ukázkového těla.
+nonisolated final class SampleBudget {
+    var left = 2000
+}
+
 nonisolated extension SpecParser {
     func json(_ numVal: SpecNode) -> SpecJSON {
         guard let node = numVal.node else { return .null }
@@ -27,27 +32,36 @@ nonisolated extension SpecParser {
         return nil
     }
 
-    func sample(_ schema: SpecNode, depth: Int = 0, stack: [String] = []) -> SpecJSON? {
-        guard depth <= maxDepth, let (strVal, stack) = followRefs(schema, stack) else { return nil }
+    /// `budget` omezuje celé tělo: schémata odkazující na sebe navzájem by rostla exponenciálně.
+    func sample(_ schema: SpecNode, depth: Int = 0, stack: [String] = [], budget: SampleBudget = SampleBudget())
+        -> SpecJSON? {
+        budget.left -= 1
+        guard budget.left >= 0, depth <= maxDepth, let (strVal, stack) = followRefs(schema, stack) else { return nil }
         if let dat = direct(strVal) { return dat }
-        if !strVal["allOf"].items.isEmpty { return mergedAllOf(strVal["allOf"].items, depth: depth, stack: stack) }
-        for keyVal in ["oneOf", "anyOf"] {
-            if let fn = strVal[keyVal].items.first { return sample(fn, depth: depth + 1, stack: stack) }
+        if !strVal["allOf"].items.isEmpty {
+            return mergedAllOf(strVal["allOf"].items, depth: depth, stack: stack, budget: budget)
         }
-        return sampleByType(strVal, depth: depth, stack: stack)
+        for keyVal in ["oneOf", "anyOf"] {
+            if let fn = strVal[keyVal].items.first {
+                return sample(fn, depth: depth + 1, stack: stack, budget: budget)
+            }
+        }
+        return sampleByType(strVal, depth: depth, stack: stack, budget: budget)
     }
 
-    private func sampleByType(_ strVal: SpecNode, depth: Int, stack: [String]) -> SpecJSON? {
+    private func sampleByType(_ strVal: SpecNode, depth: Int, stack: [String], budget: SampleBudget) -> SpecJSON? {
         switch schemaType(strVal) {
         case "object":
             var out: [(String, SpecJSON)] = []
             for (name, raw) in strVal["properties"].pairs {
                 if deref(raw)["readOnly"].bool == true { continue }
-                if let val = sample(raw, depth: depth + 1, stack: stack) { out.append((name, val)) }
+                if let val = sample(raw, depth: depth + 1, stack: stack, budget: budget) { out.append((name, val)) }
             }
             return .obj(out)
         case "array":
-            if let val = sample(strVal["items"], depth: depth + 1, stack: stack) { return .arr([val]) }
+            if let val = sample(strVal["items"], depth: depth + 1, stack: stack, budget: budget) {
+                return .arr([val])
+            }
             return .arr([])
         case "integer", "number": return .num("0")
         case "boolean": return .bool(false)
@@ -70,10 +84,10 @@ nonisolated extension SpecParser {
         return (strVal, stack)
     }
 
-    private func mergedAllOf(_ parts: [SpecNode], depth: Int, stack: [String]) -> SpecJSON {
+    private func mergedAllOf(_ parts: [SpecNode], depth: Int, stack: [String], budget: SampleBudget) -> SpecJSON {
         var props: [(String, SpecJSON)] = []
         for sub in parts {
-            guard case .obj(let opt)? = sample(sub, depth: depth + 1, stack: stack) else { continue }
+            guard case .obj(let opt)? = sample(sub, depth: depth + 1, stack: stack, budget: budget) else { continue }
             for (keyVal, val) in opt {
                 if let i = props.firstIndex(where: { $0.0 == keyVal }) {
                     props[i].1 = val

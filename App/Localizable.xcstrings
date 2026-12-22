@@ -2840,6 +2840,57 @@
         }
       }
     },
+    "globals.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request použije globální tajné proměnné {names} a pošle je na {host}. Globální proměnné sdílejí všechny projekty. Pokračujte, jen když tomuto serveru věříte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request uses the global secret variables {names} and sends them to {host}. Global variables are shared by all projects. Continue only if you trust this server."
+          }
+        }
+      }
+    },
+    "globals.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "globals.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslat globální tajemství?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send global secrets?"
+          }
+        }
+      }
+    },
     "project.trustTitle": {
       "extractionState": "manual",
       "localizations": {

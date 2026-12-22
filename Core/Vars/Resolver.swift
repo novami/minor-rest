@@ -49,6 +49,8 @@ nonisolated final class Resolver {
     private var vars: [String: Entry] = [:]
     private var cache: [String: (value: String, unresolved: [String])] = [:]
     private var allUnresolved: Set<String> = []
+    /// Globální tajné proměnné, které se dosud dosadily do výsledku (i přes jinou proměnnou).
+    private(set) var usedGlobalSecrets: Set<String> = []
     private let now: Date
 
     /// Rozsahy v pořadí priority (první vyhrává): runtime → request → složky (nejbližší první)
@@ -130,6 +132,9 @@ nonisolated final class Resolver {
         if let cur = cache[name] {
             for num in cur.unresolved where !unresolved.contains(num) { unresolved.append(num) }
             return cur.value
+        }
+        if elem.scope.source == .global, elem.variable.secret, !elem.variable.value.isEmpty {
+            usedGlobalSecrets.insert(name)
         }
         var inner: [String] = []
         let value = try resolve(elem.variable.value, stack: stack + [name], unresolved: &inner)

@@ -25,6 +25,8 @@ nonisolated struct PrepareInput: Sendable {
     var allowInsecure: (@Sendable (String) async -> Bool)?
     /// Request se jen exportuje (cURL): na cílový host se nic neposílá, potvrzuje se jen token endpoint.
     var exportOnly = false
+    /// Potvrzení, že globální tajné proměnné (sdílené všemi projekty) smí na host; bez něj se nekontroluje.
+    var allowGlobals: (@Sendable (_ host: String, _ names: [String]) async -> Bool)?
 
     init(
         request: Request, project: ProjectConfig = ProjectConfig(), folders: [PrepareFolder] = [],
@@ -85,7 +87,10 @@ nonisolated enum Prepare {
         let tokenURL = try oauth2.map {
             try OAuthParams($0, projectID: input.project.id) { try resVal.resolve($0).value }.tokenURL
         }
-        try await restrictInsecure(&options, input, urls: [input.exportOnly ? nil : url, tokenURL].compactMap(\.self))
+        let targets = [input.exportOnly ? nil : url, tokenURL].compactMap(\.self)
+        try await restrictInsecure(&options, input, urls: targets)
+        // OAuth posílá tajemství už při získání tokenu, ostatní auth se vyhodnotí bez sítě.
+        if oauth2 != nil { try await confirmGlobals(resVal, input, urls: targets) }
         let applied: (query: KeyValue?, secrets: [String])
         if let oauth2, let client = input.oauth {
             applied = try await AuthApply.applyOAuth(
@@ -94,6 +99,7 @@ nonisolated enum Prepare {
                 headers: &headers, queryNames: queryNames, resVal)
         } else {
             applied = try AuthApply.apply(auth.auth, headers: &headers, queryNames: queryNames, resVal)
+            try await confirmGlobals(resVal, input, urls: targets)
         }
         if let que = applied.query {
             url += (url.contains("?") ? "&" : "?") + URLBuilder.encodeQuery([que])
@@ -130,6 +136,23 @@ nonisolated enum Prepare {
             approved.insert(host)
         }
         options.insecureHosts = approved
+    }
+
+    /// Cizí projekt může `{{název}}` globálního tajemství poslat kamkoli: nový host se potvrzuje.
+    /// Odmítnutí = `CANCELED`.
+    static func confirmGlobals(_ resVal: Resolver, _ input: PrepareInput, urls: [String]) async throws {
+        guard let allow = input.allowGlobals, !resVal.usedGlobalSecrets.isEmpty else { return }
+        let names = resVal.usedGlobalSecrets.sorted()
+        for host in Set(urls.map { URL(string: $0)?.host()?.lowercased() ?? $0 }).sorted() {
+            guard await allow(host, names) else { throw CoreError(.canceled) }
+        }
+    }
+
+    /// Potvrzení před ručním získáním tokenu (tlačítka v panelu OAuth2).
+    static func confirmToken(_ arg: OAuth2Auth, _ input: PrepareInput) async throws {
+        let resVal = Resolver(scopes: scopes(input))
+        let par = try OAuthParams(arg, projectID: input.project.id) { try resVal.resolve($0).value }
+        try await confirmGlobals(resVal, input, urls: [par.tokenURL])
     }
 
     /// Platné proměnné pro UI (zvýraznění, hover, „oko“). Tajné proměnné bez načtené hodnoty
