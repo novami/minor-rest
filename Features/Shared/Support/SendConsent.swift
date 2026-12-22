@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 enum SendConsent {
     private static let tlsKey = "tls.approved"
+    private static let globalsKey = "globals.approved"
 
     /// Vypnuté ověření certifikátu z YAML projektu; souhlas se pamatuje per projekt a host.
     static func insecure(host: String, projectID: String) -> Bool {
@@ -13,6 +14,17 @@ enum SendConsent {
         guard ask("tls.title", "tls.message", ["host": host], confirm: "tls.send") else { return false }
         approved.insert(entry)
         UserDefaults.standard.set(approved.sorted(), forKey: tlsKey)
+        return true
+    }
+
+    /// Globální tajné proměnné smí projekt poslat na nový host jen po souhlasu (pamatuje se per proměnná).
+    static func globals(_ names: [String], host: String, projectID: String) -> Bool {
+        let approved = Set(UserDefaults.standard.stringArray(forKey: globalsKey) ?? [])
+        let entries = Set(names.map { "\(projectID)|\(host)|\($0)" })
+        if entries.isSubset(of: approved) { return true }
+        let args = ["host": host, "names": names.joined(separator: ", ")]
+        guard ask("globals.title", "globals.message", args, confirm: "globals.send") else { return false }
+        UserDefaults.standard.set(approved.union(entries).sorted(), forKey: globalsKey)
         return true
     }
 

@@ -85,10 +85,17 @@ final class RunStore {
             request: Request(), project: project.config, folders: try rel.map { try project.folderChain($0) } ?? [],
             runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals,
             defaults: settings.value.requests.http, allowInsecure: insecureConsent(projectID))
+        var gated = input
+        gated.allowGlobals = globalsConsent(projectID)
+        if sending { try await Prepare.confirmToken(arg, gated) }
         let params = try Prepare.oauthParams(arg, input)
         var options = settings.options(project: project.config.settings)
         if sending { try await Prepare.restrictInsecure(&options, input, urls: [params.tokenURL]) }
         return (params, options)
+    }
+
+    private func globalsConsent(_ projectID: String) -> @Sendable (String, [String]) async -> Bool {
+        { host, names in await SendConsent.globals(names, host: host, projectID: projectID) }
     }
 
     private func insecureConsent(_ projectID: String) -> @Sendable (String) async -> Bool {
@@ -153,6 +160,7 @@ final class RunStore {
                 defaults: settings.value.requests.http, baseDir: project.root.path, userAgent: settings.userAgent,
                 oauth: oauth, allowInsecure: insecureConsent(projectID))
         input.exportOnly = exportOnly
+        input.allowGlobals = globalsConsent(projectID)
         var prepared = try await Prepare.prepare(input)
         prepared.options.maxBodyBytes = settings.value.responses.maxBodyBytes
         return prepared

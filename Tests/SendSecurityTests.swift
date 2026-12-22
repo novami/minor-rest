@@ -57,4 +57,33 @@ struct SendSecurityTests {
             await #expect(throws: CoreError.self) { try await Prepare.prepare(input) }
         }
     }
+
+    @Test(arguments: [false, true])
+    func globalSecretNeedsConsentForItsHost(allowed: Bool) async throws {
+        var request = Request()
+        request.url = "https://api.test/x"
+        request.headers = [KeyValue(name: "X-Key", value: "{{alias}}")]
+        var input = PrepareInput(
+            request: request, project: ProjectConfig(vars: [Var(name: "alias", value: "{{token}}")]),
+            globals: [Var(name: "token", value: "s3cr3t", secret: true)])
+        input.allowGlobals = { host, names in host == "api.test" && names == ["token"] && allowed }
+
+        if allowed {
+            _ = try await Prepare.prepare(input)
+        } else {
+            await #expect(throws: CoreError.self) { try await Prepare.prepare(input) }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func selfReferencingSchemasImportQuickly() throws {
+        let props = (0..<30).map { "\"p\($0)\": {\"$ref\": \"#/components/schemas/S\($0 % 8)\"}" }
+            .joined(separator: ",")
+        let schemas = (0..<8).map { "\"S\($0)\": {\"properties\": {\(props)}}" }.joined(separator: ",")
+        let spec = """
+            {"openapi": "3.0.0", "paths": {"/a": {"post": {"requestBody": {"content": {"application/json": \
+            {"schema": {"$ref": "#/components/schemas/S0"}}}}}}}, "components": {"schemas": {\(schemas)}}}
+            """
+        #expect(try OpenAPIImport.parse(spec).operations.first?.body?.raw.isEmpty == false)
+    }
 }
