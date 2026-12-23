@@ -4,8 +4,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-23
+
 ### Fixed
 - The app no longer hangs when it restarts for an update and you choose to save unsaved requests.
+- The app no longer hangs when Cmd+W without an open tab quits it and you choose to save unsaved requests of another project.
 
 ## [0.7.2] - 2026-12-22
 
