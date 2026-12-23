@@ -181,6 +181,15 @@ final class TabsStore {
         return alert.runModal()
     }
 
+    /// Ukončí aplikaci mimo běžící úlohu: čekání na uložení tabů by v ní zablokovalo hlavní frontu
+    /// a uložení by nedoběhlo.
+    private func quit() {
+        RunLoop.main.perform(inModes: [.common]) {
+            MainActor.assumeIsolated { NSApp.terminate(nil) }
+        }
+        CFRunLoopWakeUp(CFRunLoopGetMain())
+    }
+
     /// Zavře tab; neuložený se nejdřív zeptá Uložit / Zahodit / Zrušit.
     func close(_ id: String? = nil) async {
         if id == nil, let wrd = NSApp.keyWindow, wrd !== mainWindow {  // Cmd+W v jiném okně (Nastavení)
@@ -188,7 +197,7 @@ final class TabsStore {
             return
         }
         guard let i = index(id ?? activeID) else {
-            if id == nil { NSApp.terminate(nil) }  // Cmd+W bez tabu zavře okno = ukončí aplikaci
+            if id == nil { quit() }  // Cmd+W bez tabu zavře okno = ukončí aplikaci
             return
         }
         let tab = list[i]
