@@ -8150,13 +8150,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikace se už nezasekne při restartu kvůli aktualizaci, když zvolíš uložení neuložených requestů.\nNezasekne se ani po Cmd+W bez otevřeného tabu, když má jiný projekt neuložené requesty.\nV obou případech se requesty uloží a aplikace se pak ukončí."
+            "value": "Aktualizace, která potřebuje heslo správce, se těsně před výměnou aplikace znovu zkontroluje.\nKdyž výměna selže, vrátí se původní aplikace.\nOkno aplikace už při zadávání hesla nečeká."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app no longer hangs when it restarts for an update and you choose to save unsaved requests.\nIt also no longer hangs after Cmd+W without an open tab when another project has unsaved requests.\nIn both cases the requests are saved and the app then quits."
+            "value": "An update that needs an administrator password is checked again right before it replaces the app.\nThe old app comes back when the replacement fails.\nThe window no longer waits while the password is entered."
           }
         }
       }
