@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-25
+
 ### Security
 
 - An update that needs the password of an administrator is checked again right before it replaces the app. The old one comes back when the replacement fails, and the window no longer waits for the password.
