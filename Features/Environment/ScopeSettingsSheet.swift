@@ -237,7 +237,7 @@ struct ScopeSettingsSheet: View {
 extension View {
     /// Podbarvená karta jako sekce seskupeného formuláře pro formulářové tabulky.
     func card() -> some View {
-        padding(.horizontal, Metrics.sm).padding(.vertical, Metrics.lg)
+        padding(.horizontal, Metrics.lg).padding(.vertical, Metrics.lg)
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
             .padding(.horizontal, Metrics.lg)
     }
