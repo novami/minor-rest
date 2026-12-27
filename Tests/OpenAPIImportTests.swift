@@ -41,6 +41,17 @@ final class OpenAPIImportTests: XCTestCase {
         XCTAssertEqual(requestFiles(project.info), result.requestCount)
     }
 
+    func testBearerSchemeAddsAuthorizationHeaderRow() async throws {
+        let spec = try await spec("petstore3.yaml")
+        let project = try Project.create(name: "Hdr", in: try tempDir())
+        let result = try OpenAPIImport.importFolder(spec, into: project)
+        let root = URL(fileURLWithPath: result.project.path)
+        let files = (FileManager.default.enumerator(atPath: root.path)?.allObjects as? [String] ?? [])
+            .filter { $0.hasSuffix(".req.yaml") }
+        let texts = try files.map { try String(contentsOf: root.appending(path: $0), encoding: .utf8) }
+        XCTAssertTrue(texts.contains { $0.contains("Bearer {{token}}") })
+    }
+
     func testCyclicSchemaDoesNotHang() async throws {
         let spec = try await spec("cycle31.yaml")
         XCTAssertEqual(spec.title, "Cycle")

@@ -25,7 +25,7 @@ struct KvEditor<Row: KvRow>: View {
     @State private var columnsWidth: CGFloat = 0
     @State private var dragShares: (name: Double, value: Double)?
 
-    private var columns: KvColumns { KvColumns(name: nameShare, value: valueShare) }
+    private var columns: KvColumns { KvColumns(name: nameShare, value: valueShare, compact: fixed) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xxs) {
@@ -86,7 +86,7 @@ struct KvEditor<Row: KvRow>: View {
             Color.clear
         }
         .frame(height: 22)
-        .onGeometryChange(for: CGFloat.self, of: \.size.width) { columnsWidth = $0 - KvColumns.fixedWidth }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { columnsWidth = $0 - columns.edge }
         .font(fonts.small)
         .foregroundStyle(.secondary)
     }
@@ -242,20 +242,25 @@ struct KvEditor<Row: KvRow>: View {
 private struct KvColumns: Layout {
     static let leading: CGFloat = 46
     static let trailing: CGFloat = 26
-    static let fixedWidth = leading + trailing
     static let minShare = 0.15
 
     let name: Double
     let value: Double
+    /// Bez úchytu a mazání (path parametry): tabulka začíná na začátku řádku.
+    var compact = false
+
+    var lead: CGFloat { compact ? 0 : Self.leading }
+    var trail: CGFloat { compact ? 0 : Self.trailing }
+    var edge: CGFloat { lead + trail }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         CGSize(width: proposal.replacingUnspecifiedDimensions().width, height: proposal.height ?? kvRowHeight)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let flexible = max(bounds.width - Self.fixedWidth, 0)
+        let flexible = max(bounds.width - edge, 0)
         let widths = [
-            Self.leading, flexible * name, flexible * value, flexible * max(1 - name - value, 0), Self.trailing
+            lead, flexible * name, flexible * value, flexible * max(1 - name - value, 0), trail
         ]
         var x = bounds.minX
         for (view, width) in zip(subviews, widths) {

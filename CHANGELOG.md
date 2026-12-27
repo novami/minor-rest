@@ -4,6 +4,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+
+- Importing an API with a Bearer or header API key scheme also adds the matching header row (for example `Authorization: Bearer {{token}}`) to each request.
+- The path parameters table starts at the left edge, and the count in a request tab is separated by a dot.
+
 ## [0.7.4] - 2026-12-25
 
 ### Security
