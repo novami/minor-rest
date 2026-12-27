@@ -31,7 +31,8 @@ nonisolated extension SpecParser {
             let name = par["name"].str ?? ""
             let desc = par["description"].str ?? ""
             let value = paramValue(par)
-            let row = KeyValue(name: name, value: value, enabled: par["required"].bool == true, description: desc)
+            let on = par["required"].bool == true || hasExample(par)
+            let row = KeyValue(name: name, value: value, enabled: on, description: desc)
             switch par["in"].str ?? "" {
             case "query": op.query.append(row)
             case "header": op.headers.append(row)
@@ -68,6 +69,13 @@ nonisolated extension SpecParser {
         }
         if let numVal = name { out += "{" + numVal }
         return out
+    }
+
+    /// Parametr s výslovným příkladem (ne jen `default` či první hodnota `enum`) se zapne rovnou.
+    func hasExample(_ par: SpecNode) -> Bool {
+        let schema = deref(par["schema"])
+        return ["example", "x-example"].contains { par[$0].exists || schema[$0].exists }
+            || par["examples"].pairs.first != nil
     }
 
     func paramValue(_ par: SpecNode) -> String {

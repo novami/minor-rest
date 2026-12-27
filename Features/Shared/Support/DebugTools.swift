@@ -6,6 +6,7 @@ import AppKit
 /// `--quit-after-debug` pak aplikaci ukončí, `--workspace-dir <adresář>` použije jiný adresář pro
 /// `workspace.yaml` (testy nesahají na skutečný), `--section <params|body|headers|settings|docs>` výchozí záložka
 /// otevřených tabů, `--debug-edit-docs <text>` po startu přepíše dokumentaci aktivního tabu (neuložený stav),
+/// `--scope-tab <vars|headers|auth|http>` výchozí záložka nastavení projektu,
 /// `--debug-open <import|settings|environments|project-settings|new-project|about>`
 /// otevře průvodce importem (`--debug-import <soubor>` načte specifikaci), okno Nastavení nebo sheet,
 /// `--snapshot` pak uloží i ostatní okna a sheety jako `<soubor>-2.png` …,
@@ -29,6 +30,15 @@ enum DebugTools {
     static var initialSection: String? {
         #if DEBUG
             value("--section")
+        #else
+            nil
+        #endif
+    }
+
+    /// Výchozí záložka nastavení projektu/složky (`--scope-tab <vars|headers|auth|http>`), v Release vždy `nil`.
+    static var scopeTab: String? {
+        #if DEBUG
+            value("--scope-tab")
         #else
             nil
         #endif

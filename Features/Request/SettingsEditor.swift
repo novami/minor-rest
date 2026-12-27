@@ -77,12 +77,12 @@ struct SettingsRows: View {
 
 extension View {
     /// Nativní seskupený formulář od levého okraje s omezenou šířkou.
-    func settingsForm() -> some View {
+    func settingsForm(fill: Bool = false) -> some View {
         formStyle(.grouped)
             // Vnitřní okraj seskupeného formuláře srovnaný se začátkem ostatních záložek.
             .padding(.horizontal, -12)
             .padding(.top, -12)
-            .frame(maxWidth: 680)
+            .frame(maxWidth: fill ? .infinity : 680)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
