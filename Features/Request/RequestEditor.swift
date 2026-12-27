@@ -120,7 +120,7 @@ struct RequestEditor: View {
             || (str == .docs && !tab.draft.docs.isEmpty)
             || (str == .auth && !AuthApply.isInherit(tab.draft.auth))
         if filled { return title + " •" }
-        if let num = count(str), num > 0 { return "\(title) \(num)" }
+        if let num = count(str), num > 0 { return "\(title) · \(num)" }
         return title
     }
 
