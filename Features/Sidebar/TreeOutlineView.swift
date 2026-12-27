@@ -397,7 +397,7 @@ final class TreeCellView: NSTableCellView {
         NSLayoutConstraint.activate([
             icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-            icon.widthAnchor.constraint(equalToConstant: 16),
+            icon.widthAnchor.constraint(equalToConstant: 20),
             badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
             badge.centerYAnchor.constraint(equalTo: centerYAnchor),
             badgeWidth,
@@ -418,8 +418,8 @@ final class TreeCellView: NSTableCellView {
         name.stringValue = node.name
         name.isEditable = false
         let folder = node.kind == .folder
-        icon.isHidden = !folder
-        badge.isHidden = folder
+        (icon.isHidden, badge.isHidden) = (!folder, folder)
+        icon.symbolConfiguration = .init(pointSize: font.pointSize + 3, weight: .regular)
         nameLeading.isActive = false
         if folder {
             nameLeading = name.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 5)

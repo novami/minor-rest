@@ -34,7 +34,14 @@ struct ScopeSettingsSheet: View {
         var ignoreResponsesInGit = false
     }
 
-    @State private var tab = Tab.vars
+    @State private var tab: Tab = {
+        switch DebugTools.scopeTab {
+        case "headers": .headers
+        case "auth": .auth
+        case "http": .http
+        default: .vars
+        }
+    }()
     @State private var original: Draft?
     @State private var draft = Draft()
     @State private var readOnly = false
@@ -66,10 +73,11 @@ struct ScopeSettingsSheet: View {
             } else if original != nil {
                 switch tab {
                 case .vars:
-                    ScrollView { VarsEditor(vars: $draft.vars, reveal: false) }
+                    ScrollView { VarsEditor(vars: $draft.vars, reveal: false).card() }
                 case .headers:
                     ScrollView {
                         KvEditor(rows: $draft.headers, names: HeaderHints.names, valuesFor: HeaderHints.values(for:))
+                            .card()
                     }
                 case .auth:
                     AuthEditor(
@@ -107,6 +115,7 @@ struct ScopeSettingsSheet: View {
     private var projectHTTP: some View {
         Form {
             Section {
+                Group {
                 LabeledContent(t("project.directory")) {
                     VStack(alignment: .trailing, spacing: Metrics.xs) {
                         Text(model.projects.active?.path ?? "").textSelection(.enabled).lineLimit(2)
@@ -121,14 +130,17 @@ struct ScopeSettingsSheet: View {
                 TextField(t("scope.description"), text: $draft.description, axis: .vertical)
                     .textFieldStyle(.roundedBorder).lineLimit(1...4)
                 Toggle(t("scope.ignoreResponses"), isOn: $draft.ignoreResponsesInGit)
+                }
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             }
             Section {
                 SettingsRows(settings: $draft.settings, inherited: .builtin)
+                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             } footer: {
                 Text(t("scope.httpHint")).font(fonts.small).foregroundStyle(.secondary)
             }
         }
-        .settingsForm()
+        .settingsForm(fill: true)
     }
 
     private func revealProject() {
@@ -219,5 +231,14 @@ struct ScopeSettingsSheet: View {
         } catch {
             self.error = errorText(error)
         }
+    }
+}
+
+extension View {
+    /// Podbarvená karta jako sekce seskupeného formuláře pro formulářové tabulky.
+    func card() -> some View {
+        padding(.horizontal, Metrics.sm).padding(.vertical, Metrics.lg)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, Metrics.lg)
     }
 }

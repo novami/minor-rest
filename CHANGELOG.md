@@ -7,6 +7,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 ### Changed
 
 - Importing an API with a Bearer or header API key scheme also adds the matching header row (for example `Authorization: Bearer {{token}}`) to each request.
+- Imported parameters with an explicit example are enabled right away.
+- Project and folder settings use highlighted cards with more padding, and folder icons in the sidebar are larger.
 - The path parameters table starts at the left edge, and the count in a request tab is separated by a dot.
 
 ## [0.7.4] - 2026-12-25

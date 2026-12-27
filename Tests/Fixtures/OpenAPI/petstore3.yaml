@@ -22,6 +22,7 @@ paths:
       parameters:
         - {name: status, in: query, required: true, schema: {type: string, enum: [a, b]}}
         - {name: page, in: query, schema: {type: integer, default: 2}}
+        - {name: q, in: query, example: x, schema: {type: string}}
   /user/{name}/avatar:
     post:
       tags: [user]

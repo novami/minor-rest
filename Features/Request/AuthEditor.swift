@@ -63,10 +63,13 @@ struct AuthEditor: View {
     var body: some View {
         Form {
             Section {
-                Picker(t("auth.type"), selection: type) {
-                    ForEach(types, id: \.self) { Text(Self.typeLabel($0)).tag($0) }
+                Group {
+                    Picker(t("auth.type"), selection: type) {
+                        ForEach(types, id: \.self) { Text(Self.typeLabel($0)).tag($0) }
+                    }
+                    fields
                 }
-                fields
+                .listRowInsets(Self.rowInsets)
             } footer: {
                 if manualAuthorization && [AuthType.basic, AuthType.bearer, AuthType.oauth2].contains(auth.type) {
                     Label(t("auth.manualHeader"), systemImage: "info.circle")
@@ -74,11 +77,17 @@ struct AuthEditor: View {
                 }
             }
             if type.wrappedValue == AuthType.oauth2 {
-                Section { OAuthPanel(auth: auth.oauth2 ?? OAuth2Auth(), projectID: projectID, rel: oauthRel) }
+                Section {
+                    OAuthPanel(auth: auth.oauth2 ?? OAuth2Auth(), projectID: projectID, rel: oauthRel)
+                        .listRowInsets(Self.rowInsets)
+                }
             }
         }
-        .settingsForm()
+        .settingsForm(fill: scope != .request)
     }
+
+    /// Vnitřní odsazení řádků karty (shora, zdola, zleva i zprava).
+    private static let rowInsets = EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
 
     static func typeLabel(_ type: String) -> String {
         t("auth.type." + (type.isEmpty ? AuthType.inherit : type))

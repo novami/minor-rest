@@ -66,8 +66,9 @@ final class OpenAPIImportTests: XCTestCase {
         XCTAssertEqual(spec.auth?.type, AuthType.bearer)
         let ops = spec.operations.map { "\($0.method) \($0.path)" }
         XCTAssertEqual(ops, ["PUT /pet", "GET /pet", "POST /user/:name/avatar"])
-        XCTAssertEqual(spec.operations[1].query.map(\.name), ["status", "page"])
-        XCTAssertEqual(spec.operations[1].query.map(\.enabled), [true, false])
+        XCTAssertEqual(spec.operations[1].query.map(\.name), ["status", "page", "q"])
+        XCTAssertEqual(spec.operations[1].query.map(\.enabled), [true, false, true])
+        XCTAssertEqual(spec.operations[2].pathParams.map(\.value), ["bob"])
         XCTAssertEqual(spec.operations[2].auth?.type, AuthType.basic)
     }
 }
