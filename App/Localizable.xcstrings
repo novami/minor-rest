@@ -8150,13 +8150,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualizace, která potřebuje heslo správce, se těsně před výměnou aplikace znovu zkontroluje.\nKdyž výměna selže, vrátí se původní aplikace.\nOkno aplikace už při zadávání hesla nečeká."
+            "value": "Import API s klíčem v hlavičce nebo Bearer tokenem přidá do požadavků i odpovídající hlavičku.\nImportované parametry s příkladem jsou rovnou zapnuté.\nNastavení projektu a složky má přehlednější karty a ikony složek jsou větší.\nPo aktualizaci aplikace hned naběhne a novinky ukáže v samostatném okně."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An update that needs an administrator password is checked again right before it replaces the app.\nThe old app comes back when the replacement fails.\nThe window no longer waits while the password is entered."
+            "value": "Importing an API with a Bearer token or a key in a header also adds the matching header to requests.\nImported parameters with an example are enabled right away.\nProject and folder settings have clearer cards, and folder icons are larger.\nAfter an update the app opens at once and shows what is new in a window of its own."
           }
         }
       }

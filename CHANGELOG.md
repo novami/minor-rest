@@ -11,6 +11,10 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Project and folder settings use highlighted cards with more padding, and folder icons in the sidebar are larger.
 - The path parameters table starts at the left edge, and the count in a request tab is separated by a dot.
 
+### Fixed
+
+- After an update the app opens its window and works at once. What is new shows in a window of its own that nothing waits for.
+
 ## [0.7.4] - 2026-12-25
 
 ### Security
