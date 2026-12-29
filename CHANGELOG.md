@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
 ### Changed
 
 - The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit, or at once with the button in the toolbar. After 7 days without the update a bar over the request reminds you, once a day at most.
