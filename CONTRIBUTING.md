@@ -15,7 +15,7 @@ Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconf
 - `App/` – `@main`, `AppDelegate`, window model, menu, resources (localization, assets).
 - `Core/` – logic without UI (model, YAML, storage, HTTP, variables, import/export), `nonisolated`.
 - `Features/` – UI by feature (`Request`, `Response`, `Sidebar`, `Environment`, `Settings`, `Shared`).
-- `Tests/` – tests, only the main path and the most important edge cases. `Fixtures/Go` holds YAML from the Go version (the format does not change) and `Fixtures/OpenAPI` sample specifications.
+- `Tests/` – tests, only the main path and the most important edge cases. `Fixtures/Go` holds YAML from the Go version (the format stays readable, additions are optional fields such as `secret` and environment `headers`) and `Fixtures/OpenAPI` sample specifications.
 - `Scripts/` – helper scripts (`check-i18n.py`, `check-ui.py`).
 
 ## Rules

@@ -23,9 +23,8 @@ struct InheritedAuth: Equatable {
 enum AuthScope { case request, folder, project }
 
 /// Záložka Auth (request, složka, projekt): typ, pole typu (s proměnnými), u `inherit` odkud se dědí,
-/// varování u hodnot zapsaných přímo s převodem na tajnou proměnnou aktivního prostředí.
+/// jen Basic a OAuth2. Token nebo API klíč je zamčená hlavička.
 struct AuthEditor: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.appFonts) private var fonts
     @Binding var auth: Auth
     let scope: AuthScope
@@ -38,7 +37,8 @@ struct AuthEditor: View {
     var oauthRel: String?
 
     private var types: [String] {
-        var all = [AuthType.none, AuthType.basic, AuthType.bearer, AuthType.apiKey, AuthType.oauth2]
+        var all = [AuthType.none, AuthType.basic, AuthType.oauth2]
+        if auth.type == AuthType.apiKey { all.append(AuthType.apiKey) }
         if scope != .project { all.insert(AuthType.inherit, at: 0) }
         return all
     }
@@ -71,10 +71,14 @@ struct AuthEditor: View {
                 }
                 .listRowInsets(Self.rowInsets)
             } footer: {
-                if manualAuthorization && [AuthType.basic, AuthType.bearer, AuthType.oauth2].contains(auth.type) {
-                    Label(t("auth.manualHeader"), systemImage: "info.circle")
-                        .font(fonts.small).foregroundStyle(.secondary)
+                Group {
+                    if [AuthType.basic, AuthType.oauth2].contains(auth.type) {
+                        if manualAuthorization { Label(t("auth.manualHeader"), systemImage: "info.circle") }
+                    } else {
+                        Label(t("auth.tokenHint"), systemImage: "info.circle")
+                    }
                 }
+                .font(fonts.small).foregroundStyle(.secondary)
             }
             if type.wrappedValue == AuthType.oauth2 {
                 Section {
@@ -103,30 +107,18 @@ struct AuthEditor: View {
             )
             .foregroundStyle(.secondary)
         case AuthType.none:
-            Text(t("auth.noneHint")).foregroundStyle(.secondary)
+            Text(t(scope == .project ? "auth.noneProjectHint" : "auth.noneHint")).foregroundStyle(.secondary)
         case AuthType.basic:
             row("auth.username", field(\.basic, BasicAuth(), \.username))
-            row(
-                "auth.password", field(\.basic, BasicAuth(), \.password), literal: auth.basic?.password,
-                name: "password")
-        case AuthType.bearer:
-            row("auth.token", field(\.bearer, BearerAuth(), \.token), literal: auth.bearer?.token, name: "token")
-            row("auth.prefix", field(\.bearer, BearerAuth(), \.prefix, placeholder: "Bearer"))
-        case AuthType.apiKey:
-            row("auth.key", field(\.apiKey, APIKeyAuth(), \.key, placeholder: "X-API-Key"))
-            row("auth.value", field(\.apiKey, APIKeyAuth(), \.value), literal: auth.apiKey?.value, name: "apiKey")
-            Picker(
-                t("auth.location"),
-                selection: Binding(
-                    get: { auth.apiKey?.location == "query" ? "query" : "header" },
-                    set: { val in update(\.apiKey, APIKeyAuth()) { $0.location = val } })
-            ) {
-                Text(t("auth.location.header")).tag("header")
-                Text(t("auth.location.query")).tag("query")
-            }
-            .pickerStyle(.segmented)
-        default:
+            row("auth.password", field(\.basic, BasicAuth(), \.password))
+        case AuthType.oauth2:
             oauthFields
+        case AuthType.apiKey:
+            // Jen dříve uložený klíč v query, nový se zadává v parametrech.
+            row("auth.key", field(\.apiKey, APIKeyAuth(), \.key, placeholder: "api_key"))
+            row("auth.value", field(\.apiKey, APIKeyAuth(), \.value))
+        default:
+            EmptyView()
         }
     }
 
@@ -148,13 +140,11 @@ struct AuthEditor: View {
         }
         row("auth.oauth.tokenURL", field(\.oauth2, OAuth2Auth(), \.tokenURL, placeholder: "{{baseUrl}}/oauth/token"))
         row("auth.oauth.clientID", field(\.oauth2, OAuth2Auth(), \.clientID))
-        row(
-            "auth.oauth.clientSecret", field(\.oauth2, OAuth2Auth(), \.clientSecret), literal: opt.clientSecret,
-            name: "clientSecret")
+        row("auth.oauth.clientSecret", field(\.oauth2, OAuth2Auth(), \.clientSecret))
         row("auth.oauth.scope", field(\.oauth2, OAuth2Auth(), \.scope))
         if oauthGrant == OAuthParams.password {
             row("auth.username", field(\.oauth2, OAuth2Auth(), \.username))
-            row("auth.password", field(\.oauth2, OAuth2Auth(), \.password), literal: opt.password, name: "password")
+            row("auth.password", field(\.oauth2, OAuth2Auth(), \.password))
         }
         Picker(
             t("auth.oauth.clientAuth"),
@@ -186,14 +176,8 @@ struct AuthEditor: View {
                 set: { val in update(\.oauth2, OAuth2Auth()) { $0.autoRefresh = val } }))
     }
 
-    @ViewBuilder
-    private func row(_ key: String, _ field: some View, literal: String? = nil, name: String = "") -> some View {
+    private func row(_ key: String, _ field: some View) -> some View {
         LabeledContent(t(key)) { field.frame(maxWidth: 420) }
-        if let literal, AuthApply.isLiteral(literal) {
-            LiteralWarning(projectID: projectID, value: literal, suggested: name) { newName in
-                replaceLiteral(literal, with: "{{\(newName)}}")
-            }
-        }
     }
 
     private func field<A: Equatable>(
@@ -213,99 +197,6 @@ struct AuthEditor: View {
         change(&value)
         arg[keyPath: part] = value
         auth = arg
-    }
-
-    private func replaceLiteral(_ old: String, with new: String) {
-        switch auth.type {
-        case AuthType.basic: update(\.basic, BasicAuth()) { if $0.password == old { $0.password = new } }
-        case AuthType.bearer: update(\.bearer, BearerAuth()) { if $0.token == old { $0.token = new } }
-        case AuthType.apiKey: update(\.apiKey, APIKeyAuth()) { if $0.value == old { $0.value = new } }
-        case AuthType.oauth2:
-            update(\.oauth2, OAuth2Auth()) {
-                if $0.clientSecret == old { $0.clientSecret = new }
-                if $0.password == old { $0.password = new }
-            }
-        default: break
-        }
-    }
-}
-
-/// „Hodnota je uložena jako prostý text“ + popover s názvem nové tajné proměnné v aktivním prostředí.
-private struct LiteralWarning: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.appFonts) private var fonts
-    let projectID: String
-    let value: String
-    let suggested: String
-    let converted: (String) -> Void
-
-    @State private var asking = false
-    @State private var name = ""
-    @State private var error: String?
-    @State private var busy = false
-
-    var body: some View {
-        let env = model.environments.active(projectID)
-        HStack(spacing: Metrics.sm) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-            Text(t("auth.literalWarning")).foregroundStyle(.secondary).fixedSize()
-            Button(t("auth.convert")) {
-                name = uniqueName(env)
-                error = nil
-                asking = true
-            }
-            .disabled(env == nil)
-            .help(env == nil ? t("auth.convertNoEnv") : "")
-            .popover(isPresented: $asking, arrowEdge: .bottom) {
-                VStack(alignment: .leading, spacing: Metrics.md) {
-                    Text(t("auth.convertTitle", ["env": env?.name ?? ""])).font(fonts.heading)
-                    TextField(t("auth.convertName"), text: $name)
-                        .textFieldStyle(.roundedBorder).frame(width: 260)
-                        .onSubmit { Task { await convert(env) } }
-                    if let error { Text(error).foregroundStyle(.red).font(fonts.small) }
-                    HStack {
-                        Spacer()
-                        Button(t("common.cancel")) { asking = false }.keyboardShortcut(.cancelAction)
-                        Button(t("auth.convertOK")) { Task { await convert(env) } }
-                            .keyboardShortcut(.defaultAction).disabled(busy)
-                    }
-                }
-                .padding(Metrics.lg)
-            }
-        }
-        .font(fonts.small)
-    }
-
-    private func uniqueName(_ env: EnvironmentConfig?) -> String {
-        let taken = Set(env?.vars.map(\.name) ?? [])
-        var num = suggested
-        var i = 2
-        while taken.contains(num) {
-            num = suggested + "\(i)"
-            i += 1
-        }
-        return num
-    }
-
-    private func convert(_ env: EnvironmentConfig?) async {
-        let num = name.trimmingCharacters(in: .whitespaces)
-        guard Resolver.isValidName(num) else {
-            error = t("auth.convertNameInvalid")
-            return
-        }
-        guard env?.vars.contains(where: { $0.name == num }) != true else {
-            error = t("auth.convertNameTaken")
-            return
-        }
-        busy = true
-        defer { busy = false }
-        do {
-            try await model.environments.addSecret(projectID, name: num, value: value)
-            asking = false
-            converted(num)
-        } catch {
-            self.error = errorText(error)
-        }
     }
 }
 

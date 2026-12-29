@@ -174,16 +174,24 @@ struct RequestEditor: View {
                 }
             }
         case .headers:
-            KvEditor(
-                rows: Binding(get: { tab.draft.headers }, set: { hdr in tabs.edit { $0.draft.headers = hdr } }),
-                names: HeaderHints.names, valuesFor: HeaderHints.values(for:))
+            VStack(alignment: .leading, spacing: Metrics.lg) {
+                KvEditor(
+                    rows: Binding(get: { tab.draft.headers }, set: { hdr in tabs.edit { $0.draft.headers = hdr } }),
+                    names: HeaderHints.names, valuesFor: HeaderHints.values(for:), lockable: true)
+                if model.vars.context?.tabID == tab.id, let levels = model.vars.levels {
+                    InheritedHeaders(request: tab.draft, levels: levels) { hdr in
+                        tabs.edit { $0.draft.headers.append(KeyValue(name: hdr.name, enabled: false)) }
+                    }
+                }
+            }
         case .settings:
             SettingsEditor(
                 settings: Binding(get: { tab.draft.settings }, set: { st in tabs.edit { $0.draft.settings = st } }),
                 inherited: inherited
             )
             .task(id: tab.projectID) {
-                inherited = (try? await model.projects.project(tab.projectID))?.config.settings.over(.builtin)
+                inherited = (try? await model.projects.project(tab.projectID))?.config.settings
+                    .over(model.settings.value.requests.http)
             }
         case .auth:
             AuthEditor(
@@ -204,10 +212,13 @@ struct RequestEditor: View {
         case .vars:
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.lg) {
-                    Text(t("request.vars")).font(fonts.ui.bold())
-                    VarsEditor(
-                        vars: Binding(get: { tab.draft.vars }, set: { val in tabs.edit { $0.draft.vars = val } }),
-                        reveal: false)
+                    // Nové proměnné patří do složky, prostředí nebo projektu, tady se jen spravují stávající.
+                    if !tab.draft.vars.isEmpty {
+                        Text(t("request.vars")).font(fonts.ui.bold())
+                        VarsEditor(
+                            vars: Binding(get: { tab.draft.vars }, set: { val in tabs.edit { $0.draft.vars = val } }),
+                            reveal: false)
+                    }
                     Text(t("request.extract")).font(fonts.ui.bold())
                     Text(t("request.extract.hint")).font(fonts.small).foregroundStyle(.secondary)
                     ExtractEditor(

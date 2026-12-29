@@ -52,125 +52,6 @@
         }
       }
     },
-    "auth.convert": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Převést na tajnou proměnnou"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convert to secret variable"
-          }
-        }
-      }
-    },
-    "auth.convertName": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Název proměnné"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variable name"
-          }
-        }
-      }
-    },
-    "auth.convertNameInvalid": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Název smí obsahovat jen písmena bez diakritiky, číslice a _ . -"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The name may contain only letters, digits and _ . -"
-          }
-        }
-      }
-    },
-    "auth.convertNameTaken": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proměnná s tímto názvem v prostředí už je."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A variable with this name already exists in the environment."
-          }
-        }
-      }
-    },
-    "auth.convertNoEnv": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nejdřív vyberte prostředí."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select an environment first."
-          }
-        }
-      }
-    },
-    "auth.convertOK": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Převést"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convert"
-          }
-        }
-      }
-    },
-    "auth.convertTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nová tajná proměnná v prostředí „{env}“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New secret variable in “{env}”"
-          }
-        }
-      }
-    },
     "auth.inheritFrom": {
       "extractionState": "manual",
       "localizations": {
@@ -201,40 +82,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Key"
-          }
-        }
-      }
-    },
-    "auth.literalWarning": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hodnota se uloží do souboru jako prostý text."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The value is stored in the file as plain text."
-          }
-        }
-      }
-    },
-    "auth.location": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Umístění"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add to"
           }
         }
       }
@@ -296,13 +143,30 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Request se odešle bez autorizace."
+            "value": "Request se odešle bez autorizace. Nepošle ani zděděné zamčené hlavičky, vlastní ano."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The request is sent without authorization."
+            "value": "The request is sent without authorization. Inherited locked headers are not sent, its own are."
+          }
+        }
+      }
+    },
+    "auth.noneProjectHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt nemá výchozí přihlášení."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project has no default sign-in."
           }
         }
       }
@@ -375,23 +239,6 @@
         }
       }
     },
-    "auth.token": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token"
-          }
-        }
-      }
-    },
     "auth.type": {
       "extractionState": "manual",
       "localizations": {
@@ -415,13 +262,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "API klíč"
+            "value": "API klíč v query"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "API key"
+            "value": "API key in query"
           }
         }
       }
@@ -439,23 +286,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Basic auth"
-          }
-        }
-      }
-    },
-    "auth.type.bearer": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bearer token"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bearer token"
           }
         }
       }
@@ -1055,40 +885,6 @@
         }
       }
     },
-    "envs.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žádné prostředí. Přidejte ho tlačítkem +."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No environments. Add one with +."
-          }
-        }
-      }
-    },
-    "envs.globalsHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Globální proměnné platí ve všech projektech (nejnižší priorita)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Global variables apply in all projects (lowest priority)."
-          }
-        }
-      }
-    },
     "envs.name": {
       "extractionState": "manual",
       "localizations": {
@@ -1119,23 +915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "New environment"
-          }
-        }
-      }
-    },
-    "envs.projectHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proměnné projektu platí vždy; prostředí je přebíjí. Ukládají se do minorrest.yaml."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Project variables always apply; environments override them. Stored in minorrest.yaml."
           }
         }
       }
@@ -1187,40 +966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Environments"
-          }
-        }
-      }
-    },
-    "envs.tab.globals": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Globální"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Globals"
-          }
-        }
-      }
-    },
-    "envs.tab.project": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proměnné projektu"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Project variables"
           }
         }
       }
@@ -1888,6 +1633,23 @@
         }
       }
     },
+    "kv.hideSecrets": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrýt tajné hodnoty"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide secret values"
+          }
+        }
+      }
+    },
     "kv.kindFile": {
       "extractionState": "manual",
       "localizations": {
@@ -1922,6 +1684,23 @@
         }
       }
     },
+    "kv.lockedByName": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato hlavička se vždy ukládá do Klíčenky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This header is always stored in the Keychain"
+          }
+        }
+      }
+    },
     "kv.name": {
       "extractionState": "manual",
       "localizations": {
@@ -1952,6 +1731,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose file…"
+          }
+        }
+      }
+    },
+    "kv.showSecrets": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit tajné hodnoty"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show secret values"
           }
         }
       }
@@ -2846,13 +2642,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odeslat bez ověření certifikátu?"
+            "value": "TLS"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send without verifying the certificate?"
+            "value": "TLS"
           }
         }
       }
@@ -2863,13 +2659,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Request použije globální tajné proměnné {names} a pošle je na {host}. Globální proměnné sdílejí všechny projekty. Pokračujte, jen když tomuto serveru věříte."
+            "value": "Request použije globální tajné hodnoty {names} a pošle je na {host}. Globální hodnoty sdílejí všechny projekty. Pokračujte, jen když tomuto serveru věříte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The request uses the global secret variables {names} and sends them to {host}. Global variables are shared by all projects. Continue only if you trust this server."
+            "value": "The request uses the global secret values {names} and sends them to {host}. Global values are shared by all projects. Continue only if you trust this server."
           }
         }
       }
@@ -4081,87 +3877,87 @@
         }
       }
     },
-    "tree.deleteMany" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smazat označené ({count})"
+    "tree.deleteMany": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smazat označené ({count})"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete selected ({count})"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete selected ({count})"
           }
         }
       }
     },
-    "tree.deleteManyMessage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přesunout označené requesty (počet: {count}) do Koše?"
+    "tree.deleteManyMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesunout označené requesty (počet: {count}) do Koše?"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move the selected requests ({count}) to the Trash?"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the selected requests ({count}) to the Trash?"
           }
         }
       }
     },
-    "tree.sort" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seřadit"
+    "tree.sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seřadit"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sort"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort"
           }
         }
       }
     },
-    "tree.sortByMethod" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podle typu (metody)"
+    "tree.sortByMethod": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podle typu (metody)"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By type (method)"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By type (method)"
           }
         }
       }
     },
-    "tree.sortByName" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podle názvu"
+    "tree.sortByName": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podle názvu"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By name"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By name"
           }
         }
       }
@@ -4812,19 +4608,104 @@
         }
       }
     },
-    "scope.folderTitle": {
+    "scope.folders": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastavení složky „{name}“"
+            "value": "Složky"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folder settings “{name}”"
+            "value": "Folders"
+          }
+        }
+      }
+    },
+    "scope.global": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globální"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        }
+      }
+    },
+    "scope.hint.environment": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platí, když je prostředí vybrané. Přebíjí projekt, přednost má složka a request."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies when the environment is selected. Overrides the project, while folder and request win over it."
+          }
+        }
+      }
+    },
+    "scope.hint.folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platí pro requesty ve složce a podsložkách. Přebíjí prostředí, přednost má podsložka a request."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to requests in the folder and its subfolders. Overrides the environment, while subfolder and request win over it."
+          }
+        }
+      }
+    },
+    "scope.hint.global": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platí ve všech projektech, každá bližší úroveň je přebíjí."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to all projects, every closer level overrides it."
+          }
+        }
+      }
+    },
+    "scope.hint.project": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platí v celém projektu. Přebíjí globální, přednost má prostředí, složka a request."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to the whole project. Overrides global, while environment, folder and request win over it."
           }
         }
       }
@@ -4835,13 +4716,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výchozí HTTP nastavení projektu; request ho může přepsat."
+            "value": "Výchozí HTTP nastavení projektu. Zděděné hodnoty jsou z Nastavení aplikace, request je může přepsat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default HTTP settings of the project; a request can override them."
+            "value": "Default HTTP settings of the project. Inherited values come from the app settings, a request can override them."
           }
         }
       }
@@ -4876,23 +4757,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project name must not be empty."
-          }
-        }
-      }
-    },
-    "scope.projectTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nastavení projektu „{name}“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Project settings “{name}”"
           }
         }
       }
@@ -6189,23 +6053,6 @@
         }
       }
     },
-    "tls.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TLS"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TLS"
-          }
-        }
-      }
-    },
     "tls.version": {
       "extractionState": "manual",
       "localizations": {
@@ -7158,6 +7005,23 @@
         }
       }
     },
+    "auth.tokenHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearer token nebo API klíč zadejte v Hlavičkách se zámečkem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a Bearer token or an API key in Headers and lock it."
+          }
+        }
+      }
+    },
     "updates.section": {
       "extractionState": "manual",
       "localizations": {
@@ -7324,6 +7188,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update installation failed"
+          }
+        }
+      }
+    },
+    "headers.disable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off"
+          }
+        }
+      }
+    },
+    "headers.disableHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidá vypnutý řádek stejného názvu, request pak hlavičku nepošle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds a disabled row with the same name, the request then does not send the header"
+          }
+        }
+      }
+    },
+    "headers.inherited": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zděděné hlavičky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inherited headers"
           }
         }
       }
@@ -7844,13 +7759,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výchozí hodnoty pro všechny projekty; projekt, složka nebo request je může přepsat."
+            "value": "Výchozí hodnoty pro všechny projekty. Projekt nebo request je může přepsat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Defaults for all projects; a project, folder or request can override them."
+            "value": "Defaults for all projects. A project or request can override them."
           }
         }
       }
@@ -8150,13 +8065,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import API s klíčem v hlavičce nebo Bearer tokenem přidá do požadavků i odpovídající hlavičku.\nImportované parametry s příkladem jsou rovnou zapnuté.\nNastavení projektu a složky má přehlednější karty a ikony složek jsou větší.\nPo aktualizaci aplikace hned naběhne a novinky ukáže v samostatném okně."
+            "value": "Hlavičky lze nastavit i globálně a v prostředí a kteroukoli zamknout, hodnota je pak v Klíčence.\nBearer token a API klíč jsou nově zamčené hlavičky, stávající se převedou samy. V Auth zůstává Basic a OAuth 2.0.\nGlobální úroveň, projekt, prostředí a složky mají jedno společné okno nastavení.\nRequest ukazuje zděděné hlavičky a každou lze vypnout.\nImportované parametry s příkladem jsou rovnou zapnuté.\nPo aktualizaci aplikace hned naběhne a novinky ukáže v samostatném okně."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importing an API with a Bearer token or a key in a header also adds the matching header to requests.\nImported parameters with an example are enabled right away.\nProject and folder settings have clearer cards, and folder icons are larger.\nAfter an update the app opens at once and shows what is new in a window of its own."
+            "value": "Headers can also be set globally and per environment, and any of them can be locked to keep its value in the Keychain.\nA Bearer token and an API key are now locked headers, existing ones move there by themselves. Auth keeps Basic and OAuth 2.0.\nThe global level, project, environments and folders share one settings window.\nA request shows the headers it inherits and can turn each of them off.\nImported parameters with an example are enabled right away.\nAfter an update the app opens at once and shows what is new in a window of its own."
           }
         }
       }

@@ -15,8 +15,8 @@ final class AppModel {
     let environments: EnvironmentsStore
     let vars: VarsStore
     let updater = Updater()
-    var showEnvironments = false
     var showNewProject = false
+    /// Otevřené okno nastavení úrovní a úroveň vybraná při otevření.
     var scopeSettings: ScopeTarget?
     var importSession: ImportSession?
 
@@ -32,7 +32,7 @@ final class AppModel {
             appDir: workspace.directory)
         // A restart for an update must not lose unsaved tabs or a sheet being edited.
         updater.canInstallNow = { [unowned self] in
-            !tabs.anyDirty && !showEnvironments && !showNewProject && scopeSettings == nil && importSession == nil
+            !tabs.anyDirty && !showNewProject && scopeSettings == nil && importSession == nil
         }
         projects.onDiskChange = { [tree, tabs, environments, vars] id, rels in
             tree.diskChanged(id)
@@ -90,12 +90,13 @@ final class AppModel {
         vars.projectClosed(id)
     }
 
-    /// Okno Prostředí (⌘E, toolbar); bez aktivního projektu nic.
+    /// Nastavení aktivního prostředí (⌘E, toolbar), bez prostředí nastavení projektu.
     func openEnvironments() {
-        if projects.active != nil { showEnvironments = true }
+        let env = environments.active(projects.activeID) ?? environments.environments(projects.activeID).first
+        openScopeSettings(env.map { .environment(id: $0.id) } ?? .project)
     }
 
-    /// Nastavení složky / projektu; bez aktivního projektu nic.
+    /// Okno nastavení úrovní; bez aktivního projektu nic.
     func openScopeSettings(_ target: ScopeTarget) {
         if projects.active != nil { scopeSettings = target }
     }

@@ -15,6 +15,8 @@ nonisolated struct PrepareInput: Sendable {
     var runtime: [Var]
     var environment: [Var]
     var globals: [Var]
+    var environmentHeaders: [KeyValue] = []
+    var globalHeaders: [KeyValue] = []
     /// Globální výchozí nastavení.
     var defaults: HTTPSettings
     var baseDir: String
@@ -48,6 +50,21 @@ nonisolated struct PrepareInput: Sendable {
     }
 }
 
+nonisolated extension PrepareInput {
+    /// Bearer a API klíč na všech úrovních převedené na hlavičky.
+    func movingTokens() -> PrepareInput {
+        var out = self
+        out.request.auth.moveTokens(to: &out.request.headers)
+        out.project.auth.moveTokens(to: &out.project.headers)
+        out.folders = folders.map { folder in
+            var config = folder.config
+            config.auth.moveTokens(to: &config.headers)
+            return PrepareFolder(rel: folder.rel, config: config)
+        }
+        return out
+    }
+}
+
 /// Request připravený pro `HTTPEngine`.
 nonisolated struct Prepared: Sendable, Equatable {
     var request: PreparedRequest
@@ -63,22 +80,21 @@ nonisolated enum Prepare {
     /// Automatické hlavičky, které lze vypnout řádkem se stejným názvem a `enabled: false`.
     static let autoHeaders = ["User-Agent", "Accept", "Content-Type"]
 
-    /// Vyhodnotí proměnné, složí hlavičky (projekt → složky → request; nižší úroveň přepíše
-    /// stejný název bez ohledu na velikost písmen) a nastavení (request → projekt → výchozí).
+    /// Vyhodnotí proměnné, složí hlavičky (`HeaderMerge`) a nastavení (request → projekt → výchozí).
     /// Auth se zdědí (`AuthApply.effective`) a přidá za hlavičky. `async` kvůli OAuth (F7/2).
-    static func prepare(_ input: PrepareInput) async throws -> Prepared {
+    static func prepare(_ source: PrepareInput) async throws -> Prepared {
+        let input = source.movingTokens()
         let sc = scopes(input)
         let resVal = Resolver(scopes: sc)
         let req = input.request
         var url = try URLBuilder.build(req.url, path: req.params.path, query: req.params.query, resolver: resVal)
 
-        var levels = [input.project.headers]
-        levels += input.folders.map(\.config.headers)
-        levels.append(req.headers)
-        var (headers, noAuto) = try mergeHeaders(levels, resVal)
+        let merged = try HeaderMerge.merge(HeaderMerge.levels(input)) { try resVal.resolve($0).value }
         let body = try resolveBody(req.body, resVal)
 
         let auth = AuthApply.effective(req.auth, folders: input.folders, project: input.project.auth)
+        var rows = HeaderMerge.dropOverridden(merged.rows, by: auth, folders: input.folders)
+        var headers = rows.map(\.row)
         let queryNames = Set(try req.params.query.filter(\.enabled).map { try resVal.resolve($0.name).value })
         let str = req.settings.over(input.project.settings).over(input.defaults)
         var options = HTTPEngine.Options(str, userAgent: input.userAgent)
@@ -101,21 +117,34 @@ nonisolated enum Prepare {
             applied = try AuthApply.apply(auth.auth, headers: &headers, queryNames: queryNames, resVal)
             try await confirmGlobals(resVal, input, urls: targets)
         }
+        // Nevyplněná auth (nebo token v query) nic nepřidala, zděděná hlavička Authorization tedy platí dál.
+        if auth.auth.type != AuthType.none, !headers.contains(where: { $0.lowerName == "authorization" }) {
+            rows = merged.rows
+            headers = rows.map(\.row)
+        }
+        let globalNames = rows.filter { $0.source == .global && $0.row.isSecret && !$0.row.value.isEmpty }
+            .map { $0.row.name + ":" }
+        if !input.exportOnly { try await confirm(Set(globalNames), input, urls: [url]) }
         if let que = applied.query {
             url += (url.contains("?") ? "&" : "?") + URLBuilder.encodeQuery([que])
         }
 
         let secrets = sc.flatMap(\.vars).filter { $0.secret && !$0.value.isEmpty }.map(\.value) + applied.secrets
+            + headerSecrets(rows)
         var request = PreparedRequest(
             method: req.method.trimmingCharacters(in: .whitespaces).uppercased(),
-            url: url, headers: headers, body: body, baseDir: input.baseDir, noAuto: noAuto)
+            url: url, headers: headers, body: body, baseDir: input.baseDir,
+            noAuto: merged.noAuto)
         request.sensitiveHeaders = headers.filter { hdr in secrets.contains { hdr.value.contains($0) } }.map(\.name)
-        if auth.auth.type == AuthType.apiKey, let key = auth.auth.apiKey?.key {
-            request.sensitiveHeaders.append(try resVal.resolve(key).value)
-        }
         return Prepared(
             request: request, options: options, unresolved: resVal.unresolved, authSource: auth.source,
             secrets: secrets)
+    }
+
+    /// Hodnoty zamčených hlaviček k maskování, i bez schématu (`Bearer `).
+    private static func headerSecrets(_ rows: [MergedHeader]) -> [String] {
+        rows.filter(\.row.isSecret).flatMap { [$0.row.value, KeyValue.withoutScheme($0.row.value)] }
+            .filter { !$0.isEmpty && !$0.contains("{{") }
     }
 
     /// Ověření TLS vypnuté YAML projektu (ne uživatelem v Nastavení) platí jen pro potvrzené hosty.
@@ -141,8 +170,12 @@ nonisolated enum Prepare {
     /// Cizí projekt může `{{název}}` globálního tajemství poslat kamkoli: nový host se potvrzuje.
     /// Odmítnutí = `CANCELED`.
     static func confirmGlobals(_ resVal: Resolver, _ input: PrepareInput, urls: [String]) async throws {
-        guard let allow = input.allowGlobals, !resVal.usedGlobalSecrets.isEmpty else { return }
-        let names = resVal.usedGlobalSecrets.sorted()
+        try await confirm(resVal.usedGlobalSecrets, input, urls: urls)
+    }
+
+    private static func confirm(_ names: Set<String>, _ input: PrepareInput, urls: [String]) async throws {
+        guard let allow = input.allowGlobals, !names.isEmpty else { return }
+        let names = names.sorted()
         for host in Set(urls.map { URL(string: $0)?.host()?.lowercased() ?? $0 }).sorted() {
             guard await allow(host, names) else { throw CoreError(.canceled) }
         }
@@ -184,33 +217,6 @@ nonisolated enum Prepare {
             VarScope(.global, vars: i.globals)
         ]
         return str
-    }
-
-    /// Názvy zmíněné na nižší úrovni (zapnuté i vypnuté) odstraní zděděné, zapnuté řádky úrovně
-    /// se připojí. Vypnutý řádek automatické hlavičky bez zapnutého protějšku ji vypne (`noAuto`).
-    static func mergeHeaders(_ levels: [[KeyValue]], _ resVal: Resolver) throws -> ([KeyValue], [String]) {
-        var out: [KeyValue] = []
-        var disabled: Set<String> = []
-        for level in levels {
-            var rows: [KeyValue] = []
-            var names: Set<String> = []
-            for var hdr in level {
-                let name = try resVal.resolve(hdr.name.trimmingCharacters(in: .whitespaces)).value
-                if name.isEmpty { continue }
-                let key = name.lowercased()
-                names.insert(key)
-                guard hdr.enabled else {
-                    disabled.insert(key)
-                    continue
-                }
-                disabled.remove(key)
-                hdr.name = name
-                hdr.value = try resVal.resolve(hdr.value).value
-                rows.append(hdr)
-            }
-            out = out.filter { !names.contains($0.name.lowercased()) } + rows
-        }
-        return (out, autoHeaders.filter { disabled.contains($0.lowercased()) })
     }
 
     static func resolveBody(_ buf: Body, _ resVal: Resolver) throws -> Body {

@@ -22,11 +22,11 @@ struct FolderSecretsTests {
         }
         #expect(!(try yaml(folder.rel + "/_folder.yaml")).contains("folder-token"))
         #expect(!(try yaml(ProjectFormat.projectFile)).contains("project-pass"))
-        #expect(try project.loadFolderConfig(folder.rel).auth.bearer?.token == "folder-token")
+        #expect(try project.loadFolderConfig(folder.rel).headers.first?.value == "Bearer folder-token")
         #expect(project.config.vars.first?.value == "project-pass")
 
         let copy = try project.duplicate(folder.rel)
-        #expect(try project.loadFolderConfig(copy.rel).auth.bearer?.token == "folder-token")
+        #expect(try project.loadFolderConfig(copy.rel).headers.first?.value == "Bearer folder-token")
         #expect(try project.loadFolderConfig(copy.rel).id != project.loadFolderConfig(folder.rel).id)
     }
 

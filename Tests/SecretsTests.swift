@@ -12,7 +12,7 @@ final class SecretsTests: XCTestCase {
         let node = try project.createRequest(parent: "", name: "Login")
 
         var request = try project.loadRequest(node.rel)
-        request.auth = Auth(type: AuthType.bearer, bearer: BearerAuth(token: "s3cr3t-token"))
+        request.auth = Auth(type: AuthType.basic, basic: BasicAuth(username: "u", password: "s3cr3t-token"))
         request.headers = [
             KeyValue(name: "Authorization", value: "Bearer abc123"), KeyValue(name: "Accept", value: "*/*")
         ]
@@ -26,7 +26,7 @@ final class SecretsTests: XCTestCase {
         XCTAssertEqual(store.all.count, 2)
 
         let loaded = try project.loadRequest(node.rel)
-        XCTAssertEqual(loaded.auth.bearer?.token, "s3cr3t-token")
+        XCTAssertEqual(loaded.auth.basic?.password, "s3cr3t-token")
         XCTAssertEqual(loaded.headers.first?.value, "Bearer abc123")
     }
 

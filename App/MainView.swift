@@ -40,8 +40,11 @@ struct MainView: View {
         .toolbar(removing: .title)
         .task(id: model.vars.key) { await model.vars.refresh() }
         .sheet(isPresented: $model.showNewProject) { NewProjectSheet() }
-        .sheet(isPresented: $model.showEnvironments) { EnvironmentsSheet() }
-        .sheet(item: $model.scopeSettings) { ScopeSettingsSheet(target: $0) }
+        .sheet(
+            isPresented: Binding(get: { model.scopeSettings != nil }, set: { if !$0 { model.scopeSettings = nil } })
+        ) {
+            ScopeSettingsSheet(initial: model.scopeSettings ?? .project)
+        }
         .sheet(item: $model.importSession) { ImportSheet(session: $0) }
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first(where: Self.isSpecFile) else { return false }

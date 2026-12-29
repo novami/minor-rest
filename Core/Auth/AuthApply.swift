@@ -26,8 +26,9 @@ nonisolated enum AuthApply {
     }
 
     /// Přidá auth do hlaviček (vyhodnotí proměnné); API klíč v query vrátí jako `query` (připojí volající).
-    /// Ručně zadaná hlavička (`Authorization`, název API klíče) nebo zapnutý query parametr se stejným
-    /// názvem (`queryNames`) má přednost. `secrets` = hodnoty k maskování (API klíč).
+    /// Hlavička `Authorization` téže nebo bližší úrovně (vzdálenější odebral `HeaderMerge.dropOverridden`)
+    /// nebo zapnutý query parametr se stejným názvem (`queryNames`) má přednost.
+    /// `secrets` = hodnoty k maskování (API klíč).
     static func apply(
         _ auth: Auth, headers: inout [KeyValue], queryNames: Set<String>,
         _ resVal: Resolver
@@ -44,24 +45,13 @@ nonisolated enum AuthApply {
             guard !(user.isEmpty && pass.isEmpty), !hasHeader("Authorization") else { return (nil, []) }
             headers.append(
                 KeyValue(name: "Authorization", value: "Basic " + Data((user + ":" + pass).utf8).base64EncodedString()))
-        case AuthType.bearer:
-            let buf = auth.bearer ?? BearerAuth()
-            let token = try res(buf.token)
-            guard !token.isEmpty, !hasHeader("Authorization") else { return (nil, []) }
-            let prefix = try res(buf.prefix).trimmingCharacters(in: .whitespaces)
-            headers.append(KeyValue(name: "Authorization", value: (prefix.isEmpty ? "Bearer" : prefix) + " " + token))
         case AuthType.apiKey:
+            // Klíč v hlavičce převedl `Auth.moveTokens`, tady zbývá jen query.
             let keyVal = auth.apiKey ?? APIKeyAuth()
             let key = try res(keyVal.key).trimmingCharacters(in: .whitespaces)
             let value = try res(keyVal.value)
-            guard !key.isEmpty else { return (nil, []) }
-            let secrets = value.isEmpty ? [] : [value]
-            if keyVal.location == "query" {
-                return queryNames.contains(key) ? (nil, []) : (KeyValue(name: key, value: value), secrets)
-            }
-            guard !hasHeader(key) else { return (nil, []) }
-            headers.append(KeyValue(name: key, value: value))
-            return (nil, secrets)
+            guard !key.isEmpty, !queryNames.contains(key) else { return (nil, []) }
+            return (KeyValue(name: key, value: value), value.isEmpty ? [] : [value])
         default:
             break
         }
@@ -99,4 +89,28 @@ nonisolated struct OAuthContext {
     let client: OAuthClient
     let options: HTTPEngine.Options
     let projectID: String
+}
+
+nonisolated extension Auth {
+    /// Bearer a API klíč v hlavičce jsou obyčejné hlavičky: přesune je do `headers` jako zamčený řádek.
+    /// Auth pak je `none`, aby se dál nedědilo přihlášení vzdálenější úrovně. Zapnutý řádek stejného názvu
+    /// má přednost, chybějící token dá vypnutý řádek. API klíč v query zůstává, parametry se nedědí.
+    mutating func moveTokens(to headers: inout [KeyValue]) {
+        let row: KeyValue
+        switch type {
+        case AuthType.bearer:
+            let prefix = bearer?.prefix.trimmingCharacters(in: .whitespaces) ?? ""
+            let token = bearer?.token ?? ""
+            row = KeyValue(
+                name: "Authorization", value: (prefix.isEmpty ? "Bearer" : prefix) + " " + token,
+                enabled: !token.isEmpty, secret: true)
+        case AuthType.apiKey where apiKey?.location != "query":
+            row = KeyValue(name: apiKey?.key ?? "", value: apiKey?.value ?? "", secret: true)
+        default:
+            return
+        }
+        let present = headers.contains { ($0.enabled || !row.enabled) && $0.lowerName == row.lowerName }
+        if !row.lowerName.isEmpty, !present { headers.append(row) }
+        (type, bearer, apiKey) = (AuthType.none, nil, nil)
+    }
 }

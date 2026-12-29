@@ -36,13 +36,19 @@ nonisolated struct KeyValue: Hashable, Sendable {
     var description: String
     /// Jen query: prázdná hodnota se pošle jako `?name` místo `?name=`.
     var bare: Bool
+    /// Jen hlavičky: hodnota patří do Keychainu a v UI, historii a exportu se maskuje.
+    var secret: Bool
 
-    init(name: String = "", value: String = "", enabled: Bool = true, description: String = "", bare: Bool = false) {
+    init(
+        name: String = "", value: String = "", enabled: Bool = true, description: String = "", bare: Bool = false,
+        secret: Bool = false
+    ) {
         self.name = name
         self.value = value
         self.enabled = enabled
         self.description = description
         self.bare = bare
+        self.secret = secret
     }
 }
 
@@ -336,11 +342,13 @@ nonisolated struct EnvironmentConfig: Hashable, Sendable {
     var id: String
     var name: String
     var vars: [Var]
+    var headers: [KeyValue]
 
-    init(id: String = "", name: String = "", vars: [Var] = []) {
+    init(id: String = "", name: String = "", vars: [Var] = [], headers: [KeyValue] = []) {
         self.id = id
         self.name = name
         self.vars = vars
+        self.headers = headers
     }
 }
 

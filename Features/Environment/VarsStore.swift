@@ -13,12 +13,14 @@ final class VarsStore {
         var rel: String?
         var requestVars: [Var]
         var environment: EnvironmentConfig?
-        var globals: [Var]
+        var globals: GlobalsFile
         var runtime: [Var]
         var revision: Int
     }
 
     private(set) var context: VarContext?
+    /// Úrovně nad aktivním tabem (bez obsahu requestu) pro přehled zděděných hlaviček.
+    private(set) var levels: PrepareInput?
     private(set) var runtime: [String: [Var]] = [:]
     /// Zvýší se při změně konfigurace projektu/složky (disk, nastavení).
     private(set) var revision = 0
@@ -49,16 +51,20 @@ final class VarsStore {
     func refresh() async {
         guard let key else {
             context = nil
+            levels = nil
             return
         }
         guard let project = try? await projects.project(key.projectID) else { return }
         let rel = key.rel
         let folders = await Task.detached { rel.flatMap { try? project.folderChain($0) } ?? [] }.value
         guard self.key == key else { return }  // mezitím se změnil vstup
-        let input = PrepareInput(
+        var input = PrepareInput(
             request: Request(vars: key.requestVars), project: project.config,
             folders: folders, runtime: key.runtime,
-            environment: key.environment?.vars ?? [], globals: key.globals)
+            environment: key.environment?.vars ?? [], globals: key.globals.vars)
+        input.environmentHeaders = key.environment?.headers ?? []
+        input.globalHeaders = key.globals.headers
+        levels = input
         context = VarContext(projectID: key.projectID, tabID: key.tabID, infos: Prepare.explain(input))
     }
 

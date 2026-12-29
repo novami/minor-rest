@@ -4,15 +4,26 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Added
+
+- Headers can be set globally and per environment too, in the same order as variables: global, project, environment, folder, request. The closest level wins.
+- Any header can be locked. Its value is stored in the Keychain and hidden in history and masked cURL. A locked global header is sent to a new server only after you confirm it.
+- A request lists the headers it inherits, where they come from, and can turn each of them off.
+
 ### Changed
 
-- Importing an API with a Bearer or header API key scheme also adds the matching header row (for example `Authorization: Bearer {{token}}`) to each request.
+- Auth offers only Basic and OAuth 2.0. A Bearer token or an API key is a locked header, and existing ones move there automatically. An API key already set to be sent in the query keeps working.
+- Global, project, environment and folder settings share one window.
+- Auth set closer to the request replaces an inherited `Authorization` header. No auth on a folder or request also leaves out inherited locked headers.
+- Request variables show only when the request has some.
+- Importing an API with a Bearer or header API key scheme adds one locked header that the requests inherit.
 - Imported parameters with an explicit example are enabled right away.
 - Project and folder settings use highlighted cards with more padding, and folder icons in the sidebar are larger.
 - The path parameters table starts at the left edge, and the count in a request tab is separated by a dot.
 
 ### Fixed
 
+- Inherited HTTP settings of a project and request show the values from the app settings that are really used.
 - After an update the app opens its window and works at once. What is new shows in a window of its own that nothing waits for.
 
 ## [0.7.4] - 2026-12-25
