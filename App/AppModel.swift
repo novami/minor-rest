@@ -20,10 +20,17 @@ final class AppModel {
     var scopeSettings: ScopeTarget?
     var importSession: ImportSession?
 
-    private static func confirmRestart() -> Bool {
+    /// Otevřený dialog se při ukončení na uložení neptá, neuložené záložky ano.
+    private func confirmRestart() -> Bool {
+        var reasons: [String] = []
+        if runs.isSending { reasons.append(t("updates.restartEnds")) }
+        if showNewProject || scopeSettings != nil || importSession != nil {
+            reasons.append(t("updates.restartDiscards"))
+        }
+        guard !reasons.isEmpty else { return true }
         let alert = NSAlert()
         alert.messageText = t("updates.restartQuestion")
-        alert.informativeText = t("updates.restartEnds")
+        alert.informativeText = reasons.joined(separator: " ")
         alert.addButton(withTitle: t("updates.restartAndUpdate"))
         alert.addButton(withTitle: t("common.cancel"))
         return alert.runModal() == .alertFirstButtonReturn
@@ -40,7 +47,7 @@ final class AppModel {
             projects: projects, environments: environments, vars: vars, toasts: toasts, settings: settings,
             appDir: workspace.directory)
         // Unsaved tabs are asked about when the app quits.
-        updater.confirmRestart = { [unowned self] in !runs.isSending || Self.confirmRestart() }
+        updater.confirmRestart = { [unowned self] in confirmRestart() }
         projects.onDiskChange = { [tree, tabs, environments, vars] id, rels in
             tree.diskChanged(id)
             vars.invalidate()

@@ -8280,6 +8280,23 @@
         }
       }
     },
+    "updates.restartDiscards": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuložené změny v otevřeném dialogu se ztratí."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsaved changes in the open dialog will be lost."
+          }
+        }
+      }
+    },
     "updates.restartEnds": {
       "extractionState": "manual",
       "localizations": {
