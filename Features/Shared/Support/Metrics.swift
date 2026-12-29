@@ -41,7 +41,7 @@ struct ToolbarMenuLabel: View {
     var body: some View {
         HStack(spacing: Metrics.sm) {
             if let symbol { Image(systemName: symbol) }
-            Text(title)
+            Text(title).lineLimit(1)
             Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
         }
         .padding(.horizontal, Metrics.md)
