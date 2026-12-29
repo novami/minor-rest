@@ -26,6 +26,7 @@ struct MainView: View {
             .toolbar {
                 if !model.updater.showsReminder, let waiting = model.updater.waiting {
                     ToolbarItem(placement: .primaryAction) { UpdateButton(updater: model.updater, waiting: waiting) }
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
                 }
                 ToolbarItem(placement: .primaryAction) { EnvironmentPicker() }
                 ToolbarItem(placement: .primaryAction) { VarsOverviewButton() }

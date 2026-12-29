@@ -179,12 +179,25 @@ enum DebugTools {
                 .sorted { $0.isMainWindow && !$1.isMainWindow }
             for (i, window) in windows.enumerated() {
                 let target = i == 0 ? path : path.replacingOccurrences(of: ".png", with: "-\(i + 1).png")
+                if savePicture(of: window, to: target) { continue }
                 guard let view = window.contentView?.superview ?? window.contentView,
                     let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
                 else { continue }
                 view.cacheDisplay(in: view.bounds, to: rep)
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: target))
             }
+        }
+
+        /// Skutečný obraz okna i s horní lištou, kterou kreslí systém. Vlastní okna smí aplikace číst bez oprávnění.
+        private static func savePicture(of window: NSWindow, to path: String) -> Bool {
+            typealias Create = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+            guard window.occlusionState.contains(.visible),
+                let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
+                let image = unsafeBitCast(symbol, to: Create.self)(.null, 8, UInt32(window.windowNumber), 1)?
+                    .takeRetainedValue()
+            else { return false }
+            let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+            return (try? data?.write(to: URL(fileURLWithPath: path))) != nil
         }
 
         private static func dumpMenu() -> String {

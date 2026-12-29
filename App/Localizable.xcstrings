@@ -8082,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualizace se nainstaluje při ukončení aplikace, nebo hned tlačítkem v horní liště. Sama se aplikace nerestartuje.\nKdyž aktualizaci odkládáte déle než týden, připomene ji pruh nad requestem, nejvýš jednou denně.\nZáložky requestu a odpovědi ukazují počet položek v barevném štítku vedle názvu."
+            "value": "Nabídky projektů a prostředí mají na macOS 27 zase fajfku u vybrané položky.\nTexty tlačítek v horní liště už nekončí těsně u okraje.\nRestart kvůli aktualizaci se předem zeptá, když je otevřený dialog s neuloženými změnami."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An update is installed when you quit the app, or at once with the button in the toolbar. The app never restarts by itself.\nWhen you put an update off for more than a week, a bar over the request reminds you, once a day at most.\nTabs of the request and of the response show the number of items in a colored badge beside the name."
+            "value": "Menus of projects and environments show a checkmark at the chosen one again on macOS 27.\nTexts of the buttons in the toolbar no longer end right at their edges.\nA restart for an update asks first when a dialog with unsaved changes is open."
           }
         }
       }

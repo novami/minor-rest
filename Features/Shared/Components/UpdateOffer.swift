@@ -20,9 +20,9 @@ struct UpdateButton: View {
                 Button(t("updates.whatsNew")) { NSWorkspace.shared.open(page) }
             }
         } label: {
-            Label(name, systemImage: "arrow.down.circle")
-                .labelStyle(.titleAndIcon)
+            ToolbarMenuLabel(title: name, symbol: "arrow.down.circle")
         }
+        .menuIndicator(.hidden)
         .tint(waiting.isOverdue ? .orange : .accentColor)
         .help(t("updates.offer", ["version": waiting.version.description]))
     }

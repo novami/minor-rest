@@ -31,3 +31,19 @@ extension View {
         formStyle(.grouped).scrollDisabled(true).fixedSize(horizontal: false, vertical: true)
     }
 }
+
+/// Text tlačítka s nabídkou v horní liště. Šipka je součástí textu (`menuIndicator(.hidden)`), systémová by stála
+/// těsně u zaobleného okraje.
+struct ToolbarMenuLabel: View {
+    let title: String
+    var symbol: String?
+
+    var body: some View {
+        HStack(spacing: Metrics.sm) {
+            if let symbol { Image(systemName: symbol) }
+            Text(title).lineLimit(1)
+            Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
+        }
+        .padding(.horizontal, Metrics.md)
+    }
+}
