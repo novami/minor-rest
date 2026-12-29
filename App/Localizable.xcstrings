@@ -8082,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hlavičky lze nastavit i globálně a v prostředí a kteroukoli zamknout, hodnota je pak v Klíčence.\nBearer token a API klíč jsou nově zamčené hlavičky, stávající se převedou samy. V Auth zůstává Basic a OAuth 2.0.\nGlobální úroveň, projekt, prostředí a složky mají jedno společné okno nastavení.\nRequest ukazuje zděděné hlavičky a každou lze vypnout.\nImportované parametry s příkladem jsou rovnou zapnuté.\nAktualizace se nainstaluje při ukončení aplikace, nebo hned tlačítkem v horní liště. Sama se aplikace nerestartuje."
+            "value": "Aktualizace se nainstaluje při ukončení aplikace, nebo hned tlačítkem v horní liště. Sama se aplikace nerestartuje.\nKdyž aktualizaci odkládáte déle než týden, připomene ji pruh nad requestem, nejvýš jednou denně.\nZáložky requestu a odpovědi ukazují počet položek v barevném štítku vedle názvu."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Headers can also be set globally and per environment, and any of them can be locked to keep its value in the Keychain.\nA Bearer token and an API key are now locked headers, existing ones move there by themselves. Auth keeps Basic and OAuth 2.0.\nThe global level, project, environments and folders share one settings window.\nA request shows the headers it inherits and can turn each of them off.\nImported parameters with an example are enabled right away.\nAn update is installed when you quit the app, or at once with the button in the toolbar. The app never restarts by itself."
+            "value": "An update is installed when you quit the app, or at once with the button in the toolbar. The app never restarts by itself.\nWhen you put an update off for more than a week, a bar over the request reminds you, once a day at most.\nTabs of the request and of the response show the number of items in a colored badge beside the name."
           }
         }
       }
