@@ -43,6 +43,10 @@ nonisolated extension Project {
             let name = Slug.unique(Slug.make(env.name)) { taken.contains($0 + ".yaml") } + ".yaml"
             let target = environmentsURL.appending(path: name)
             var stored = env
+            let owner = "\(cfg.id)/\(env.id)"
+            try RequestSecrets.storeHeaders(owner: owner, &stored.headers, secrets: secrets)
+            try RequestSecrets.deleteRemovedHeaders(
+                owner: owner, old: existing?.env.headers ?? [], new: stored.headers, secrets: secrets)
             stored.vars = env.vars.withoutSecretValues
             try FileIO.writeYAML(stored, to: target)
             if let old = existing?.file, old.lastPathComponent != name { try? FileIO.fm.removeItem(at: old) }
@@ -59,7 +63,18 @@ nonisolated extension Project {
             }
             do { try trash(elem.file) } catch { throw CoreError(.trashFailed, error.localizedDescription) }
             try secrets.deleteAll(elem.env.vars, account: Self.account(cfg.id, id))
+            try RequestSecrets.deleteRemovedHeaders(
+                owner: "\(cfg.id)/\(id)", old: elem.env.headers, new: [], secrets: secrets)
         }
+    }
+
+    /// Prostředí s tajnými hodnotami z Keychainu.
+    func fillingSecrets(_ env: EnvironmentConfig, secrets: SecretStore) throws -> EnvironmentConfig {
+        var env = env
+        let id = locked { cfg.id }
+        env.vars = try secrets.fill(env.vars, account: Self.account(id, env.id))
+        env.headers = try RequestSecrets.fillHeaders(owner: "\(id)/\(env.id)", env.headers, secrets: secrets)
+        return env
     }
 
     /// Soubory prostředí podle názvu souboru (volat se zámkem).
@@ -84,35 +99,54 @@ nonisolated extension Project {
     }
 }
 
-/// Globální proměnné `globals.yaml` v adresáři aplikace (formát jako prostředí, jen `vars`).
+/// Globální proměnné a hlavičky `globals.yaml` v adresáři aplikace.
 nonisolated enum Globals {
     static let file = "globals.yaml"
+    private static let owner = "global"
 
-    /// Chybějící soubor = žádné proměnné; tajné hodnoty se doplní přes `SecretStore.fill`.
-    static func load(from dir: URL) throws -> [Var] {
+    /// Chybějící soubor = nic; tajné hodnoty doplní `fill`.
+    static func load(from dir: URL) throws -> GlobalsFile {
         let url = dir.appending(path: file)
-        guard FileIO.exists(url) else { return [] }
-        return try FileIO.readYAML(GlobalsFile.self, from: url).vars
+        guard FileIO.exists(url) else { return GlobalsFile() }
+        return try FileIO.readYAML(GlobalsFile.self, from: url)
     }
 
-    static func save(_ vars: [Var], to dir: URL, secrets: SecretStore) throws {
+    static func fill(_ globals: GlobalsFile, secrets: SecretStore) throws -> GlobalsFile {
+        GlobalsFile(
+            vars: try secrets.fill(globals.vars, account: Secrets.globalAccount),
+            headers: try RequestSecrets.fillHeaders(owner: owner, globals.headers, secrets: secrets))
+    }
+
+    static func save(_ globals: GlobalsFile, to dir: URL, secrets: SecretStore) throws {
         let old = try load(from: dir)
-        try secrets.sync(old: old, new: vars, account: Secrets.globalAccount)
+        try secrets.sync(old: old.vars, new: globals.vars, account: Secrets.globalAccount)
+        var stored = globals
+        stored.vars = globals.vars.withoutSecretValues
+        try RequestSecrets.storeHeaders(owner: owner, &stored.headers, secrets: secrets)
+        try RequestSecrets.deleteRemovedHeaders(owner: owner, old: old.headers, new: stored.headers, secrets: secrets)
         try FileIO.createDirectory(dir, intermediate: true)
-        try FileIO.writeYAML(GlobalsFile(vars: vars.withoutSecretValues), to: dir.appending(path: file))
+        try FileIO.writeYAML(stored, to: dir.appending(path: file))
     }
 }
 
-nonisolated struct GlobalsFile: YAMLCodable {
-    var vars: [Var]
+nonisolated struct GlobalsFile: YAMLCodable, Equatable, Sendable {
+    var vars: [Var] = []
+    var headers: [KeyValue] = []
 
     var yaml: YNode {
         var map = YMap()
         map.add("vars", .seq(vars.map(\.yaml)))
+        map.addIfNotEmpty("headers", headers)
         return map.node
     }
 
-    init(vars: [Var]) { self.vars = vars }
+    init(vars: [Var] = [], headers: [KeyValue] = []) {
+        self.vars = vars
+        self.headers = headers
+    }
 
-    init(yaml opt: YAMLObject) throws { vars = try opt.list("vars") }
+    init(yaml opt: YAMLObject) throws {
+        vars = try opt.list("vars")
+        headers = try opt.list("headers")
+    }
 }

@@ -1,59 +1,99 @@
 import Foundation
 
-/// Citlivé hodnoty requestů (hesla, tokeny, API klíče, Authorization/Cookie) žijí v Keychainu.
+/// Citlivé hodnoty (hesla, tokeny, zamčené hlavičky) žijí v Keychainu.
 /// V YAML zůstává jen `{{keychain}}`; účet = `<vlastník>/<pole>`, vlastník `<projectId>/req/<id>`,
-/// `<projectId>/folder/<id>` nebo `proj/<id>`.
-/// Tajné proměnné mají pole `var.<název>`.
+/// `<projectId>/folder/<id>`, `<projectId>/<envId>`, `proj/<id>` nebo `global`.
+/// Tajné proměnné mají pole `var.<název>`, hlavičky `header/<název>`.
 nonisolated enum RequestSecrets {
     static let marker = "{{keychain}}"
-    private static let sensitiveHeaders: Set<String> = ["authorization", "proxy-authorization", "cookie"]
+    fileprivate static let sensitiveHeaders: Set<String> = ["authorization", "proxy-authorization", "cookie"]
 
     /// Literál = neprázdná hodnota bez proměnných; ty zůstávají v YAML.
     static func isLiteral(_ value: String) -> Bool { !value.isEmpty && !value.contains("{{") }
 
-    /// Projde všechna citlivá pole (název pole, hodnota).
-    fileprivate static func visit(
+    private struct Field {
+        var slot: String
+        /// Dřívější pole hlavičky podle pořadí řádku.
+        var legacy: String?
+        var isLiteral: Bool
+    }
+
+    private struct HeaderSlot {
+        var index: Int
+        var slot: String
+        var legacy: String?
+    }
+
+    /// Pole zamčených hlaviček (`#2` u opakovaného názvu); `legacy` měly jen hlavičky chráněné podle názvu.
+    private static func headerSlots(_ headers: [KeyValue]) -> [HeaderSlot] {
+        var seen: [String: Int] = [:]
+        return headers.indices.compactMap { i in
+            let name = headers[i].lowerName
+            guard headers[i].isSecret, !name.isEmpty else { return nil }
+            let count = (seen[name] ?? 0) + 1
+            seen[name] = count
+            return HeaderSlot(
+                index: i, slot: "header/" + name + (count == 1 ? "" : "#\(count)"),
+                legacy: sensitiveHeaders.contains(name) ? "header.\(i)" : nil)
+        }
+    }
+
+    /// Projde všechna citlivá pole (pole, hodnota).
+    private static func visit(
         _ auth: inout Auth, _ headers: inout [KeyValue], _ vars: inout [Var],
-        _ body: (String, inout String) throws -> Void
+        _ body: (Field, inout String) throws -> Void
     )
         rethrows {
+        func visit(_ slot: String, _ value: inout String) throws {
+            try body(Field(slot: slot, isLiteral: isLiteral(value)), &value)
+        }
         if var basic = auth.basic {
-            try body("basic.password", &basic.password)
+            try visit("basic.password", &basic.password)
             auth.basic = basic
         }
         if var bearer = auth.bearer {
-            try body("bearer.token", &bearer.token)
+            try visit("bearer.token", &bearer.token)
             auth.bearer = bearer
         }
         if var apiKey = auth.apiKey {
-            try body("apikey.value", &apiKey.value)
+            try visit("apikey.value", &apiKey.value)
             auth.apiKey = apiKey
         }
         if var oauth2 = auth.oauth2 {
-            try body("oauth2.clientSecret", &oauth2.clientSecret)
-            try body("oauth2.password", &oauth2.password)
+            try visit("oauth2.clientSecret", &oauth2.clientSecret)
+            try visit("oauth2.password", &oauth2.password)
             auth.oauth2 = oauth2
         }
-        for i in headers.indices where sensitiveHeaders.contains(headers[i].name.lowercased()) {
-            try body("header.\(i)", &headers[i].value)
+        for hdr in headerSlots(headers) {
+            let field = Field(slot: hdr.slot, legacy: hdr.legacy, isLiteral: headers[hdr.index].hasLiteralSecret)
+            try body(field, &headers[hdr.index].value)
         }
         for i in vars.indices where vars[i].secret && !vars[i].name.isEmpty {
-            try body("var.\(vars[i].name)", &vars[i].value)
+            try visit("var.\(vars[i].name)", &vars[i].value)
         }
+    }
+
+    static func hasLiteral(auth: Auth, headers: [KeyValue], vars: [Var]) -> Bool {
+        var (auth, headers, vars) = (auth, headers, vars)
+        var found = false
+        visit(&auth, &headers, &vars) { field, _ in found = found || field.isLiteral }
+        return found
     }
 
     /// Literály přesune do Keychainu a v YAML je nahradí značkou; ostatní pole smaže ze starých položek.
     static func store(
         owner: String, auth: inout Auth, headers: inout [KeyValue], vars: inout [Var], secrets: SecretStore
     ) throws {
-        try visit(&auth, &headers, &vars) { slot, value in
-            let account = "\(owner)/\(slot)"
-            if isLiteral(value) {
+        try visit(&auth, &headers, &vars) { field, value in
+            if value == marker { return }
+            let account = "\(owner)/\(field.slot)"
+            if field.isLiteral {
                 try secrets.set(account: account, value: value)
                 value = marker
-            } else if value != marker {
+            } else {
                 try secrets.delete(account: account)
             }
+            if let legacy = field.legacy { try secrets.delete(account: "\(owner)/\(legacy)") }
         }
     }
 
@@ -61,9 +101,24 @@ nonisolated enum RequestSecrets {
     static func fill(
         owner: String, auth: inout Auth, headers: inout [KeyValue], vars: inout [Var], secrets: SecretStore
     ) throws {
-        try visit(&auth, &headers, &vars) { slot, value in
-            if value == marker { value = try secrets.get(account: "\(owner)/\(slot)") ?? "" }
+        try visit(&auth, &headers, &vars) { field, value in
+            guard value == marker else { return }
+            value =
+                try secrets.get(account: "\(owner)/\(field.slot)")
+                ?? field.legacy.flatMap { try secrets.get(account: "\(owner)/\($0)") } ?? ""
         }
+    }
+
+    /// Jen hlavičky (prostředí a globální, jejich proměnné ukládá `SecretStore.sync`).
+    static func storeHeaders(owner: String, _ headers: inout [KeyValue], secrets: SecretStore) throws {
+        var (auth, vars) = (Auth(), [Var]())
+        try store(owner: owner, auth: &auth, headers: &headers, vars: &vars, secrets: secrets)
+    }
+
+    static func fillHeaders(owner: String, _ headers: [KeyValue], secrets: SecretStore) throws -> [KeyValue] {
+        var (auth, vars, headers) = (Auth(), [Var](), headers)
+        try fill(owner: owner, auth: &auth, headers: &headers, vars: &vars, secrets: secrets)
+        return headers
     }
 
     /// Účet requestu a složky patří projektu: cizí projekt se stejným ID requestu cizí tajemství nedostane.
@@ -74,11 +129,13 @@ nonisolated enum RequestSecrets {
         _ move: (from: String, to: String), auth: inout Auth, headers: inout [KeyValue], vars: inout [Var],
         secrets: SecretStore
     ) throws {
-        try visit(&auth, &headers, &vars) { slot, value in
-            guard value == marker, try secrets.get(account: "\(move.to)/\(slot)") == nil,
+        try visit(&auth, &headers, &vars) { field, value in
+            let slot = field.legacy ?? field.slot  // staré účty znají jen dřívější pole hlaviček
+            guard value == marker, try secrets.get(account: "\(move.to)/\(field.slot)") == nil,
+                try secrets.get(account: "\(move.to)/\(slot)") == nil,
                 let old = try secrets.get(account: "\(move.from)/\(slot)")
             else { return }
-            try secrets.set(account: "\(move.to)/\(slot)", value: old)
+            try secrets.set(account: "\(move.to)/\(field.slot)", value: old)
         }
     }
 
@@ -90,22 +147,46 @@ nonisolated enum RequestSecrets {
         }
     }
 
-    /// Smaže položky citlivých hlaviček, které po změně (přesun, smazání, přejmenování) už nemají své místo.
+    /// Smaže položky zamčených hlaviček, které po změně (smazání, přejmenování, odemčení) už neexistují,
+    /// a dřívější pole podle pořadí, jakmile má hodnotu pole podle názvu.
     static func deleteRemovedHeaders(owner: String, old: [KeyValue], new: [KeyValue], secrets: SecretStore) throws {
-        func slots(_ rows: [KeyValue]) -> Set<Int> {
-            Set(rows.indices.filter { sensitiveHeaders.contains(rows[$0].name.lowercased()) })
+        let kept = headerSlots(new)
+        for hdr in headerSlots(old) {
+            if !kept.contains(where: { $0.slot == hdr.slot }) {
+                try secrets.delete(account: "\(owner)/\(hdr.slot)")
+            }
+            let moved = !kept.contains { $0.slot == hdr.slot && $0.legacy == hdr.legacy }
+            if let legacy = hdr.legacy, try moved || secrets.get(account: "\(owner)/\(hdr.slot)") != nil {
+                try secrets.delete(account: "\(owner)/\(legacy)")
+            }
         }
-        let keep = slots(new)
-        for idx in slots(old).subtracting(keep) { try secrets.delete(account: "\(owner)/header.\(idx)") }
     }
 
-    /// Smaže všechny položky vlastníka (po smazání requestu).
-    static func deleteAll(owner: String, secrets: SecretStore) {
-        let slots =
-            ["basic.password", "bearer.token", "apikey.value", "oauth2.clientSecret", "oauth2.password"]
-            + (0..<32).map { "header.\($0)" }
-        for slot in slots { try? secrets.delete(account: "\(owner)/\(slot)") }
+    /// Smaže tokeny, které se z Auth přesunuly do hlavičky.
+    static func deleteMovedAuth(owner: String, old: Auth, new: Auth, secrets: SecretStore) throws {
+        if old.bearer != nil && new.bearer == nil { try secrets.delete(account: "\(owner)/bearer.token") }
+        if old.apiKey != nil && new.apiKey == nil { try secrets.delete(account: "\(owner)/apikey.value") }
     }
+}
+
+nonisolated extension KeyValue {
+    var lowerName: String { name.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    /// Hlavička chráněná vždy podle názvu (`Authorization`, `Cookie`…).
+    var isSensitiveName: Bool { RequestSecrets.sensitiveHeaders.contains(lowerName) }
+
+    /// Zamčená hlavička (zámečkem nebo podle názvu).
+    var isSecret: Bool { secret || isSensitiveName }
+
+    /// Hodnota bez schématu (`Bearer `, `Basic `…).
+    static func withoutScheme(_ value: String) -> String {
+        value.replacingOccurrences(
+            of: #"^\s*(bearer|basic|token|apikey|digest)\s+"#, with: "",
+            options: [.regularExpression, .caseInsensitive])
+    }
+
+    /// Hodnota obsahuje něco víc než proměnné a schéma, tedy patří do Keychainu.
+    var hasLiteralSecret: Bool { AuthApply.isLiteral(Self.withoutScheme(value + " ")) }
 }
 
 nonisolated extension Request {
@@ -156,12 +237,7 @@ nonisolated extension FolderConfig {
     func storingSecrets(_ secrets: SecretStore, projectID: String) throws -> FolderConfig {
         var res = self
         if res.id.isEmpty {
-            var needed = false
-            var probe = self
-            RequestSecrets.visit(&probe.auth, &probe.headers, &probe.vars) { _, value in
-                needed = needed || RequestSecrets.isLiteral(value)
-            }
-            guard needed else { return self }
+            guard RequestSecrets.hasLiteral(auth: auth, headers: headers, vars: vars) else { return self }
             res.id = ULID.make()
         }
         try RequestSecrets.store(

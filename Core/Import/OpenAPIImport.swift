@@ -189,24 +189,6 @@ nonisolated enum OpenAPIImport {
         return groups
     }
 
-    /// Hlavička odpovídající schématu zabezpečení (Bearer, API klíč v hlavičce), aby byla vidět v Headers.
-    /// Auth zůstává nastavená, ruční hlavička se stejným názvem má při odeslání přednost, takže se neduplikuje.
-    private static func authHeader(_ auth: Auth?, existing: [KeyValue], skip: Bool) -> [KeyValue] {
-        guard !skip, let auth else { return [] }
-        let row: KeyValue
-        switch auth.type {
-        case AuthType.bearer:
-            guard let bear = auth.bearer else { return [] }
-            let prefix = bear.prefix.isEmpty ? "Bearer" : bear.prefix
-            row = KeyValue(name: "Authorization", value: prefix + " " + bear.token)
-        case AuthType.apiKey:
-            guard let key = auth.apiKey, key.location == "header", !key.key.isEmpty else { return [] }
-            row = KeyValue(name: key.key, value: key.value)
-        default: return []
-        }
-        return existing.contains { $0.name.caseInsensitiveCompare(row.name) == .orderedSame } ? [] : [row]
-    }
-
     private static func populate(_ project: Project, parent: String, _ spec: APISpec, _ opt: ImportOptions) throws
         -> Int {
         var count = 0
@@ -218,8 +200,8 @@ nonisolated enum OpenAPIImport {
                 res.method = op.method
                 res.url = op.url.isEmpty ? "{{baseUrl}}" + op.path : op.url
                 res.params = Params(query: op.query, path: op.pathParams)
-                res.headers = op.headers + authHeader(op.auth ?? spec.auth, existing: op.headers, skip: spec.postman)
-                if let arg = op.auth { res.auth = arg }
+                res.headers = op.headers
+                if let arg = op.auth, arg != spec.auth { res.auth = arg }
                 if let buf = op.body { res.body = buf }
                 res.docs = op.description
                 try project.saveRequest(node.rel, res)

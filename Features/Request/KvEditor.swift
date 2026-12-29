@@ -14,7 +14,12 @@ struct KvEditor<Row: KvRow>: View {
     var valuesFor: ((String) -> [String])?
     var noteTitle = t("kv.description")
     var valueCell: ((Binding<Row>, _ ghost: Bool) -> AnyView)?
+    /// Hlavičky: zámeček u hodnoty, zamčená hodnota se skrývá.
+    var lockable = false
+    /// Zobrazení zamčených hodnot řízené zvenku, `nil` = vlastní přepínač nad tabulkou.
+    var reveal: Bool?
 
+    @State private var ownReveal = false
     @State private var bulk: String?
     @State private var bulkBase: [KeyValue] = []
     @State private var dragging: Int?
@@ -55,6 +60,11 @@ struct KvEditor<Row: KvRow>: View {
         HStack {
             if let title { Text(title).font(fonts.ui.bold()) }
             Spacer()
+            if reveal == nil, lockable, bulk == nil, rows.contains(where: \.isLocked) {
+                Button(t(ownReveal ? "kv.hideSecrets" : "kv.showSecrets")) { ownReveal.toggle() }
+                    .buttonStyle(.link)
+                    .font(fonts.small)
+            }
             if !fixed, Row.self == KeyValue.self {
                 Button(bulk == nil ? t("kv.bulk") : t("kv.table")) {
                     if bulk == nil {
@@ -192,13 +202,35 @@ struct KvEditor<Row: KvRow>: View {
     private func valueField(_ res: Binding<Row>, ghost: Bool) -> some View {
         if let valueCell {
             valueCell(res, ghost)
+        } else if lockable {
+            HStack(spacing: Metrics.xs) {
+                if res.wrappedValue.isMasked && !(reveal ?? ownReveal) {
+                    SecureField("", text: res.value).textFieldStyle(.roundedBorder).font(fonts.code)
+                } else {
+                    plainValue(res, ghost: ghost)
+                }
+                lockButton(res, ghost: ghost)
+            }
         } else {
-            VarField(
-                text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont,
-                completions: valuesFor.map { fn in
-                    { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
-                })
+            plainValue(res, ghost: ghost)
         }
+    }
+
+    private func lockButton(_ res: Binding<Row>, ghost: Bool) -> some View {
+        let row = res.wrappedValue
+        return Toggle(isOn: res.locked) { Image(systemName: row.isLocked ? "lock.fill" : "lock.open") }
+            .toggleStyle(.button).buttonStyle(.borderless)
+            .frame(width: 20).opacity(ghost ? 0 : 1)
+            .disabled(ghost || row.isLockedByName)
+            .help(t(row.isLockedByName ? "kv.lockedByName" : "envs.secret"))
+    }
+
+    private func plainValue(_ res: Binding<Row>, ghost: Bool) -> some View {
+        VarField(
+            text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont,
+            completions: valuesFor.map { fn in
+                { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
+            })
     }
 
     private func deleteButton(_ i: Int, ghost: Bool) -> some View {
@@ -285,6 +317,18 @@ protocol KvRow: Equatable {
     var value: String { get set }
     var enabled: Bool { get set }
     var note: String { get set }
+    var locked: Bool { get set }
+    /// Zamčené zámečkem nebo podle názvu.
+    var isLocked: Bool { get }
+    var isLockedByName: Bool { get }
+    /// Zamčená hodnota, která není jen odkazem na proměnnou.
+    var isMasked: Bool { get }
+}
+
+extension KvRow {
+    var isLocked: Bool { false }
+    var isLockedByName: Bool { false }
+    var isMasked: Bool { false }
 }
 
 extension KeyValue: KvRow {
@@ -293,10 +337,22 @@ extension KeyValue: KvRow {
         get { description }
         set { description = newValue }
     }
+    var locked: Bool {
+        get { secret }
+        set { secret = newValue }
+    }
+    var isLocked: Bool { isSecret }
+    var isLockedByName: Bool { isSensitiveName }
+    var isMasked: Bool { isSecret && (hasLiteralSecret || !value.contains("{{")) }
 }
 
 extension MultipartPart: KvRow {
     init() { self.init(name: "") }
+    /// Zámeček mají jen hlavičky.
+    var locked: Bool {
+        get { false }
+        set { _ = newValue }
+    }
     var note: String {
         get { contentType }
         set { contentType = newValue }

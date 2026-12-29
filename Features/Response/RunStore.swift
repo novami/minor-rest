@@ -80,10 +80,11 @@ final class RunStore {
         OAuthParams, HTTPEngine.Options
     ) {
         let project = try await projects.project(projectID)
-        let vars = try await environments.varsForSend(projectID)
+        let levels = try await environments.levelsForSend(projectID)
         let input = PrepareInput(
             request: Request(), project: project.config, folders: try rel.map { try project.folderChain($0) } ?? [],
-            runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals,
+            runtime: self.vars.runtimeVars(projectID), environment: levels.environment.vars,
+            globals: levels.globals.vars,
             defaults: settings.value.requests.http, allowInsecure: insecureConsent(projectID))
         var gated = input
         gated.allowGlobals = globalsConsent(projectID)
@@ -169,12 +170,15 @@ final class RunStore {
     private func prepare(_ projectID: String, _ rel: String, _ draft: Request, exportOnly: Bool = false)
         async throws -> Prepared {
         let project = try await projects.project(projectID)
-        let vars = try await environments.varsForSend(projectID)
+        let levels = try await environments.levelsForSend(projectID)
         var input = PrepareInput(
                 request: draft, project: project.config, folders: try project.folderChain(rel),
-                runtime: self.vars.runtimeVars(projectID), environment: vars.environment, globals: vars.globals,
+                runtime: self.vars.runtimeVars(projectID), environment: levels.environment.vars,
+            globals: levels.globals.vars,
                 defaults: settings.value.requests.http, baseDir: project.root.path, userAgent: settings.userAgent,
                 oauth: oauth, allowInsecure: insecureConsent(projectID))
+        input.environmentHeaders = levels.environment.headers
+        input.globalHeaders = levels.globals.headers
         input.exportOnly = exportOnly
         input.allowGlobals = globalsConsent(projectID)
         var prepared = try await Prepare.prepare(input)

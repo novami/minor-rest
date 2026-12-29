@@ -386,8 +386,10 @@ struct VarHoverView: View {
 @MainActor
 enum VarSourceText {
     /// „Složka: api/users“, „Prostředí“ …
-    static func text(_ info: VarInfo) -> String {
-        let str = t("vars.source." + info.source.rawValue)
-        return info.ref.isEmpty ? str : str + ": " + info.ref
+    static func text(_ info: VarInfo) -> String { text(info.source, info.ref) }
+
+    static func text(_ source: VarSource, _ ref: String) -> String {
+        let str = t("vars.source." + source.rawValue)
+        return ref.isEmpty ? str : str + ": " + ref
     }
 }

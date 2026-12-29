@@ -14,13 +14,13 @@ struct SendSecurityTests {
         project.secrets = MemorySecrets()
         let node = try project.createRequest(parent: "", name: "Login")
         var request = try project.loadRequest(node.rel)
-        request.auth = Auth(type: AuthType.bearer, bearer: BearerAuth(token: "s3cr3t"))
+        request.auth = Auth(type: AuthType.basic, basic: BasicAuth(username: "u", password: "s3cr3t"))
         try project.saveRequest(node.rel, request)
 
-        project.secrets = MemorySecrets(["req/\(request.id)/bearer.token": "s3cr3t"])
+        project.secrets = MemorySecrets(["req/\(request.id)/basic.password": "s3cr3t"])
         project.migrateSecrets(claimLegacy: known)
 
-        #expect(try project.loadRequest(node.rel).auth.bearer?.token == (known ? "s3cr3t" : ""))
+        #expect(try project.loadRequest(node.rel).auth.basic?.password == (known ? "s3cr3t" : ""))
     }
 
     @Test(arguments: [nil, false, true] as [Bool?])

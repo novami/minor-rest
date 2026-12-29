@@ -9,6 +9,6 @@ REST klient pro macOS 26+ (Apple Silicon), Swift: SwiftUI + AppKit, URLSession, 
 - Do logů nikdy `Authorization`/`Cookie` ani těla; citlivé hodnoty requestů jen v Keychainu (`RequestSecrets`).
 - Jednořádková pole s proměnnými = `VarField` (ne `CodeTextView`). JSON formátovat `JSONFormatter` z jádra, ne `JSONSerialization`.
 - Chyby jako `CoreError` s kódem, UI texty jen v `Localizable.xcstrings` přes `t()`.
-- UTF-8 + NFC; názvy souborů ASCII slug, diakritika jen v poli `name`; YAML formát beze změny oproti Go verzi.
+- UTF-8 + NFC; názvy souborů ASCII slug, diakritika jen v poli `name`; YAML formát zpětně čitelný z Go verze, navíc jen nepovinná pole (`secret` u hlaviček, `headers` u prostředí a globálních).
 - Složky s velkým počátečním písmenem (výjimka `.github`). Dokumentace (.md) anglicky, texty v aplikaci česky a anglicky.
 - Testy: hlavní cesta + nejdůležitější edge case, Swift Testing (`@Test(arguments:)`); případy z Go testů v tagu `go-wails-f4`.

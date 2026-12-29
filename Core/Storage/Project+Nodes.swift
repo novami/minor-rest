@@ -38,7 +38,10 @@ nonisolated extension Project {
 
     func loadRequest(_ rel: String) throws -> Request {
         try locked {
-            try FileIO.readYAML(Request.self, from: try requestURL(rel)).fillingSecrets(secrets, projectID: cfg.id)
+            var res = try FileIO.readYAML(Request.self, from: try requestURL(rel))
+                .fillingSecrets(secrets, projectID: cfg.id)
+            res.auth.moveTokens(to: &res.headers)
+            return res
         }
     }
 
@@ -49,12 +52,15 @@ nonisolated extension Project {
             let file = try requestURL(rel)
             guard FileIO.exists(file) else { throw CoreError(.notFound, rel) }
             var res = request
+            res.auth.moveTokens(to: &res.headers)
+            var oldAuth = Auth()
             var oldVars: [Var] = []
             var oldHeaders: [KeyValue] = []
             if let current = try? FileIO.readYAML(Request.self, from: file) {
                 res.id = current.id
                 res.name = current.name
                 res.seq = current.seq
+                oldAuth = current.auth
                 oldVars = current.vars
                 oldHeaders = current.headers
             }
@@ -63,6 +69,7 @@ nonisolated extension Project {
             try RequestSecrets.deleteRemovedHeaders(
                 owner: owner, old: oldHeaders, new: stored.headers, secrets: secrets)
             try RequestSecrets.deleteRemovedVars(owner: owner, old: oldVars, new: stored.vars, secrets: secrets)
+            try RequestSecrets.deleteMovedAuth(owner: owner, old: oldAuth, new: stored.auth, secrets: secrets)
             try FileIO.writeYAML(stored, to: file)
         }
     }
@@ -93,8 +100,10 @@ nonisolated extension Project {
 
     func loadFolderConfig(_ rel: String) throws -> FolderConfig {
         try locked {
-            try FileIO.readYAML(FolderConfig.self, from: try folderFile(rel))
+            var res = try FileIO.readYAML(FolderConfig.self, from: try folderFile(rel))
                 .fillingSecrets(secrets, projectID: cfg.id)
+            res.auth.moveTokens(to: &res.headers)
+            return res
         }
     }
 
@@ -106,12 +115,14 @@ nonisolated extension Project {
             let old = try? FileIO.readYAML(FolderConfig.self, from: file)
             var config = config
             if config.id.isEmpty { config.id = old?.id ?? "" }
+            config.auth.moveTokens(to: &config.headers)
             let stored = try config.storingSecrets(secrets, projectID: cfg.id)
             if let old, !old.id.isEmpty {
                 let owner = RequestSecrets.owner(cfg.id, "folder", old.id)
                 try RequestSecrets.deleteRemovedHeaders(
                     owner: owner, old: old.headers, new: stored.headers, secrets: secrets)
                 try RequestSecrets.deleteRemovedVars(owner: owner, old: old.vars, new: stored.vars, secrets: secrets)
+                try RequestSecrets.deleteMovedAuth(owner: owner, old: old.auth, new: stored.auth, secrets: secrets)
             }
             try FileIO.writeYAML(stored, to: file)
         }

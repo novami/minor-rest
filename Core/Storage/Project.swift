@@ -85,7 +85,7 @@ nonisolated final class Project: @unchecked Sendable {
         if cfg.id.isEmpty { throw CoreError(.projectInvalid, "missing id") }
         if !isSafeID(cfg.id) { throw CoreError(.projectInvalid, "invalid id") }
         let project = Project(root: root, config: cfg, trash: trash)
-        project.cfg = (try? cfg.fillingSecrets(project.secrets)) ?? cfg
+        project.cfg = ((try? cfg.fillingSecrets(project.secrets)) ?? cfg).movingTokens()
         return project
     }
 
@@ -104,14 +104,18 @@ nonisolated final class Project: @unchecked Sendable {
             var config = config
             config.id = cfg.id
             config.formatVersion = cfg.formatVersion
+            config.auth.moveTokens(to: &config.headers)
+            let file = root.appending(path: ProjectFormat.projectFile)
+            let old = try? FileIO.readYAML(ProjectConfig.self, from: file)
             let stored = try config.storingSecrets(secrets)
             try RequestSecrets.deleteRemovedHeaders(
                 owner: "proj/\(cfg.id)", old: cfg.headers, new: stored.headers, secrets: secrets)
             try RequestSecrets.deleteRemovedVars(
                 owner: "proj/\(cfg.id)", old: cfg.vars, new: stored.vars, secrets: secrets)
-            try FileIO.writeYAML(stored, to: root.appending(path: ProjectFormat.projectFile))
-            cfg = try FileIO.readYAML(ProjectConfig.self, from: root.appending(path: ProjectFormat.projectFile))
-                .fillingSecrets(secrets)
+            try RequestSecrets.deleteMovedAuth(
+                owner: "proj/\(cfg.id)", old: old?.auth ?? Auth(), new: stored.auth, secrets: secrets)
+            try FileIO.writeYAML(stored, to: file)
+            cfg = try FileIO.readYAML(ProjectConfig.self, from: file).fillingSecrets(secrets)
             try Self.syncGitignore(root: root, ignore: config.ignoreResponsesInGit)
         }
     }
@@ -121,7 +125,7 @@ nonisolated final class Project: @unchecked Sendable {
         try locked {
             var fresh: ProjectConfig = try FileIO.readYAML(from: root.appending(path: ProjectFormat.projectFile))
             fresh.id = cfg.id
-            cfg = (try? fresh.fillingSecrets(secrets)) ?? fresh
+            cfg = ((try? fresh.fillingSecrets(secrets)) ?? fresh).movingTokens()
         }
     }
 
@@ -169,6 +173,15 @@ nonisolated final class Project: @unchecked Sendable {
         default: return
         }
         try FileIO.writeAtomic(Data((lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n").utf8), to: file)
+    }
+}
+
+nonisolated extension ProjectConfig {
+    /// Bearer a API klíč převedené na hlavičky.
+    func movingTokens() -> ProjectConfig {
+        var out = self
+        out.auth.moveTokens(to: &out.headers)
+        return out
     }
 }
 

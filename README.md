@@ -4,8 +4,9 @@ A simple and clear REST client for macOS (Apple Silicon), written in Swift (Swif
 
 - Projects → folders → requests, stored as readable YAML files (git-friendly)
 - GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, with raw / form-urlencoded / multipart / binary bodies
-- Variables and environments, secret values in the macOS Keychain
-- Authorization: Basic, Bearer, API Key, OAuth2
+- Environments, secret values in the macOS Keychain
+- Authorization: Basic, OAuth2, tokens and API keys as locked headers
+- Variables and headers on every level: global, project, environment, folder, request (the closest one wins)
 - HTTP/1.1 / HTTP/2 (as the server allows), redirects, detailed timing, IP addresses, header and body sizes
 - Saved responses with automatic versioning and a comparison of versions
 - OpenAPI 3.x / Swagger 2.0 and Postman collection (v2.x) import, copy a request as cURL with one click
@@ -28,7 +29,7 @@ python3 Scripts/check-ui.py
 The Debug build is signed "to run locally" (no certificate) and the updater is off in it. Structure and rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Sensitive data
-Secret variables, passwords, tokens, API keys and `Authorization` / `Cookie` values in requests are stored in the macOS Keychain (service `MinorREST`), and only the `{{keychain}}` marker stays in the YAML files. Existing projects are migrated automatically when opened. Headers and bodies are never written to logs.
+Secret variables, passwords, locked headers and `Authorization` / `Cookie` values are stored in the macOS Keychain (service `MinorREST`), and only the `{{keychain}}` marker stays in the YAML files. Existing projects are migrated automatically when opened. Headers and bodies are never written to logs.
 
 ## Distribution and updates
 Developer ID and notarization, updates from GitHub Releases (`MinorUpdater` checks the SHA-256, the Developer ID signature with the same Team ID, the Bundle ID and a higher version). A release is made by a tag `X.Y.Z` on `main` (`git tag 1.2.3 && git push origin 1.2.3`) and the asset is named `MinorREST-X.Y.Z.zip`.

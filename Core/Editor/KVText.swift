@@ -8,10 +8,11 @@ nonisolated enum KVBulk {
         }.joined(separator: "\n")
     }
 
-    /// Popisy se převezmou podle názvu z `prev`; řádek bez `:` je `bare` jen při `allowBare` (query).
+    /// Popisy a zámečky se převezmou podle názvu z `prev`; řádek bez `:` je `bare` jen při `allowBare` (query).
     static func parse(_ text: String, prev: [KeyValue], allowBare: Bool = false) -> [KeyValue] {
         var desc: [String: String] = [:]
         for res in prev where !res.description.isEmpty && desc[res.name] == nil { desc[res.name] = res.description }
+        let locked = Set(prev.filter(\.secret).map(\.name))
         return text.split(separator: "\n", omittingEmptySubsequences: true).compactMap { raw in
             var line = raw.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty else { return nil }
@@ -22,7 +23,7 @@ nonisolated enum KVBulk {
             let value = colon.map { String(line[line.index(after: $0)...]).trimmingCharacters(in: .whitespaces) } ?? ""
             return KeyValue(
                 name: name, value: value, enabled: enabled, description: desc[name] ?? "",
-                bare: colon == nil && allowBare)
+                bare: colon == nil && allowBare, secret: locked.contains(name))
         }
     }
 }

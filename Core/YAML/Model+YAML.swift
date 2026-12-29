@@ -9,6 +9,7 @@ nonisolated extension KeyValue: YAMLCodable {
         mapVal.add("enabled", enabled)
         mapVal.addIfNotEmpty("description", description)
         mapVal.addIfTrue("bare", bare)
+        mapVal.addIfTrue("secret", secret)
         return mapVal.node
     }
 
@@ -16,7 +17,8 @@ nonisolated extension KeyValue: YAMLCodable {
         self.init(
             name: try opt.string("name"), value: try opt.string("value"),
             enabled: try opt.bool("enabled", default: true),
-            description: try opt.string("description"), bare: try opt.bool("bare"))
+            description: try opt.string("description"), bare: try opt.bool("bare"),
+            secret: try opt.bool("secret"))
     }
 }
 
@@ -321,10 +323,13 @@ nonisolated extension EnvironmentConfig: YAMLCodable {
         mapVal.add("id", id)
         mapVal.add("name", name)
         mapVal.addIfNotEmpty("vars", vars)
+        mapVal.addIfNotEmpty("headers", headers)
         return mapVal.node
     }
 
     init(yaml opt: YAMLObject) throws {
-        self.init(id: try opt.string("id"), name: try opt.string("name"), vars: try opt.list("vars"))
+        self.init(
+            id: try opt.string("id"), name: try opt.string("name"), vars: try opt.list("vars"),
+            headers: try opt.list("headers"))
     }
 }
