@@ -33,6 +33,7 @@ final class RunStore {
     }
 
     private(set) var runs: [String: Run] = [:]
+    var isSending: Bool { runs.values.contains(where: \.running) }
     /// Uložené verze per request (klíč `projectID/requestID`), načtené při zobrazení záložky Verze.
     /// Historie odeslání (všechny projekty, nejnovější první).
     private(set) var historyItems: [HistoryItem] = []

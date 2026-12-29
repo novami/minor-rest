@@ -12,6 +12,7 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Changed
 
+- The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit, or at once with the button in the toolbar. After 7 days without the update a bar over the request reminds you, once a day at most.
 - Auth offers only Basic and OAuth 2.0. A Bearer token or an API key is a locked header, and existing ones move there automatically. An API key already set to be sent in the query keeps working.
 - Global, project, environment and folder settings share one window.
 - Auth set closer to the request replaces an inherited `Authorization` header. No auth on a folder or request also leaves out inherited locked headers.

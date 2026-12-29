@@ -7906,23 +7906,6 @@
         }
       }
     },
-    "updates.postponed": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualizace se nainstaluje, jakmile nebude neuložená práce."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The update will be installed once there is no unsaved work."
-          }
-        }
-      }
-    },
     "updates.downloading": {
       "extractionState": "manual",
       "localizations": {
@@ -7946,13 +7929,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Staženo. Instaluji a restartuji aplikaci…"
+            "value": "Instaluji a restartuji aplikaci…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloaded. Installing and restarting the app…"
+            "value": "Installing and restarting the app…"
           }
         }
       }
@@ -8048,13 +8031,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "MinorREST se aktualizovala z verze {old} na {new} a znovu se spustila."
+            "value": "MinorREST se aktualizovala z verze {old} na {new}."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MinorREST was updated from version {old} to {new} and restarted."
+            "value": "MinorREST was updated from version {old} to {new}."
           }
         }
       }
@@ -8099,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hlavičky lze nastavit i globálně a v prostředí a kteroukoli zamknout, hodnota je pak v Klíčence.\nBearer token a API klíč jsou nově zamčené hlavičky, stávající se převedou samy. V Auth zůstává Basic a OAuth 2.0.\nGlobální úroveň, projekt, prostředí a složky mají jedno společné okno nastavení.\nRequest ukazuje zděděné hlavičky a každou lze vypnout.\nImportované parametry s příkladem jsou rovnou zapnuté.\nPo aktualizaci aplikace hned naběhne a novinky ukáže v samostatném okně."
+            "value": "Hlavičky lze nastavit i globálně a v prostředí a kteroukoli zamknout, hodnota je pak v Klíčence.\nBearer token a API klíč jsou nově zamčené hlavičky, stávající se převedou samy. V Auth zůstává Basic a OAuth 2.0.\nGlobální úroveň, projekt, prostředí a složky mají jedno společné okno nastavení.\nRequest ukazuje zděděné hlavičky a každou lze vypnout.\nImportované parametry s příkladem jsou rovnou zapnuté.\nAktualizace se nainstaluje při ukončení aplikace, nebo hned tlačítkem v horní liště. Sama se aplikace nerestartuje."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Headers can also be set globally and per environment, and any of them can be locked to keep its value in the Keychain.\nA Bearer token and an API key are now locked headers, existing ones move there by themselves. Auth keeps Basic and OAuth 2.0.\nThe global level, project, environments and folders share one settings window.\nA request shows the headers it inherits and can turn each of them off.\nImported parameters with an example are enabled right away.\nAfter an update the app opens at once and shows what is new in a window of its own."
+            "value": "Headers can also be set globally and per environment, and any of them can be locked to keep its value in the Keychain.\nA Bearer token and an API key are now locked headers, existing ones move there by themselves. Auth keeps Basic and OAuth 2.0.\nThe global level, project, environments and folders share one settings window.\nA request shows the headers it inherits and can turn each of them off.\nImported parameters with an example are enabled right away.\nAn update is installed when you quit the app, or at once with the button in the toolbar. The app never restarts by itself."
           }
         }
       }
@@ -8116,13 +8099,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala."
+            "value": "Verze {version} se nenainstalovala, dál běží předchozí."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app restarted, but version {version} was not installed."
+            "value": "Version {version} was not installed, the previous one still runs."
           }
         }
       }
@@ -8191,6 +8174,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "The last check failed."
+          }
+        }
+      }
+    },
+    "updates.installsOnQuit": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nainstaluje se při ukončení aplikace"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will be installed when you quit the app"
+          }
+        }
+      }
+    },
+    "updates.offer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MinorREST {version} je připravená"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MinorREST {version} is ready"
+          }
+        }
+      }
+    },
+    "updates.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verze {version} je připravená. Nainstaluje se při ukončení aplikace."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version {version} is ready. It will be installed when you quit the app."
+          }
+        }
+      }
+    },
+    "updates.remindTomorrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připomenout zítra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind Me Tomorrow"
+          }
+        }
+      }
+    },
+    "updates.reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MinorREST {version} čeká na instalaci. Aktualizaci odkládáte už {days} dní."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MinorREST {version} is waiting to be installed. You have been putting the update off for {days} days."
+          }
+        }
+      }
+    },
+    "updates.restartAndUpdate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restartovat a aktualizovat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart and Update"
+          }
+        }
+      }
+    },
+    "updates.restartEnds": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart přeruší odesílaný request."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The restart will cancel a request that is being sent."
+          }
+        }
+      }
+    },
+    "updates.restartQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restartovat MinorREST a aktualizovat?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart MinorREST to update it?"
           }
         }
       }
