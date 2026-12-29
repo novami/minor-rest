@@ -17,19 +17,16 @@ struct MainView: View {
             sidebar
                 .navigationSplitViewColumnWidth(min: 180, ideal: 260, max: 600)
         } detail: {
-            ResponseSplit(height: responseHeight, collapsed: activeRun == nil) {
-                requestPane
-            } bottom: {
-                if let tab = model.tabs.active, let run = activeRun {
-                    ResponsePane(tabID: tab.id, run: run, section: tab.responseSection)
-                } else {
-                    Text(t("response.empty") + " · " + t("response.emptyHint"))
-                        .font(fonts.small).foregroundStyle(.secondary).lineLimit(1)
-                        .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 0) {
+                if model.updater.showsReminder, let waiting = model.updater.waiting {
+                    UpdateBanner(updater: model.updater, waiting: waiting)
                 }
+                requestAndResponse(fonts, height: responseHeight)
             }
             .toolbar {
+                if !model.updater.showsReminder, let waiting = model.updater.waiting {
+                    ToolbarItem(placement: .primaryAction) { UpdateButton(updater: model.updater, waiting: waiting) }
+                }
                 ToolbarItem(placement: .primaryAction) { EnvironmentPicker() }
                 ToolbarItem(placement: .primaryAction) { VarsOverviewButton() }
             }
@@ -62,6 +59,21 @@ struct MainView: View {
             #if DEBUG
                 DebugTools.runIfRequested(model)
             #endif
+        }
+    }
+
+    private func requestAndResponse(_ fonts: AppFonts, height: Binding<CGFloat>) -> some View {
+        ResponseSplit(height: height, collapsed: activeRun == nil) {
+            requestPane
+        } bottom: {
+            if let tab = model.tabs.active, let run = activeRun {
+                ResponsePane(tabID: tab.id, run: run, section: tab.responseSection)
+            } else {
+                Text(t("response.empty") + " · " + t("response.emptyHint"))
+                    .font(fonts.small).foregroundStyle(.secondary).lineLimit(1)
+                    .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

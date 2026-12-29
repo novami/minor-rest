@@ -29,24 +29,10 @@ struct ResponseTabs: View {
     }
 
     private func bar(_ sections: [ResponseSection], _ current: ResponseSection) -> some View {
-        HStack(spacing: Metrics.xxs) {
-            ForEach(sections, id: \.self) { str in
-                Button {
-                    model.tabs.edit { $0.responseSection = str }
-                } label: {
-                    HStack(spacing: Metrics.xs) {
-                        Text(t("response.tab.\(str.rawValue)"))
-                        if let num = count(str), num > 0 {
-                            Text("\(num)").font(fonts.small).foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
-                    .background(current == str ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: 5))
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        SectionTabs(
+            items: sections.map { .init(section: $0, title: t("response.tab.\($0.rawValue)"), number: count($0) ?? 0) },
+            current: current
+        ) { str in model.tabs.edit { $0.responseSection = str } }
     }
 
     private func count(_ str: ResponseSection) -> Int? {

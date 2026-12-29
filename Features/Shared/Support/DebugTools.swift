@@ -1,4 +1,5 @@
 import AppKit
+import MinorUpdater
 
 /// Ladicí přepínače pro ověřování UI z příkazové řádky (jen Debug build, bez oprávnění k nahrávání obrazovky):
 /// `--snapshot <soubor.png>` vykreslí hlavní okno do PNG, `--dump-menu <soubor.txt>` vypíše menu,
@@ -15,6 +16,7 @@ import AppKit
 /// filtr těla,
 /// `--debug-env <název>` vybere prostředí aktivního projektu, `--debug-secret <název>=<hodnota>` do něj uloží tajnou
 /// proměnnou, `--debug-no-keychain` drží tajemství jen v paměti (Keychain se nečte, v Release bez účinku).
+/// `--debug-update <dny>` nabídne novější verzi, která už tolik dní čeká.
 /// Jazyk lze vynutit standardním `-AppleLanguages '(en)'`.
 enum DebugTools {
     /// Náhradní adresář workspace (`--workspace-dir`), v Release vždy `nil`.
@@ -75,6 +77,9 @@ enum DebugTools {
                     try? await Task.sleep(for: .seconds(0.5))
                     await selectEnvironment(model, env, secret: value("--debug-secret"))
                 }
+            }
+            if let days = value("--debug-update").flatMap(Int.init) {
+                model.updater.simulateWaiting(SemanticVersion(major: 1, minor: 2, patch: 3), days: days)
             }
             if args.contains("--debug-send") { scheduleSend(model) }
             if args.contains("--debug-sequence") { scheduleSequence(model) }

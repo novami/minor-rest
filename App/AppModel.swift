@@ -20,6 +20,15 @@ final class AppModel {
     var scopeSettings: ScopeTarget?
     var importSession: ImportSession?
 
+    private static func confirmRestart() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = t("updates.restartQuestion")
+        alert.informativeText = t("updates.restartEnds")
+        alert.addButton(withTitle: t("updates.restartAndUpdate"))
+        alert.addButton(withTitle: t("common.cancel"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     init() {
         settings = SettingsStore(directory: workspace.directory)
         projects = ProjectsStore(workspace: workspace, toasts: toasts)
@@ -30,10 +39,8 @@ final class AppModel {
         runs = RunStore(
             projects: projects, environments: environments, vars: vars, toasts: toasts, settings: settings,
             appDir: workspace.directory)
-        // A restart for an update must not lose unsaved tabs or a sheet being edited.
-        updater.canInstallNow = { [unowned self] in
-            !tabs.anyDirty && !showNewProject && scopeSettings == nil && importSession == nil
-        }
+        // Unsaved tabs are asked about when the app quits.
+        updater.confirmRestart = { [unowned self] in !runs.isSending || Self.confirmRestart() }
         projects.onDiskChange = { [tree, tabs, environments, vars] id, rels in
             tree.diskChanged(id)
             vars.invalidate()

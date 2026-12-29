@@ -16,7 +16,7 @@ struct UpdatesSettingsTab: View {
                 checkFailed: t("updates.checkFailed"),
                 never: t("updates.never"),
                 checkNow: t("updates.checkNow"),
-                postponed: t("updates.postponed"),
+                ready: { version in MainActor.assumeIsolated { t("updates.ready", ["version": version]) } },
                 downloading: t("updates.downloading"),
                 installing: t("updates.installing"),
                 restartNeeded: t("updates.restartNeeded"),

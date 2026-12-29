@@ -4,6 +4,11 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+
+- The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit, or at once with the button in the toolbar. After 7 days without the update a bar over the request reminds you, once a day at most.
+- Tabs of the request and of the response look the same and show the number of items in a colored badge beside the name.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added
