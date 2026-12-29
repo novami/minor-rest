@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
 ### Added
 
 - Headers can be set globally and per environment too, in the same order as variables: global, project, environment, folder, request. The closest level wins.
