@@ -7,6 +7,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 ### Fixed
 
 - A restart for an update started in the settings asks first when a dialog with unsaved changes is open.
+- Menus of projects and environments show a checkmark at the chosen one on macOS 27.
+- Texts of the buttons in the toolbar do not end right at their edges.
 
 ## [0.9.0] - 2026-12-29
 

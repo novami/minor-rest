@@ -17,15 +17,15 @@ struct EnvironmentPicker: View {
             Divider()
             Button(t("env.manage")) { model.openEnvironments() }
         } label: {
-            Text(active.map { t("env.title", ["name": $0.name]) } ?? t("env.none"))
+            ToolbarMenuLabel(title: active.map { t("env.title", ["name": $0.name]) } ?? t("env.none"))
         }
+        .menuIndicator(.hidden)
         .disabled(model.projects.active == nil)
         .task(id: model.projects.active?.id) { if let id = model.projects.active?.id { await envs.load(id) } }
     }
 
-    @ViewBuilder private func item(_ title: String, checked: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            if checked { Label(title, systemImage: "checkmark") } else { Text(title) }
-        }
+    /// Fajfku kreslí systém, obrázek v nabídce macOS 27 skryje.
+    private func item(_ title: String, checked: Bool, _ action: @escaping () -> Void) -> some View {
+        Toggle(title, isOn: Binding(get: { checked }, set: { _ in action() }))
     }
 }

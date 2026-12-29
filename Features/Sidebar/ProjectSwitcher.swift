@@ -9,15 +9,10 @@ struct ProjectSwitcher: View {
         let projects = model.projects
         Menu {
             ForEach(projects.list, id: \.id) { par in
-                Button {
-                    projects.activate(par.id)
-                } label: {
-                    if par.id == projects.activeID {
-                        Label(title(par), systemImage: "checkmark")
-                    } else {
-                        Text(title(par))
-                    }
-                }
+                // Fajfku kreslí systém, obrázek v nabídce macOS 27 skryje.
+                Toggle(
+                    title(par),
+                    isOn: Binding(get: { par.id == projects.activeID }, set: { _ in projects.activate(par.id) }))
             }
             if !projects.list.isEmpty { Divider() }
             ForEach(projects.unavailable, id: \.self) { path in
@@ -38,11 +33,10 @@ struct ProjectSwitcher: View {
             }
             .disabled(projects.active == nil)
         } label: {
-            Label(projects.active.map(title) ?? t("project.none"), systemImage: "folder")
-                .labelStyle(.titleAndIcon)
+            ToolbarMenuLabel(title: projects.active.map(title) ?? t("project.none"), symbol: "folder")
                 .fontWeight(.semibold)
-                .padding(.horizontal, Metrics.sm)
         }
+        .menuIndicator(.hidden)
         .help(projects.active?.path ?? "")
     }
 
