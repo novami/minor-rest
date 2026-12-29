@@ -2,9 +2,14 @@ import Foundation
 
 /// Hromadná úprava řádků KvEditoru: řádek `název: hodnota`, prefix `//` = vypnutý.
 nonisolated enum KVBulk {
-    static func text(_ rows: [KeyValue]) -> String {
+    /// Zástupný text skryté hodnoty, při převodu zpět se nahradí původní.
+    static let hidden = "••••"
+
+    /// `hideSecrets` = zamčené hodnoty se do textu nevypíšou.
+    static func text(_ rows: [KeyValue], hideSecrets: Bool = false) -> String {
         rows.map { res in
-            (res.enabled ? "" : "//") + res.name + (res.bare && res.value.isEmpty ? "" : ": \(res.value)")
+            let value = hideSecrets && res.isSecret && res.hasLiteralSecret ? hidden : res.value
+            return (res.enabled ? "" : "//") + res.name + (res.bare && value.isEmpty ? "" : ": \(value)")
         }.joined(separator: "\n")
     }
 
@@ -12,6 +17,7 @@ nonisolated enum KVBulk {
     static func parse(_ text: String, prev: [KeyValue], allowBare: Bool = false) -> [KeyValue] {
         var desc: [String: String] = [:]
         for res in prev where !res.description.isEmpty && desc[res.name] == nil { desc[res.name] = res.description }
+        var values = Dictionary(grouping: prev, by: \.name).mapValues { $0.map(\.value) }
         let locked = Set(prev.filter(\.secret).map(\.name))
         return text.split(separator: "\n", omittingEmptySubsequences: true).compactMap { raw in
             var line = raw.trimmingCharacters(in: .whitespaces)
@@ -20,7 +26,10 @@ nonisolated enum KVBulk {
             if !enabled { line = String(line.dropFirst(2)).trimmingCharacters(in: .whitespaces) }
             let colon = line.firstIndex(of: ":")
             let name = String(colon.map { line[..<$0] } ?? line[...]).trimmingCharacters(in: .whitespaces)
-            let value = colon.map { String(line[line.index(after: $0)...]).trimmingCharacters(in: .whitespaces) } ?? ""
+            var value = colon.map { String(line[line.index(after: $0)...]).trimmingCharacters(in: .whitespaces) } ?? ""
+            // Opakovaný název bere hodnoty v pořadí řádků.
+            let original = values[name]?.isEmpty == false ? values[name]?.removeFirst() : nil
+            if value == hidden { value = original ?? "" }
             return KeyValue(
                 name: name, value: value, enabled: enabled, description: desc[name] ?? "",
                 bare: colon == nil && allowBare, secret: locked.contains(name))

@@ -52,6 +52,23 @@
         }
       }
     },
+    "auth.inheritedHeader": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlašuje zděděná hlavička Authorization ({source})."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The inherited Authorization header signs in ({source})."
+          }
+        }
+      }
+    },
     "auth.inheritFrom": {
       "extractionState": "manual",
       "localizations": {
@@ -167,6 +184,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "The project has no default sign-in."
+          }
+        }
+      }
+    },
+    "auth.ownHeader": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlašuje vlastní hlavička Authorization v Hlavičkách."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Authorization header set in Headers signs in."
           }
         }
       }

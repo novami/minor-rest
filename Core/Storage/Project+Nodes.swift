@@ -64,7 +64,8 @@ nonisolated extension Project {
                 oldVars = current.vars
                 oldHeaders = current.headers
             }
-            let stored = try res.storingSecrets(secrets, projectID: cfg.id)
+            let marked = RequestSecrets.markedSlots(auth: oldAuth, headers: oldHeaders, vars: oldVars)
+            let stored = try res.storingSecrets(secrets, projectID: cfg.id, cleanup: .delete(slots: marked))
             let owner = RequestSecrets.owner(cfg.id, "req", res.id)
             try RequestSecrets.deleteRemovedHeaders(
                 owner: owner, old: oldHeaders, new: stored.headers, secrets: secrets)
@@ -81,18 +82,22 @@ nonisolated extension Project {
             for file in requestFiles(in: root) {
                 guard let res = try? FileIO.readYAML(Request.self, from: file), !res.id.isEmpty else { continue }
                 if claimLegacy { try? res.claimingLegacySecrets(secrets, projectID: cfg.id) }
-                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id), stored != res else { continue }
+                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id, cleanup: .keep),
+                    stored != res
+                else { continue }
                 try? FileIO.writeYAML(stored, to: file)
             }
             for file in folderFiles(in: root) {
                 guard let res = try? FileIO.readYAML(FolderConfig.self, from: file) else { continue }
                 if claimLegacy { try? res.claimingLegacySecrets(secrets, projectID: cfg.id) }
-                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id), stored != res else { continue }
+                guard let stored = try? res.storingSecrets(secrets, projectID: cfg.id, cleanup: .keep),
+                    stored != res
+                else { continue }
                 try? FileIO.writeYAML(stored, to: file)
             }
             if let cur = try? FileIO.readYAML(
                 ProjectConfig.self, from: root.appending(path: ProjectFormat.projectFile)),
-                let stored = try? cur.storingSecrets(secrets), stored != cur {
+                let stored = try? cur.storingSecrets(secrets, cleanup: .keep), stored != cur {
                 try? FileIO.writeYAML(stored, to: root.appending(path: ProjectFormat.projectFile))
             }
         }
@@ -116,7 +121,9 @@ nonisolated extension Project {
             var config = config
             if config.id.isEmpty { config.id = old?.id ?? "" }
             config.auth.moveTokens(to: &config.headers)
-            let stored = try config.storingSecrets(secrets, projectID: cfg.id)
+            let marked = old.map { RequestSecrets.markedSlots(auth: $0.auth, headers: $0.headers, vars: $0.vars) }
+            let stored = try config.storingSecrets(
+                secrets, projectID: cfg.id, cleanup: .delete(slots: marked ?? []))
             if let old, !old.id.isEmpty {
                 let owner = RequestSecrets.owner(cfg.id, "folder", old.id)
                 try RequestSecrets.deleteRemovedHeaders(

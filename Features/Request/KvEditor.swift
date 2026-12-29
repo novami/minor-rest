@@ -20,6 +20,9 @@ struct KvEditor<Row: KvRow>: View {
     var reveal: Bool?
 
     @State private var ownReveal = false
+    /// Rozepsané pole se nepřepíná mezi skrytým a viditelným, ztratilo by fokus.
+    @State private var plainEditing: Int?
+    @FocusState private var secureEditing: Int?
     @State private var bulk: String?
     @State private var bulkBase: [KeyValue] = []
     @State private var dragging: Int?
@@ -69,7 +72,7 @@ struct KvEditor<Row: KvRow>: View {
                 Button(bulk == nil ? t("kv.bulk") : t("kv.table")) {
                     if bulk == nil {
                         bulkBase = rows as? [KeyValue] ?? []
-                        bulk = KVBulk.text(bulkBase)
+                        bulk = KVBulk.text(bulkBase, hideSecrets: lockable && !(reveal ?? ownReveal))
                     } else {
                         bulk = nil
                     }
@@ -142,7 +145,7 @@ struct KvEditor<Row: KvRow>: View {
             }
             .padding(.leading, Metrics.sm)
             cell { nameCell(res, ghost: ghost) }
-            cell { valueField(res, ghost: ghost) }
+            cell { valueField(i, res, ghost: ghost) }
             cell {
                 TextField("", text: res.note, prompt: ghost ? Text(noteTitle).foregroundStyle(.tertiary) : nil)
                     .textFieldStyle(.roundedBorder)
@@ -199,15 +202,18 @@ struct KvEditor<Row: KvRow>: View {
     }
 
     @ViewBuilder
-    private func valueField(_ res: Binding<Row>, ghost: Bool) -> some View {
+    private func valueField(_ i: Int, _ res: Binding<Row>, ghost: Bool) -> some View {
         if let valueCell {
             valueCell(res, ghost)
         } else if lockable {
             HStack(spacing: Metrics.xs) {
-                if res.wrappedValue.isMasked && !(reveal ?? ownReveal) {
+                if !(reveal ?? ownReveal), secureEditing == i || (res.wrappedValue.isMasked && plainEditing != i) {
                     SecureField("", text: res.value).textFieldStyle(.roundedBorder).font(fonts.code)
+                        .focused($secureEditing, equals: i)
                 } else {
-                    plainValue(res, ghost: ghost)
+                    plainValue(res, ghost: ghost) { editing in
+                        if editing { plainEditing = i } else if plainEditing == i { plainEditing = nil }
+                    }
                 }
                 lockButton(res, ghost: ghost)
             }
@@ -225,9 +231,9 @@ struct KvEditor<Row: KvRow>: View {
             .help(t(row.isLockedByName ? "kv.lockedByName" : "envs.secret"))
     }
 
-    private func plainValue(_ res: Binding<Row>, ghost: Bool) -> some View {
+    private func plainValue(_ res: Binding<Row>, ghost: Bool, onEditing: ((Bool) -> Void)? = nil) -> some View {
         VarField(
-            text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont,
+            text: res.value, placeholder: ghost ? t("kv.value") : "", font: fonts.codeNSFont, onEditing: onEditing,
             completions: valuesFor.map { fn in
                 { [name = res.wrappedValue.name] in HeaderHints.complete($0, in: fn(name)) }
             })
@@ -343,7 +349,7 @@ extension KeyValue: KvRow {
     }
     var isLocked: Bool { isSecret }
     var isLockedByName: Bool { isSensitiveName }
-    var isMasked: Bool { isSecret && (hasLiteralSecret || !value.contains("{{")) }
+    var isMasked: Bool { isSecret && hasLiteralSecret }
 }
 
 extension MultipartPart: KvRow {

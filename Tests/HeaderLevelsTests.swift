@@ -131,4 +131,33 @@ struct HeaderLevelsTests {
         try project.saveRequest(node.rel, loaded)
         #expect(store.all == ["\(owner)/header/authorization": "Bearer old"])
     }
+
+    /// Uložení na Macu bez hodnoty v Keychainu nesmí značku smazat, smazání známé hodnoty ano.
+    @Test(arguments: [false, true])
+    func markerSurvivesSaveWithoutKeychainValue(known: Bool) throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "minorrest-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let project = try Project.create(name: "Demo", in: dir)
+        project.secrets = MemorySecrets()
+        let node = try project.createRequest(parent: "", name: "r")
+        var request = try project.loadRequest(node.rel)
+        request.headers = [KeyValue(name: "X-Key", value: "abc", secret: true)]
+        try project.saveRequest(node.rel, request)
+
+        if !known { project.secrets = MemorySecrets() }
+        request.headers[0].value = ""
+        try project.saveRequest(node.rel, request)
+        let yaml = try String(contentsOf: try project.absoluteURL(node.rel), encoding: .utf8)
+        #expect(yaml.contains(RequestSecrets.marker) == !known)
+    }
+
+    @Test func bulkEditHidesLockedValuesAndKeepsThem() {
+        let rows = [
+            KeyValue(name: "X-Key", value: "abc", secret: true), KeyValue(name: "X-Key", value: "def", secret: true),
+            KeyValue(name: "Accept", value: "*/*")
+        ]
+        let text = KVBulk.text(rows, hideSecrets: true)
+        #expect(!text.contains("abc") && !text.contains("def"))
+        #expect(KVBulk.parse(text, prev: rows) == rows)
+    }
 }
