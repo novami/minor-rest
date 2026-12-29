@@ -107,7 +107,8 @@ nonisolated final class Project: @unchecked Sendable {
             config.auth.moveTokens(to: &config.headers)
             let file = root.appending(path: ProjectFormat.projectFile)
             let old = try? FileIO.readYAML(ProjectConfig.self, from: file)
-            let stored = try config.storingSecrets(secrets)
+            let marked = old.map { RequestSecrets.markedSlots(auth: $0.auth, headers: $0.headers, vars: $0.vars) }
+            let stored = try config.storingSecrets(secrets, cleanup: .delete(slots: marked ?? []))
             try RequestSecrets.deleteRemovedHeaders(
                 owner: "proj/\(cfg.id)", old: cfg.headers, new: stored.headers, secrets: secrets)
             try RequestSecrets.deleteRemovedVars(

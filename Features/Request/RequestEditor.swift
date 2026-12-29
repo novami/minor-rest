@@ -201,7 +201,7 @@ struct RequestEditor: View {
                     $0.enabled
                         && $0.name.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare("Authorization")
                             == .orderedSame
-                }, oauthRel: tab.rel
+                }, authorizationSource: authorizationSource, oauthRel: tab.rel
             )
             .task(id: "\(tab.projectID)|\(tab.rel)|\(model.vars.revision)") {
                 guard let project = try? await model.projects.project(tab.projectID) else { return }
@@ -229,6 +229,13 @@ struct RequestEditor: View {
         case .body, .docs:
             EmptyView()
         }
+    }
+
+    private var authorizationSource: String? {
+        guard model.vars.context?.tabID == tab.id, var input = model.vars.levels else { return nil }
+        input.request = tab.draft
+        return HeaderMerge.inherited(input).first { $0.row.lowerName == "authorization" }
+            .map { VarSourceText.text($0.source, $0.ref) }
     }
 
     /// Path parametry podle `:name` v URL (uložené se dorovnají až při úpravě URL nebo hodnoty).

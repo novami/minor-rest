@@ -44,7 +44,8 @@ nonisolated extension Project {
             let target = environmentsURL.appending(path: name)
             var stored = env
             let owner = "\(cfg.id)/\(env.id)"
-            try RequestSecrets.storeHeaders(owner: owner, &stored.headers, secrets: secrets)
+            try RequestSecrets.storeHeaders(
+                owner: owner, &stored.headers, old: existing?.env.headers ?? [], secrets: secrets)
             try RequestSecrets.deleteRemovedHeaders(
                 owner: owner, old: existing?.env.headers ?? [], new: stored.headers, secrets: secrets)
             stored.vars = env.vars.withoutSecretValues
@@ -122,7 +123,7 @@ nonisolated enum Globals {
         try secrets.sync(old: old.vars, new: globals.vars, account: Secrets.globalAccount)
         var stored = globals
         stored.vars = globals.vars.withoutSecretValues
-        try RequestSecrets.storeHeaders(owner: owner, &stored.headers, secrets: secrets)
+        try RequestSecrets.storeHeaders(owner: owner, &stored.headers, old: old.headers, secrets: secrets)
         try RequestSecrets.deleteRemovedHeaders(owner: owner, old: old.headers, new: stored.headers, secrets: secrets)
         try FileIO.createDirectory(dir, intermediate: true)
         try FileIO.writeYAML(stored, to: dir.appending(path: file))

@@ -33,6 +33,8 @@ struct AuthEditor: View {
     var inherited: InheritedAuth?
     /// Vlastní zapnutá hlavička `Authorization` na téže úrovni (má přednost).
     var manualAuthorization = false
+    /// Úroveň, ze které request zdědí zapnutou hlavičku `Authorization`.
+    var authorizationSource: String?
     /// Cesta, od které se pro proměnné skládají složky (request: jeho cesta, složka: `<složka>/_`, projekt: nil).
     var oauthRel: String?
 
@@ -75,7 +77,7 @@ struct AuthEditor: View {
                     if [AuthType.basic, AuthType.oauth2].contains(auth.type) {
                         if manualAuthorization { Label(t("auth.manualHeader"), systemImage: "info.circle") }
                     } else {
-                        Label(t("auth.tokenHint"), systemImage: "info.circle")
+                        Label(headerHint, systemImage: "info.circle")
                     }
                 }
                 .font(fonts.small).foregroundStyle(.secondary)
@@ -88,6 +90,13 @@ struct AuthEditor: View {
             }
         }
         .settingsForm(fill: scope != .request)
+    }
+
+    /// Bez vlastní auth může request přihlašovat hlavička.
+    private var headerHint: String {
+        if manualAuthorization { return t("auth.ownHeader") }
+        if let authorizationSource { return t("auth.inheritedHeader", ["source": authorizationSource]) }
+        return t("auth.tokenHint")
     }
 
     /// Vnitřní odsazení řádků karty (shora, zdola, zleva i zprava).

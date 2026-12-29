@@ -14,6 +14,8 @@ struct VarField: NSViewRepresentable {
     /// Zvýšení = vzít fokus.
     var focusRequest = 0
     var onSubmit: (() -> Void)?
+    /// Začátek psaní a konec editace.
+    var onEditing: ((Bool) -> Void)?
     /// Našeptávač: návrhy k celému textu pole (nabízí se při psaní).
     var completions: ((String) -> [String])?
 
@@ -78,6 +80,7 @@ struct VarField: NSViewRepresentable {
 
         func controlTextDidBeginEditing(_ notification: Notification) {
             lastLength = (notification.object as? NSTextField)?.stringValue.utf16.count ?? 0
+            parent.onEditing?(true)
         }
 
         func controlTextDidChange(_ notification: Notification) {
@@ -119,6 +122,7 @@ struct VarField: NSViewRepresentable {
         func controlTextDidEndEditing(_ notification: Notification) {
             guard let field = notification.object as? VarTextField else { return }
             Highlighter.display(field, field.vars)
+            parent.onEditing?(false)
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {

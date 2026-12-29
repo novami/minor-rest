@@ -15,6 +15,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Auth offers only Basic and OAuth 2.0. A Bearer token or an API key is a locked header, and existing ones move there automatically. An API key already set to be sent in the query keeps working.
 - Global, project, environment and folder settings share one window.
 - Auth set closer to the request replaces an inherited `Authorization` header. No auth on a folder or request also leaves out inherited locked headers.
+- The Auth tab says when an `Authorization` header signs the request in, and from which level it comes.
+- Projects with many imported requests open with fewer Keychain operations.
 - Request variables show only when the request has some.
 - Importing an API with a Bearer or header API key scheme adds one locked header that the requests inherit.
 - Imported parameters with an explicit example are enabled right away.
@@ -23,6 +25,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ### Fixed
 
+- Saving a request, folder or project on a Mac that does not have a secret value in its Keychain keeps the marker in the file, so others do not lose it.
+- Bulk edit of headers hides locked values.
 - Inherited HTTP settings of a project and request show the values from the app settings that are really used.
 - After an update the app opens its window and works at once. What is new shows in a window of its own that nothing waits for.
 
