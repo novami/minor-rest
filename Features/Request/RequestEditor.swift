@@ -99,29 +99,21 @@ struct RequestEditor: View {
     }
 
     private var sectionBar: some View {
-        Picker(
-            "",
-            selection: Binding(get: { tab.section }, set: { val in model.tabs.edit { $0.section = val } })
-        ) {
-            ForEach(RequestSection.allCases, id: \.self) { Text(sectionTitle($0)).tag($0) }
+        SectionTabs(items: RequestSection.allCases.map(sectionItem), current: tab.section) { val in
+            model.tabs.edit { $0.section = val }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .fixedSize()
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Metrics.md).padding(.bottom, Metrics.sm)
     }
 
-    /// Název záložky s počtem položek, nebo tečkou u vyplněného obsahu.
-    private func sectionTitle(_ str: RequestSection) -> String {
-        let title = t("request.section.\(str.rawValue)")
+    private func sectionItem(_ str: RequestSection) -> SectionTabs<RequestSection>.Item {
         let filled =
             (str == .body && tab.draft.body.type != "none" && !tab.draft.body.type.isEmpty)
             || (str == .docs && !tab.draft.docs.isEmpty)
             || (str == .auth && !AuthApply.isInherit(tab.draft.auth))
-        if filled { return title + " •" }
-        if let num = count(str), num > 0 { return "\(title) · \(num)" }
-        return title
+        return .init(
+            section: str, title: t("request.section.\(str.rawValue)"),
+            number: filled ? 0 : count(str) ?? 0, filled: filled)
     }
 
     private func count(_ str: RequestSection) -> Int? {
