@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-30
+
 ### Fixed
 
 - A restart for an update started in the settings asks first when a dialog with unsaved changes is open.
