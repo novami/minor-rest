@@ -22,7 +22,7 @@ struct HistoryView: View {
                 Text(t("history.empty")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(items) { row($0) }.listStyle(.plain)
-                Divider()
+                PanelLine()
                 HStack {
                     Spacer()
                     Button(t("history.clear")) { Task { await model.runs.clearHistory() } }.buttonStyle(.borderless)

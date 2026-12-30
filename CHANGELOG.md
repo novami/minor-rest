@@ -4,6 +4,10 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+
+- Lines between panels are easier to see and labels, tabs and frames have the same rounded corners, as in the other Minor apps.
+
 ## [0.9.1] - 2026-12-30
 
 ### Fixed

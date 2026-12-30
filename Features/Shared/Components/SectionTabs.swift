@@ -42,7 +42,8 @@ struct SectionTabs<Section: Hashable>: View {
             }
         }
         .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
-        .background(item.section == current ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: 5))
+        .background(
+            item.section == current ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: Metrics.radius))
         .contentShape(.rect)
     }
 }
