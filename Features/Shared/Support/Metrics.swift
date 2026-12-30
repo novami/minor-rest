@@ -1,3 +1,4 @@
+import MinorUI
 import SwiftUI
 
 /// Jediná škála odsazení a mezer v aplikaci (body), čísla ve views se nepíšou natvrdo.
@@ -9,6 +10,8 @@ enum Metrics {
     static let lg: CGFloat = 12
     static let xl: CGFloat = 16
     static let xxl: CGFloat = 20
+    /// Zaoblení štítků, záložek a rámečků.
+    static let radius: CGFloat = 6
 
     /// Velikost sheetu: malý dialog (jen šířka, výšku určí obsah) nebo velký dvoupanelový sheet.
     enum SheetSize {
@@ -19,7 +22,24 @@ enum Metrics {
     }
 }
 
+/// Čára mezi panely, stejná ve všech aplikacích Minor a výraznější než systémový `Divider`.
+struct PanelLine: View {
+    var body: some View { Color(nsColor: MinorStyle.divider).frame(height: 1) }
+}
+
 extension View {
+    /// Čára mezi postranním panelem a obsahem. Na macOS 26 je panel plovoucí a čáru nemá.
+    @ViewBuilder
+    func sidebarLine() -> some View {
+        if #available(macOS 27, *) {
+            overlay(alignment: .trailing) {
+                Color(nsColor: MinorStyle.divider).frame(width: 1).ignoresSafeArea().allowsHitTesting(false)
+            }
+        } else {
+            self
+        }
+    }
+
     /// Společný rámec sheetu: vnitřní okraj a velikost podle `Metrics.SheetSize`.
     func sheetFrame(_ size: Metrics.SheetSize) -> some View {
         padding(Metrics.xl)

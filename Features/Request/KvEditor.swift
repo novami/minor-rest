@@ -51,7 +51,7 @@ struct KvEditor<Row: KvRow>: View {
                 )
                 .font(fonts.code)
                 .frame(minHeight: 120)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(.separator))
+                .overlay(RoundedRectangle(cornerRadius: Metrics.radius).stroke(.separator))
                 Text(t("kv.bulkHint")).font(fonts.small).foregroundStyle(.secondary)
             } else {
                 table

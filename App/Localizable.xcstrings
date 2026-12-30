@@ -8082,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nabídky projektů a prostředí mají na macOS 27 zase fajfku u vybrané položky.\nTexty tlačítek v horní liště už nekončí těsně u okraje.\nRestart kvůli aktualizaci se předem zeptá, když je otevřený dialog s neuloženými změnami."
+            "value": "Čáry mezi panely jsou výraznější, stejné jako v ostatních aplikacích Minor.\nZáložky, štítky a rámečky mají stejně zaoblené rohy."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menus of projects and environments show a checkmark at the chosen one again on macOS 27.\nTexts of the buttons in the toolbar no longer end right at their edges.\nA restart for an update asks first when a dialog with unsaved changes is open."
+            "value": "Lines between panels are easier to see, the same as in the other Minor apps.\nTabs, labels and frames have the same rounded corners."
           }
         }
       }

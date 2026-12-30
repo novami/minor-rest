@@ -27,7 +27,7 @@ struct RequestEditor: View {
                 }
                 .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 .background(Color.accentColor.opacity(0.15))
-                Divider()
+                PanelLine()
             }
             if let curl = pendingCurl {
                 HStack {
@@ -45,7 +45,7 @@ struct RequestEditor: View {
                 }
                 .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 .background(Color.accentColor.opacity(0.15))
-                Divider()
+                PanelLine()
             }
             HStack(spacing: Metrics.md) {
                 MethodPicker(
@@ -75,7 +75,7 @@ struct RequestEditor: View {
             }
             .padding(Metrics.md)
             sectionBar
-            Divider()
+            PanelLine()
             if tab.section == .body {
                 BodyEditor(
                     requestBody: Binding(get: { tab.draft.body }, set: { buf in tabs.edit { $0.draft.body = buf } }),

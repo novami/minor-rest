@@ -19,7 +19,7 @@ struct ResponseSplit<Top: View, Bottom: View>: View {
             VStack(spacing: 0) {
                 top.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if collapsed {
-                    Divider()
+                    PanelLine()
                     bottom.frame(maxWidth: .infinity)
                 } else {
                     handle(height: hdr, maxHeight: maxHeight)
@@ -30,9 +30,7 @@ struct ResponseSplit<Top: View, Bottom: View>: View {
     }
 
     private func handle(height hdr: CGFloat, maxHeight: CGFloat) -> some View {
-        Rectangle()
-            .fill(Color(nsColor: .separatorColor))
-            .frame(height: 1)
+        PanelLine()
             .padding(.vertical, (Self.divider - 1) / 2)
             .contentShape(Rectangle())
             .onHover { inside in

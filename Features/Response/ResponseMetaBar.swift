@@ -50,7 +50,7 @@ struct StatusBadge: View {
             .bold()
             .foregroundStyle(.white)
             .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.xxs)
-            .background(color, in: .rect(cornerRadius: 4))
+            .background(color, in: .rect(cornerRadius: Metrics.radius))
             .help(help)
     }
 

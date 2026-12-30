@@ -15,6 +15,7 @@ struct MainView: View {
             set: { hdr in model.workspace.update { $0.responseHeight = Int(hdr) } })
         NavigationSplitView(columnVisibility: $model.columnVisibility) {
             sidebar
+                .sidebarLine()
                 .navigationSplitViewColumnWidth(min: 180, ideal: 260, max: 600)
         } detail: {
             VStack(spacing: 0) {

@@ -48,7 +48,7 @@ struct UpdateBanner: View {
             }
             .controlSize(.small)
             .padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
-            Divider()
+            PanelLine()
         }
         .accessibilityElement(children: .contain)
     }

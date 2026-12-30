@@ -15,7 +15,7 @@ struct ResponsePane: View {
             } else if let res = run.result, res.error == nil {
                 ResponseMetaBar(result: res).padding(.horizontal, Metrics.md).padding(.vertical, Metrics.sm)
                 warnings
-                Divider()
+                PanelLine()
                 ResponseTabs(tabID: tabID, run: run, result: res, section: section)
             } else if let error = run.error {
                 ErrorPanel(error: error)
@@ -83,8 +83,8 @@ struct ErrorPanel: View {
             Spacer(minLength: 0)
         }
         .padding(Metrics.lg)
-        .background(Color.red.opacity(0.1), in: .rect(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.red.opacity(0.4)))
+        .background(Color.red.opacity(0.1), in: .rect(cornerRadius: Metrics.radius))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.radius).stroke(Color.red.opacity(0.4)))
         .padding(Metrics.md)
     }
 }
