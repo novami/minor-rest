@@ -40,6 +40,9 @@ extension View {
         }
     }
 
+    /// Nápověda tlačítka s ikonou, pro usnadnění přístupu je to i jeho název (jinak by četlo název obrázku).
+    func iconHelp(_ text: String) -> some View { help(text).accessibilityLabel(text) }
+
     /// Společný rámec sheetu: vnitřní okraj a velikost podle `Metrics.SheetSize`.
     func sheetFrame(_ size: Metrics.SheetSize) -> some View {
         padding(Metrics.xl)

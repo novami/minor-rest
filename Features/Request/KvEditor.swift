@@ -228,7 +228,7 @@ struct KvEditor<Row: KvRow>: View {
             .toggleStyle(.button).buttonStyle(.borderless)
             .frame(width: 20).opacity(ghost ? 0 : 1)
             .disabled(ghost || row.isLockedByName)
-            .help(t(row.isLockedByName ? "kv.lockedByName" : "envs.secret"))
+            .iconHelp(t(row.isLockedByName ? "kv.lockedByName" : "envs.secret"))
     }
 
     private func plainValue(_ res: Binding<Row>, ghost: Bool, onEditing: ((Bool) -> Void)? = nil) -> some View {
@@ -248,7 +248,7 @@ struct KvEditor<Row: KvRow>: View {
         .buttonStyle(.borderless)
         .frame(width: 16)
         .foregroundStyle(.secondary)
-        .help(t("kv.delete"))
+        .iconHelp(t("kv.delete"))
         .opacity(ghost ? 0 : 1)
         .disabled(ghost)
     }

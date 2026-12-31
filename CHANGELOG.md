@@ -4,6 +4,12 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing OAuth 2.0 in Auth for the first time did nothing, the type stayed as it was until it was chosen again.
+- After a change of the language the tabs and the title of the settings window kept the old one until the window was opened again.
+- Buttons with an icon and tabs of requests have names for VoiceOver, and a request tab can be switched with it.
+
 ## [0.10.0] - 2026-12-31
 
 ### Changed

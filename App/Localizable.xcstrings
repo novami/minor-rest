@@ -8082,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čáry mezi panely jsou výraznější, stejné jako v ostatních aplikacích Minor.\nZáložky, štítky a rámečky mají stejně zaoblené rohy."
+            "value": "Volba OAuth 2.0 v přihlášení se projeví hned napoprvé.\nZměna jazyka přeloží i záložky okna nastavení.\nTlačítka s ikonou a záložky requestů umí přečíst VoiceOver."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lines between panels are easier to see, the same as in the other Minor apps.\nTabs, labels and frames have the same rounded corners."
+            "value": "Choosing OAuth 2.0 in Auth works the first time.\nA change of the language also translates the tabs of the settings window.\nVoiceOver can read buttons with an icon and tabs of requests."
           }
         }
       }

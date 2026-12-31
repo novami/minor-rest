@@ -65,7 +65,7 @@ struct BodyEditor: View {
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.secondary)
-                    .help(t("kv.delete"))
+                    .iconHelp(t("kv.delete"))
                 }
                 Spacer()
             }

@@ -102,7 +102,7 @@ struct VersionsView: View {
             } label: {
                 Image(systemName: "trash")
             }
-            .help(t("versions.delete"))
+            .iconHelp(t("versions.delete"))
         }
         .buttonStyle(.borderless)
     }

@@ -22,7 +22,7 @@ struct TabBar: View {
                 Image(systemName: "plus").frame(width: 28, height: 28)
             }
             .buttonStyle(.borderless)
-            .help(t("tree.newRequest"))
+            .iconHelp(t("tree.newRequest"))
         }
         .frame(height: 30)
         .background(.bar)
@@ -56,14 +56,25 @@ private struct TabItem: View {
             .buttonStyle(.borderless)
             .foregroundStyle(.secondary)
             .opacity(hover || tab.dirty ? 1 : 0)
-            .help(t("tabs.close"))
-            Text(tab.draft.method)
-                .font(fonts.badge)
-                .foregroundStyle(methodColor(tab.draft.method))
-            Text(name).lineLimit(1).truncationMode(.tail)
+            .iconHelp(t("tabs.close"))
+            // Tlačítko, aby záložku přepnulo i usnadnění přístupu.
+            Button {
+                model.tabs.activate(tab.id)
+            } label: {
+                HStack(spacing: Metrics.sm) {
+                    Text(tab.draft.method)
+                        .font(fonts.badge)
+                        .foregroundStyle(methodColor(tab.draft.method))
+                    Text(name).lineLimit(1).truncationMode(.tail)
+                }
+                .padding(.trailing, Metrics.md)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(active ? .isSelected : [])
         }
         .padding(.leading, Metrics.xs)
-        .padding(.trailing, Metrics.md)
         .frame(maxWidth: 220, maxHeight: .infinity)
         .background(active ? Color(nsColor: .controlBackgroundColor) : .clear)
         .overlay(alignment: .bottom) {
