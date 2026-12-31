@@ -6,6 +6,14 @@ nonisolated final class Project: @unchecked Sendable {
 
     /// Přesun do Koše (testy ho nahrazují přesunem do dočasného adresáře).
     static let systemTrash: Trash = { url in
+        #if DEBUG
+            // `--debug-trash <složka>`: zkouška klikáním neplní uživatelův Koš.
+            let args = ProcessInfo.processInfo.arguments
+            if let flag = args.firstIndex(of: "--debug-trash"), args.indices.contains(flag + 1) {
+                let trash = URL(fileURLWithPath: args[flag + 1])
+                return try FileManager.default.moveItem(at: url, to: trash.appending(path: url.lastPathComponent))
+            }
+        #endif
         try FileManager.default.trashItem(at: url, resultingItemURL: nil)
     }
 

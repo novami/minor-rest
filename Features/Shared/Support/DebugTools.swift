@@ -16,6 +16,7 @@ import MinorUpdater
 /// filtr těla,
 /// `--debug-env <název>` vybere prostředí aktivního projektu, `--debug-secret <název>=<hodnota>` do něj uloží tajnou
 /// proměnnou, `--debug-no-keychain` drží tajemství jen v paměti (Keychain se nečte, v Release bez účinku).
+/// `--clicks <scéna>` ovládá aplikaci myší a klávesami, spouští ho `Scripts/clicks.sh`.
 /// `--debug-update <dny>` nabídne novější verzi, která už tolik dní čeká.
 /// Jazyk lze vynutit standardním `-AppleLanguages '(en)'`.
 enum DebugTools {
@@ -85,6 +86,10 @@ enum DebugTools {
             if args.contains("--debug-sequence") { scheduleSequence(model) }
             if let what = value("--debug-open") { scheduleOpen(model, what) }
             scheduleSnapshot(quit: args.contains("--quit-after-debug"))
+            if let scene = value("--clicks"), let folder = value("--clicks-dir") {
+                let ports = (value("--clicks-ports") ?? "").split(separator: " ").compactMap { Int($0) }
+                ClickCheck(model, folder: URL(fileURLWithPath: folder), ports: ports).start(scene)
+            }
         }
 
         /// `--debug-open import` (s `--debug-import <soubor>` rovnou načte specifikaci), okno nebo sheet.

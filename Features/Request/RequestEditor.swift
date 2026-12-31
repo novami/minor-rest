@@ -66,7 +66,7 @@ struct RequestEditor: View {
                     }
                 }
                 .menuStyle(.button).fixedSize()
-                .help(t("curl.copy"))
+                .iconHelp(t("curl.copy"))
                 if model.runs.isRunning(tab.id) {
                     Button(t("request.cancel")) { model.cancelRun() }
                 } else {

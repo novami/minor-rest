@@ -40,7 +40,7 @@ struct VarsEditor: View {
             Toggle(isOn: buf.secret) { Image(systemName: buf.wrappedValue.secret ? "lock.fill" : "lock.open") }
                 .toggleStyle(.button).buttonStyle(.borderless)
                 .frame(width: 20).opacity(ghost ? 0 : 1).disabled(ghost)
-                .help(t("envs.secret"))
+                .iconHelp(t("envs.secret"))
             Button {
                 vars.remove(at: i)
             } label: {
@@ -48,7 +48,7 @@ struct VarsEditor: View {
             }
             .buttonStyle(.borderless).foregroundStyle(.secondary)
             .frame(width: 16).opacity(ghost ? 0 : 1).disabled(ghost)
-            .help(t("kv.delete"))
+            .iconHelp(t("kv.delete"))
         }
         .opacity(buf.wrappedValue.enabled || ghost ? 1 : 0.55)
     }

@@ -51,14 +51,17 @@ struct AuthEditor: View {
                 AuthApply.isInherit(auth) ? (scope == .project ? AuthType.none : AuthType.inherit) : auth.type
             },
             set: { val in
-                auth.type = val
-                if val == AuthType.oauth2 && auth.oauth2 == nil {
+                // Jeden zápis: druhý by vyšel z hodnoty před prvním a typ by vrátil zpět.
+                var changed = auth
+                changed.type = val
+                if val == AuthType.oauth2 && changed.oauth2 == nil {
                     var opt = OAuth2Auth()
                     (opt.grantType, opt.clientAuth, opt.tokenPlacement, opt.autoRefresh) = (
                         OAuthParams.clientCredentials, "header", "header", true
                     )
-                    auth.oauth2 = opt
+                    changed.oauth2 = opt
                 }
+                auth = changed
             })
     }
 

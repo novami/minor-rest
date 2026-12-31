@@ -8,6 +8,7 @@ macOS 26+ on Apple Silicon, Xcode 26+, SwiftLint.
 | `swiftlint lint --strict` | lint (CI runs it with `--strict` too) |
 | `python3 Scripts/check-i18n.py` | translations: complete cs/en, matching `{placeholders}`, used keys exist, no hard-coded UI texts |
 | `python3 Scripts/check-ui.py` | fonts only from `AppFonts` roles and spacing only from `Metrics`, no system text styles or numbers in views |
+| `Scripts/clicks.sh <Debug MinorREST.app>` | the app used with the mouse and keys: tree, tabs, Auth, tables, settings of the levels and the questions before sending (the build needs `APP_BUNDLE_IDENTIFIER=test.…`) |
 
 Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconfig`, the version in `Version.xcconfig`).
 
@@ -16,7 +17,7 @@ Build settings live only in `Config/*.xcconfig` (the app identity in `App.xcconf
 - `Core/` – logic without UI (model, YAML, storage, HTTP, variables, import/export), `nonisolated`.
 - `Features/` – UI by feature (`Request`, `Response`, `Sidebar`, `Environment`, `Settings`, `Shared`).
 - `Tests/` – tests, only the main path and the most important edge cases. `Fixtures/Go` holds YAML from the Go version (the format stays readable, additions are optional fields such as `secret` and environment `headers`) and `Fixtures/OpenAPI` sample specifications.
-- `Scripts/` – helper scripts (`check-i18n.py`, `check-ui.py`).
+- `Scripts/` – helper scripts (`check-i18n.py`, `check-ui.py`, `clicks.sh`).
 
 ## Rules
 - Sensitive values belong in the Keychain (`Secrets`/`RequestSecrets`), and headers or bodies never go to logs.

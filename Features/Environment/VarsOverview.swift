@@ -12,7 +12,7 @@ struct VarsOverviewButton: View {
         } label: {
             Image(systemName: "eye")
         }
-        .help(t("vars.overview"))
+        .iconHelp(t("vars.overview"))
         .disabled(model.projects.active == nil)
         .popover(isPresented: $shown, arrowEdge: .bottom) { VarsOverview() }
     }
@@ -43,7 +43,7 @@ struct VarsOverview: View {
                                         Image(systemName: "trash")
                                     }
                                     .buttonStyle(.borderless)
-                                    .help(t("vars.deleteRuntime"))
+                                    .iconHelp(t("vars.deleteRuntime"))
                                 } else {
                                     Color.clear.frame(width: 1, height: 1)
                                 }

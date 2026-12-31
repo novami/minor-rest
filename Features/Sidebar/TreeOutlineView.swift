@@ -248,7 +248,7 @@ struct TreeOutlineView: NSViewRepresentable {
         @objc func clicked() {
             guard let outline, let i = outline.item(atRow: outline.clickedRow) as? TreeItem else { return }
             if i.node.kind == .folder, NSApp.currentEvent?.clickCount == 2 { toggle(i.node.rel) }
-            let multi = !NSEvent.modifierFlags.isDisjoint(with: [.shift, .command])
+            let multi = NSApp.currentEvent?.modifierFlags.isDisjoint(with: [.shift, .command]) == false
             if i.node.kind == .request, !multi { Task { await store.open(i.node.rel) } }
         }
 

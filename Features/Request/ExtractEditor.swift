@@ -44,7 +44,7 @@ struct ExtractEditor: View {
             }
             .buttonStyle(.borderless).foregroundStyle(.secondary)
             .frame(width: 16).opacity(ghost ? 0 : 1).disabled(ghost)
-            .help(t("kv.delete"))
+            .iconHelp(t("kv.delete"))
         }
         .opacity(buf.wrappedValue.enabled || ghost ? 1 : 0.55)
     }

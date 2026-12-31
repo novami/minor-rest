@@ -96,11 +96,11 @@ struct ScopeSettingsSheet: View {
             }
             .listStyle(.bordered)
             HStack {
-                Button(action: addEnvironment) { Image(systemName: "plus") }.help(t("envs.add"))
+                Button(action: addEnvironment) { Image(systemName: "plus") }.iconHelp(t("envs.add"))
                 Button(action: duplicateEnvironment) { Image(systemName: "plus.square.on.square") }
-                    .help(t("envs.duplicate")).disabled(selectedEnvironment == nil || drafts[target] == nil)
+                    .iconHelp(t("envs.duplicate")).disabled(selectedEnvironment == nil || drafts[target] == nil)
                 Button(action: removeEnvironment) { Image(systemName: "minus") }
-                    .help(t("envs.delete")).disabled(selectedEnvironment == nil)
+                    .iconHelp(t("envs.delete")).disabled(selectedEnvironment == nil)
                 Spacer()
             }
             .buttonStyle(.borderless)
