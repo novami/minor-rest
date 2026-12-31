@@ -17,7 +17,7 @@ nonisolated enum YamlParser {
 
     /// Čtení bez BOM. Úvodní BOM se přeskočí posunutím začátku, bajty se nekopírují.
     private static func makeReader(_ raw: UnsafeBufferPointer<UInt8>) throws -> YamlReader {
-        guard raw.count < Int(UInt32.max) - 1 else { throw CoreError(.yamlInvalid, "dokument je příliš velký") }
+        guard raw.count < Int(UInt32.max) - 1 else { throw CoreError(.yamlInvalid, "document is too large") }
         var bytes = raw
         if bytes.starts(with: [0xEF, 0xBB, 0xBF]) { bytes = UnsafeBufferPointer(rebasing: bytes.dropFirst(3)) }
         return YamlReader(bytes: bytes)
@@ -39,16 +39,16 @@ nonisolated extension YamlReader {
         while let next = try nextContent(after: after), byte(next.row, 0) == Self.percent {
             let name = directiveName(next.row)
             guard name == "YAML" || name == "TAG" else {
-                throw error("neznámá direktiva \(name)", row: next.row, col: 0)
+                throw error("unknown directive \"\(name)\"", row: next.row, col: 0)
             }
             after = next.row
         }
         guard var start = try nextContent(after: after) else {
-            if after >= 0 { throw error("direktiva musí být následována značkou ---", row: after, col: 0) }
+            if after >= 0 { throw error("a directive must be followed by the marker ---", row: after, col: 0) }
             return nil
         }
         if after >= 0 && documentMarker(start.row) != Self.dash {
-            throw error("direktiva musí být následována značkou ---", row: start.row, col: 0)
+            throw error("a directive must be followed by the marker ---", row: start.row, col: 0)
         }
         if documentMarker(start.row) == Self.dash {
             move(to: start.row, indent: 3)
@@ -62,7 +62,7 @@ nonisolated extension YamlReader {
             try checkNoMoreDocuments(after: start.row, skipEndMarkers: false)
             return nil
         }
-        if marker == Self.dash { throw error("více dokumentů není podporováno", row: start.row, col: 0) }
+        if marker == Self.dash { throw error("more than one document is not supported", row: start.row, col: 0) }
         move(to: start.row, indent: start.indent)
         return try parseRoot()
     }
@@ -88,8 +88,8 @@ nonisolated extension YamlReader {
             try checkNoMoreDocuments(after: next.row, skipEndMarkers: true)
             return
         }
-        if marker == Self.dash { throw error("více dokumentů není podporováno", row: next.row, col: 0) }
-        throw error("neočekávaný obsah", row: next.row, col: next.indent)
+        if marker == Self.dash { throw error("more than one document is not supported", row: next.row, col: 0) }
+        throw error("unexpected content", row: next.row, col: next.indent)
     }
 
     /// Za značkou `...` nesmí být obsah. Další dokumenty se nepodporují a nesmějí tiše zmizet.
@@ -98,7 +98,7 @@ nonisolated extension YamlReader {
         var from = rowIndex
         while let next = try nextContent(after: from) {
             guard skipEndMarkers && documentMarker(next.row) == Self.dot else {
-                throw error("více dokumentů není podporováno", row: next.row, col: 0)
+                throw error("more than one document is not supported", row: next.row, col: 0)
             }
             from = next.row
         }

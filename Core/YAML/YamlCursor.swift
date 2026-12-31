@@ -161,7 +161,7 @@ nonisolated struct YamlReader {
             || ch == Self.comma || ch == Self.closeSquare || ch == Self.closeCurly else {
             return
         }
-        throw error("plain skalár nesmí začínat znakem \(Character(Unicode.Scalar(ch)))", row: rowIndex, col: column)
+        throw error("a plain scalar cannot start with '\(Character(Unicode.Scalar(ch)))'", row: rowIndex, col: column)
     }
 
     func isBlankLine(_ rowIndex: Int) -> Bool {
@@ -177,7 +177,7 @@ nonisolated struct YamlReader {
         let content = Self.text(bytes[range])
         let snippet = content.count > 60 ? String(content.prefix(59)) + "…" : content
         return CoreError(.yamlInvalid,
-                         "řádek \(line + 1), sloupec \(prefix.unicodeScalars.count + 1): \(message), „\(snippet)“")
+                         "line \(line + 1), column \(prefix.unicodeScalars.count + 1): \(message), \"\(snippet)\"")
     }
 
     /// Řídicí znaky kromě tabulátoru nejsou v YAML povolené. Pozice se dopočítá z índexu bajtu.
@@ -189,13 +189,13 @@ nonisolated struct YamlReader {
             let middle = (low + high + 1) / 2
             if Int(lineStarts[middle]) <= index { low = middle } else { high = middle - 1 }
         }
-        throw error("nepovolený řídicí znak", row: low, col: index - Int(lineStarts[low]))
+        throw error("control character is not allowed", row: low, col: index - Int(lineStarts[low]))
     }
 
     /// Hloubka vnoření se počítá při každém uzlu, aby hluboký vstup skončil chybou místo přetečení zásobníku.
     mutating func enterNode() throws {
         depth += 1
-        guard depth <= Self.maxDepth else { throw error("příliš hluboké vnoření (max \(Self.maxDepth))") }
+        guard depth <= Self.maxDepth else { throw error("nesting too deep, the limit is \(Self.maxDepth)") }
         peak = max(peak, depth)
     }
 
@@ -226,7 +226,7 @@ nonisolated struct YamlReader {
             column += 1
         }
         guard let first = byte(rowIndex, column), first != Self.hash else { return nil }
-        if let tabAt { throw error("tab v odsazení není povolen", row: rowIndex, col: tabAt) }
+        if let tabAt { throw error("tab is not allowed in indentation", row: rowIndex, col: tabAt) }
         return column
     }
 

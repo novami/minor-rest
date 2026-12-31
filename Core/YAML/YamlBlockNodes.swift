@@ -36,11 +36,11 @@ nonisolated extension YamlReader {
     /// `- a: b` je sekvence a `? a` je explicitní klíč.
     mutating func parseBlockNode(parent parentIndent: Int, inline: Bool) throws -> UInt32 {
         if isSequenceEntry(row, col) {
-            guard inline else { throw error("zanořená sekvence musí začínat na novém řádku") }
+            guard inline else { throw error("a nested sequence must start on a new line") }
             return try parseSequence(indent: col)
         }
         if isExplicitKey(row, col) || isMappingEntry(row, col) {
-            guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
+            guard inline else { throw error("a nested mapping must start on a new line") }
             return try parseMapping(indent: col)
         }
         return try parseScalar(parent: parentIndent)
@@ -52,13 +52,13 @@ nonisolated extension YamlReader {
         let startRow = row
         let node = try parseFlow()
         guard isFlowKeyColon() else { return try finishInline(node) }
-        guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
+        guard inline else { throw error("a nested mapping must start on a new line") }
         return try parseMapping(indent: start, flowKey: YamlFlowKey(node: node, row: startRow, col: start))
     }
 
     /// Za hodnotou na řádku smí být jen mezery nebo komentář. Kurzor skončí na konci řádku.
     mutating func finishInline(_ node: UInt32) throws -> UInt32 {
-        guard restIsBlank(row, col) else { throw error("neočekávaný znak za hodnotou") }
+        guard restIsBlank(row, col) else { throw error("unexpected character after a value") }
         col = lineLength(row)
         return node
     }
@@ -69,7 +69,7 @@ nonisolated extension YamlReader {
         let props = try readProperties()
         let isFlow = byte(row, col) == Self.openSquare || byte(row, col) == Self.openCurly
         if !isFlow && isMappingEntry(row, col) {
-            guard inline else { throw error("zanořená mapa musí začínat na novém řádku") }
+            guard inline else { throw error("a nested mapping must start on a new line") }
             col = start
             return try parseMapping(indent: start)
         }
@@ -94,7 +94,7 @@ nonisolated extension YamlReader {
         if first == Self.doubleQuote || first == Self.singleQuote {
             let style: ScalarStyle = first == Self.doubleQuote ? .doubleQuoted : .singleQuoted
             let text = try readQuoted()
-            guard restIsBlank(row, col) else { throw error("neočekávaný znak za uvozovkami") }
+            guard restIsBlank(row, col) else { throw error("unexpected character after quotes") }
             col = lineLength(row)
             return scalar(text, style)
         }
@@ -123,7 +123,7 @@ nonisolated extension YamlReader {
             stack.append(entry.value)
             guard let next = try nextContent(after: row), documentMarker(next.row) == nil else { break }
             if next.indent > mapIndent {
-                throw error("neočekávané odsazení", row: next.row, col: next.indent)
+                throw error("unexpected indentation", row: next.row, col: next.indent)
             }
             if next.indent < mapIndent || isSequenceEntry(next.row, next.indent) { break }
             move(to: next.row, indent: next.indent)
@@ -143,7 +143,7 @@ nonisolated extension YamlReader {
             duplicate = seen?.insert(arena.text(key)).inserted == false
         }
         guard duplicate else { return }
-        throw error("duplicitní klíč „\(arena.text(key))“", row: row, col: col)
+        throw error("duplicate key \"\(arena.text(key))\"", row: row, col: col)
     }
 
     /// Jeden pár bloková mapy: explicitní `? klíč` nebo implicitní `klíč: hodnota`.
@@ -189,7 +189,7 @@ nonisolated extension YamlReader {
     /// Dvojtečka a hodnota za složeným klíčem `[...]` nebo `{...}`. Před dvojtečkou mohou být mezery.
     mutating func parseFlowKeyEntry(_ keyNode: UInt32, parent mapIndent: Int) throws -> YamlEntry {
         skipBlanks()
-        guard isFlowKeyColon() else { throw error("očekávána dvojtečka za složeným klíčem") }
+        guard isFlowKeyColon() else { throw error("expected a colon after a complex key") }
         col += 1
         return (scalarKey(keyNode), try parseMappingValue(parent: mapIndent))
     }
@@ -216,7 +216,7 @@ nonisolated extension YamlReader {
             stack.append(item)
             guard let next = try nextContent(after: row), documentMarker(next.row) == nil else { break }
             if next.indent > seqIndent {
-                throw error("neočekávané odsazení", row: next.row, col: next.indent)
+                throw error("unexpected indentation", row: next.row, col: next.indent)
             }
             guard next.indent == seqIndent, isSequenceEntry(next.row, seqIndent) else { break }
             move(to: next.row, indent: seqIndent)
@@ -250,14 +250,14 @@ nonisolated extension YamlReader {
             node = scalar(try readQuoted(), .singleQuoted)
         case Self.star?:
             node = try parseAlias()
-            guard arena.kind(node) == .scalar else { throw error("klíč aliasu musí být skalár") }
+            guard arena.kind(node) == .scalar else { throw error("the key of an alias must be a scalar") }
         default:
             try checkPlainStart(row, col)
             node = scalar(plainKey())
         }
         skipBlanks()
         guard byte(row, col) == Self.colon, isSeparator(byte(row, col + 1)) else {
-            throw error("očekávána dvojtečka za klíčem")
+            throw error("expected a colon after a key")
         }
         col += 1
         // Kotva na klíči se zaregistruje, tag `!!str` nemění text

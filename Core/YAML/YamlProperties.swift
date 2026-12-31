@@ -27,7 +27,7 @@ nonisolated extension YamlReader {
             }
             let name = slice(row, nameStart, col)
             if ch == Self.amp {
-                guard !name.isEmpty else { throw error("prázdný název kotvy", col: start) }
+                guard !name.isEmpty else { throw error("empty name of an anchor", col: start) }
                 props.anchor = name
             } else {
                 props.tag = slice(row, start, col)
@@ -62,17 +62,17 @@ nonisolated extension YamlReader {
         }
         let name = slice(row, nameStart, col)
         guard let anchor = anchors[name] else {
-            throw error("neexistující alias \(name)", col: start)
+            throw error("unknown alias \"\(name)\"", col: start)
         }
         // Podstrom aliasu nesmí překročit hloubku, jinak by se při uvolnění stromu mohl přetéct zásobník
         let top = depth + anchor.height
         guard top <= Self.maxDepth else {
-            throw error("alias překračuje hloubku \(Self.maxDepth)", col: start)
+            throw error("an alias exceeds the depth of \(Self.maxDepth)", col: start)
         }
         peak = max(peak, top)
         work += anchor.cost
         guard work <= workLimit else {
-            throw error("rozvinutí aliasů překročilo limit \(workLimit) uzlů", col: start)
+            throw error("aliases expand to more than \(workLimit) nodes", col: start)
         }
         return anchor.node
     }

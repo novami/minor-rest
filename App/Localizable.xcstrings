@@ -7946,7 +7946,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualizace je nainstalovaná. Ukonči aplikaci, znovu se otevře sama."
+            "value": "Aktualizace je nainstalovaná. Ukončete aplikaci, znovu se otevře sama."
           }
         },
         "en": {
@@ -8082,13 +8082,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volba OAuth 2.0 v přihlášení se projeví hned napoprvé.\nZměna jazyka přeloží i záložky okna nastavení.\nTlačítka s ikonou a záložky requestů umí přečíst VoiceOver."
+            "value": "Volba OAuth 2.0 v přihlášení se projeví hned napoprvé.\nZměna jazyka přeloží i záložky okna nastavení.\nTlačítka s ikonou a záložky requestů umí přečíst VoiceOver.\nPodrobnosti chyb v JSON, JSONPath, YAML a adresách jsou v jazyce aplikace."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing OAuth 2.0 in Auth works the first time.\nA change of the language also translates the tabs of the settings window.\nVoiceOver can read buttons with an icon and tabs of requests."
+            "value": "Choosing OAuth 2.0 in Auth works the first time.\nA change of the language also translates the tabs of the settings window.\nVoiceOver can read buttons with an icon and tabs of requests.\nDetails of errors in JSON, JSONPath, YAML and addresses are in the language of the app."
           }
         }
       }
@@ -8327,6 +8327,2046 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restart MinorREST to update it?"
+          }
+        }
+      }
+    },
+    "detail.a plain scalar cannot start with {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plain skalár nesmí začínat znakem {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a plain scalar cannot start with {0}"
+          }
+        }
+      }
+    },
+    "detail.control character is not allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nepovolený řídicí znak"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "control character is not allowed"
+          }
+        }
+      }
+    },
+    "detail.nesting too deep, the limit is {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "příliš hluboké vnoření (max {0})"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nesting too deep, the limit is {0}"
+          }
+        }
+      }
+    },
+    "detail.tab is not allowed in indentation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tab v odsazení není povolen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tab is not allowed in indentation"
+          }
+        }
+      }
+    },
+    "detail.document is too large": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dokument je příliš velký"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "document is too large"
+          }
+        }
+      }
+    },
+    "detail.unknown directive {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznámá direktiva {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown directive {0}"
+          }
+        }
+      }
+    },
+    "detail.a directive must be followed by the marker ---": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direktiva musí být následována značkou ---"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a directive must be followed by the marker ---"
+          }
+        }
+      }
+    },
+    "detail.more than one document is not supported": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "více dokumentů není podporováno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "more than one document is not supported"
+          }
+        }
+      }
+    },
+    "detail.unexpected content": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný obsah"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected content"
+          }
+        }
+      }
+    },
+    "detail.empty name of an anchor": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prázdný název kotvy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty name of an anchor"
+          }
+        }
+      }
+    },
+    "detail.unknown alias {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neexistující alias {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown alias {0}"
+          }
+        }
+      }
+    },
+    "detail.an alias exceeds the depth of {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alias překračuje hloubku {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "an alias exceeds the depth of {0}"
+          }
+        }
+      }
+    },
+    "detail.aliases expand to more than {0} nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rozvinutí aliasů překročilo limit {0} uzlů"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aliases expand to more than {0} nodes"
+          }
+        }
+      }
+    },
+    "detail.a nested sequence must start on a new line": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zanořená sekvence musí začínat na novém řádku"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a nested sequence must start on a new line"
+          }
+        }
+      }
+    },
+    "detail.a nested mapping must start on a new line": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zanořená mapa musí začínat na novém řádku"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a nested mapping must start on a new line"
+          }
+        }
+      }
+    },
+    "detail.unexpected character after a value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný znak za hodnotou"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected character after a value"
+          }
+        }
+      }
+    },
+    "detail.unexpected character after quotes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný znak za uvozovkami"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected character after quotes"
+          }
+        }
+      }
+    },
+    "detail.unexpected indentation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávané odsazení"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected indentation"
+          }
+        }
+      }
+    },
+    "detail.duplicate key {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "duplicitní klíč {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "duplicate key {0}"
+          }
+        }
+      }
+    },
+    "detail.expected a colon after a complex key": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekávána dvojtečka za složeným klíčem"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected a colon after a complex key"
+          }
+        }
+      }
+    },
+    "detail.the key of an alias must be a scalar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "klíč aliasu musí být skalár"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the key of an alias must be a scalar"
+          }
+        }
+      }
+    },
+    "detail.expected a colon after a key": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekávána dvojtečka za klíčem"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected a colon after a key"
+          }
+        }
+      }
+    },
+    "detail.invalid header of a block scalar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatná hlavička blokového skaláru"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid header of a block scalar"
+          }
+        }
+      }
+    },
+    "detail.unexpected key inside a multiline scalar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný klíč uvnitř víceřádkového skaláru"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected key inside a multiline scalar"
+          }
+        }
+      }
+    },
+    "detail.unterminated quoted scalar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neukončený uvozovkový skalár"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unterminated quoted scalar"
+          }
+        }
+      }
+    },
+    "detail.document marker inside a quoted scalar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "značka dokumentu uvnitř uvozovkového skaláru"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "document marker inside a quoted scalar"
+          }
+        }
+      }
+    },
+    "detail.unterminated escape sequence": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neukončená escape sekvence"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unterminated escape sequence"
+          }
+        }
+      }
+    },
+    "detail.unknown escape sequence": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznámá escape sekvence"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown escape sequence"
+          }
+        }
+      }
+    },
+    "detail.invalid hexadecimal escape sequence": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatná hexadecimální escape sekvence"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid hexadecimal escape sequence"
+          }
+        }
+      }
+    },
+    "detail.invalid Unicode character": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak Unicode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid Unicode character"
+          }
+        }
+      }
+    },
+    "detail.expected a comma or {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekávána čárka nebo {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected a comma or {0}"
+          }
+        }
+      }
+    },
+    "detail.unterminated flow collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neukončená flow kolekce"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unterminated flow collection"
+          }
+        }
+      }
+    },
+    "detail.empty item in a flow collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prázdná položka ve flow kolekci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty item in a flow collection"
+          }
+        }
+      }
+    },
+    "detail.quote on a new line in a flow collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uvozovka na novém řádku ve flow kolekci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quote on a new line in a flow collection"
+          }
+        }
+      }
+    },
+    "detail.unexpected data after top-level value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaná data za hlavní hodnotou"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected data after top-level value"
+          }
+        }
+      }
+    },
+    "detail.nesting too deep": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "příliš hluboké vnoření"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nesting too deep"
+          }
+        }
+      }
+    },
+    "detail.unexpected end of JSON input": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný konec JSON"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected end of JSON input"
+          }
+        }
+      }
+    },
+    "detail.invalid character": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character"
+          }
+        }
+      }
+    },
+    "detail.expected object key": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáván klíč objektu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected object key"
+          }
+        }
+      }
+    },
+    "detail.expected {0} after object key": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "za klíčem objektu očekáváno {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected {0} after object key"
+          }
+        }
+      }
+    },
+    "detail.expected {0} or {1} in object": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v objektu očekáváno {0} nebo {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected {0} or {1} in object"
+          }
+        }
+      }
+    },
+    "detail.expected {0} or {1} in array": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v poli očekáváno {0} nebo {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected {0} or {1} in array"
+          }
+        }
+      }
+    },
+    "detail.control character in string": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "řídicí znak v řetězci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "control character in string"
+          }
+        }
+      }
+    },
+    "detail.invalid escape in string": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatná escape sekvence v řetězci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid escape in string"
+          }
+        }
+      }
+    },
+    "detail.invalid \\u escape": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatná escape sekvence \\u"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid \\u escape"
+          }
+        }
+      }
+    },
+    "detail.invalid number": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatné číslo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid number"
+          }
+        }
+      }
+    },
+    "detail.body not available": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tělo není k dispozici"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "body not available"
+          }
+        }
+      }
+    },
+    "detail.project {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "projekt {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "project {0}"
+          }
+        }
+      }
+    },
+    "detail.access_token missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chybí access_token"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "access_token missing"
+          }
+        }
+      }
+    },
+    "detail.root": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kořen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "root"
+          }
+        }
+      }
+    },
+    "detail.already exists": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "už existuje"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "already exists"
+          }
+        }
+      }
+    },
+    "detail.missing id": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chybí id"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing id"
+          }
+        }
+      }
+    },
+    "detail.invalid id": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatné id"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid id"
+          }
+        }
+      }
+    },
+    "detail.not UTF-{0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "není v UTF-{0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not UTF-{0}"
+          }
+        }
+      }
+    },
+    "detail.no response": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "žádná odpověď"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no response"
+          }
+        }
+      }
+    },
+    "detail.query must start with {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "výraz musí začínat znakem {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "query must start with {0}"
+          }
+        }
+      }
+    },
+    "detail.unexpected character {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný znak {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected character {0}"
+          }
+        }
+      }
+    },
+    "detail.expected member name": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáván název položky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected member name"
+          }
+        }
+      }
+    },
+    "detail.expected {0} or {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáváno {0} nebo {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected {0} or {1}"
+          }
+        }
+      }
+    },
+    "detail.unexpected end of query": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný konec výrazu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected end of query"
+          }
+        }
+      }
+    },
+    "detail.expected selector": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáván selektor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected selector"
+          }
+        }
+      }
+    },
+    "detail.invalid integer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatné celé číslo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid integer"
+          }
+        }
+      }
+    },
+    "detail.integer out of range": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "celé číslo je mimo rozsah"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "integer out of range"
+          }
+        }
+      }
+    },
+    "detail.invalid escape": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatná escape sekvence"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid escape"
+          }
+        }
+      }
+    },
+    "detail.lone surrogate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neúplná dvojice surrogate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lone surrogate"
+          }
+        }
+      }
+    },
+    "detail.unterminated string": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neukončený řetězec"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unterminated string"
+          }
+        }
+      }
+    },
+    "detail.expected {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáváno {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected {0}"
+          }
+        }
+      }
+    },
+    "detail.{0} must be compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} je potřeba s něčím porovnat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} must be compared"
+          }
+        }
+      }
+    },
+    "detail.literal must be compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hodnotu je potřeba s něčím porovnat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "literal must be compared"
+          }
+        }
+      }
+    },
+    "detail.query in comparison must be singular": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "výraz v porovnání musí vracet nejvýš jednu hodnotu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "query in comparison must be singular"
+          }
+        }
+      }
+    },
+    "detail.{0} cannot be compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} nelze porovnávat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} cannot be compared"
+          }
+        }
+      }
+    },
+    "detail.unexpected {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávané {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected {0}"
+          }
+        }
+      }
+    },
+    "detail.unknown function {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznámá funkce {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unknown function {0}"
+          }
+        }
+      }
+    },
+    "detail.{0} takes {1} argument": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} má mít počet argumentů {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} takes {1} argument"
+          }
+        }
+      }
+    },
+    "detail.{0} takes {1} arguments": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} má mít počet argumentů {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} takes {1} arguments"
+          }
+        }
+      }
+    },
+    "detail.{0} argument must be a query": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "argument {0} musí být výraz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} argument must be a query"
+          }
+        }
+      }
+    },
+    "detail.{0} argument must be a singular query": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "argument {0} musí být výraz vracející nejvýš jednu hodnotu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} argument must be a singular query"
+          }
+        }
+      }
+    },
+    "detail.{0} is not a value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} nevrací hodnotu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{0} is not a value"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} after top-level value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} za hlavní hodnotou"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} after top-level value"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} after object key": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} za klíčem objektu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} after object key"
+          }
+        }
+      }
+    },
+    "detail.unexpected state": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neočekávaný stav"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unexpected state"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} after object key:value pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} za dvojicí klíč a hodnota"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} after object key:value pair"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} after array element": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} za položkou pole"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} after array element"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} looking for beginning of object key string": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0}, očekáván klíč objektu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} looking for beginning of object key string"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} looking for beginning of value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0}, očekávána hodnota"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} looking for beginning of value"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} in string literal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} v řetězci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} in string literal"
+          }
+        }
+      }
+    },
+    "detail.invalid character in \\u hexadecimal character escape": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak v escape sekvenci \\u"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character in \\u hexadecimal character escape"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} in string escape code": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} v escape sekvenci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} in string escape code"
+          }
+        }
+      }
+    },
+    "detail.invalid character in numeric literal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak v čísle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character in numeric literal"
+          }
+        }
+      }
+    },
+    "detail.invalid character after decimal point in numeric literal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak za desetinnou tečkou"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character after decimal point in numeric literal"
+          }
+        }
+      }
+    },
+    "detail.invalid character in exponent of numeric literal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak v exponentu čísla"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character in exponent of numeric literal"
+          }
+        }
+      }
+    },
+    "detail.invalid character {0} in literal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak {0} v hodnotě"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character {0} in literal"
+          }
+        }
+      }
+    },
+    "detail.document": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dokument"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "document"
+          }
+        }
+      }
+    },
+    "detail.expected mapping": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekávána mapa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected mapping"
+          }
+        }
+      }
+    },
+    "detail.expected string": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáván řetězec"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected string"
+          }
+        }
+      }
+    },
+    "detail.expected integer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáváno celé číslo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected integer"
+          }
+        }
+      }
+    },
+    "detail.expected number": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáváno číslo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected number"
+          }
+        }
+      }
+    },
+    "detail.expected boolean": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáváno true nebo false"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected boolean"
+          }
+        }
+      }
+    },
+    "detail.expected list": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "očekáván seznam"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expected list"
+          }
+        }
+      }
+    },
+    "detail.quote": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neukončené uvozovky"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unterminated quote"
+          }
+        }
+      }
+    },
+    "detail.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prázdný soubor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty file"
+          }
+        }
+      }
+    },
+    "detail.not an object": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "není to objekt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not an object"
+          }
+        }
+      }
+    },
+    "detail.too large": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "příliš velký soubor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "too large"
+          }
+        }
+      }
+    },
+    "detail.invalid scheme": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatné schéma"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid scheme"
+          }
+        }
+      }
+    },
+    "detail.invalid control character": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný řídicí znak"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid control character"
+          }
+        }
+      }
+    },
+    "detail.missing host": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chybí host"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing host"
+          }
+        }
+      }
+    },
+    "detail.invalid character in host {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný znak v názvu hostu {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid character in host {0}"
+          }
+        }
+      }
+    },
+    "detail.missing {0} in host": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v názvu hostu chybí {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing {0} in host"
+          }
+        }
+      }
+    },
+    "detail.invalid port {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný port {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid port {0}"
+          }
+        }
+      }
+    },
+    "detail.invalid port": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neplatný port"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid port"
+          }
+        }
+      }
+    },
+    "detail.position": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "řádek {line}, sloupec {column}: {message}, „{text}“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "line {line}, column {column}: {message}, “{text}”"
+          }
+        }
+      }
+    },
+    "updates.available": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verze {version} je k dispozici."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version {version} is available."
+          }
+        }
+      }
+    },
+    "updates.readOnlyLocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do složky aplikace nemáte právo zapisovat, aktualizace se proto nainstaluje do ~/Applications. Jen když se to nepodaří, zeptá se na heslo správce."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked."
+          }
+        }
+      }
+    },
+    "updates.error.server": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server aktualizací odpověděl chybou HTTP {status}."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update server responded with HTTP {status}."
+          }
+        }
+      }
+    },
+    "updates.error.release": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vydání na serveru nejde použít."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The release on the server cannot be used."
+          }
+        }
+      }
+    },
+    "updates.error.unverified": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stažená aktualizace neprošla ověřením, proto se nenainstalovala."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded update did not pass verification, so it was not installed."
+          }
+        }
+      }
+    },
+    "updates.error.notWritable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do složky aplikace nejde zapisovat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app folder is not writable."
+          }
+        }
+      }
+    },
+    "updates.error.noPassword": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo správce nebylo zadáno."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The administrator password was not given."
+          }
+        }
+      }
+    },
+    "updates.error.admin": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalace s právy správce se nezdařila: {reason}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not install as administrator: {reason}"
+          }
+        }
+      }
+    },
+    "updates.error.quarantine": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karanténní značku aplikace se nepodařilo odstranit. Ukončete ji, v Terminálu spusťte xattr -dr com.apple.quarantine {path} a znovu ji otevřete."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The quarantine mark of the app could not be removed. Quit it, run in Terminal: xattr -dr com.apple.quarantine {path} and open it again."
           }
         }
       }

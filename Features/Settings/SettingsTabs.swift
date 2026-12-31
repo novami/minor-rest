@@ -16,15 +16,15 @@ struct UpdatesSettingsTab: View {
                 checkFailed: t("updates.checkFailed"),
                 never: t("updates.never"),
                 checkNow: t("updates.checkNow"),
+                available: { version in MainActor.assumeIsolated { t("updates.available", ["version": version]) } },
+                readOnlyLocation: t("updates.readOnlyLocation"),
                 ready: { version in MainActor.assumeIsolated { t("updates.ready", ["version": version]) } },
                 downloading: t("updates.downloading"),
                 installing: t("updates.installing"),
                 restartNeeded: t("updates.restartNeeded"),
                 translocated: t("updates.translocated"),
                 removeQuarantine: t("updates.removeQuarantine"),
-                reason: { [devBuild = t("updates.devBuild")] in
-                    $0 == "Updates are disabled for unsigned builds" ? devBuild : $0
-                }
+                reason: { reason in MainActor.assumeIsolated { updateErrorText(reason) } }
             ))
         }
         .formStyle(.grouped)

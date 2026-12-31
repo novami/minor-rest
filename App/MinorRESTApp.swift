@@ -38,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             failedTitle: t("updates.failedTitle"),
             failedText: { version, reason in
                 MainActor.assumeIsolated {
-                    reason.map { t("updates.failedText", ["version": version, "reason": $0]) }
+                    reason.map { t("updates.failedText", ["version": version, "reason": updateErrorText($0)]) }
                         ?? t("updates.notStarted", ["version": version])
                 }
             },

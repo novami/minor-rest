@@ -16,7 +16,7 @@ nonisolated extension YamlReader {
             stack.append(item)
             skipFlowSpace()
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeSquare else {
-                throw error("očekávána čárka nebo ]")
+                throw error("expected a comma or ']'")
             }
             if ch == Self.comma { col += 1 }
             skipFlowSpace()
@@ -61,7 +61,7 @@ nonisolated extension YamlReader {
             // Prázdná hodnota se vytváří jen tehdy, když chybí, aby v úložišti nezůstaly nepoužité uzly
             stack.append(value ?? scalar(""))
             guard let ch = byte(row, col), ch == Self.comma || ch == Self.closeCurly else {
-                throw error("očekávána čárka nebo }")
+                throw error("expected a comma or '}'")
             }
             if ch == Self.comma { col += 1 }
             skipFlowSpace()
@@ -89,7 +89,7 @@ nonisolated extension YamlReader {
         try enterNode()
         defer { depth -= 1 }
         work += 1
-        guard let ch = byte(row, col) else { throw error("neukončená flow kolekce") }
+        guard let ch = byte(row, col) else { throw error("unterminated flow collection") }
         switch ch {
         case Self.openSquare, Self.openCurly:
             return try parseFlow()
@@ -110,7 +110,7 @@ nonisolated extension YamlReader {
             peak = max(outerPeak, peak)
             return applyProperties(props, to: value, height: height)
         case Self.comma, Self.closeSquare, Self.closeCurly:
-            throw error("prázdná položka ve flow kolekci")
+            throw error("empty item in a flow collection")
         default:
             try checkPlainStart(row, col)
             return try parseFlowPlain()
@@ -136,7 +136,7 @@ nonisolated extension YamlReader {
             if breaks == 0 || flowStops(at: col) { break }
             // Uvozovka na novém řádku bývá JSON s komentářem `//`, nejde o pokračování skaláru
             if byte(row, col) == Self.doubleQuote || byte(row, col) == Self.singleQuote {
-                throw error("uvozovka na novém řádku ve flow kolekci")
+                throw error("quote on a new line in a flow collection")
             }
             text += breaks == 1 ? " " : String(repeating: "\n", count: breaks - 1)
         }

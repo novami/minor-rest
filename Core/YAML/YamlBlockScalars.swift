@@ -62,7 +62,7 @@ nonisolated extension YamlReader {
             }
             col += 1
         }
-        guard restIsBlank(row, col) else { throw error("neplatná hlavička blokového skaláru") }
+        guard restIsBlank(row, col) else { throw error("invalid header of a block scalar") }
         col = lineLength(row)
         return (chomp, explicit)
     }

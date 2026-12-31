@@ -9,6 +9,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 - Choosing OAuth 2.0 in Auth for the first time did nothing, the type stayed as it was until it was chosen again.
 - After a change of the language the tabs and the title of the settings window kept the old one until the window was opened again.
 - Buttons with an icon and tabs of requests have names for VoiceOver, and a request tab can be switched with it.
+- Details of errors in JSON, JSONPath, YAML, addresses and imports are in the language of the app. Those of YAML were always in Czech, the others in English.
+- The settings showed a version that waits for an administrator, and why an update failed, in English.
 
 ## [0.10.0] - 2026-12-31
 
