@@ -53,7 +53,7 @@ nonisolated extension YamlReader {
             guard let indent = try contentIndent(of: next), indent > parentIndent,
                   documentMarker(next) == nil else { break }
             if isMappingEntry(next, indent) {
-                throw error("neočekávaný klíč uvnitř víceřádkového skaláru", row: next, col: indent)
+                throw error("unexpected key inside a multiline scalar", row: next, col: indent)
             }
             part = plainPart(next, from: indent)
             text += blanks == 0 ? " " : String(repeating: "\n", count: blanks)
@@ -142,9 +142,9 @@ nonisolated extension YamlReader {
         var breaks = 0
         var indent = 0
         while true {
-            guard next < lineCount else { throw error("neukončený uvozovkový skalár") }
+            guard next < lineCount else { throw error("unterminated quoted scalar") }
             if documentMarker(next) != nil {
-                throw error("značka dokumentu uvnitř uvozovkového skaláru", row: next, col: 0)
+                throw error("document marker inside a quoted scalar", row: next, col: 0)
             }
             indent = 0
             while isWhitespace(byte(next, indent)) { indent += 1 }
@@ -168,7 +168,7 @@ nonisolated extension YamlReader {
 
     /// Escape sekvence za zpětným lomítkem. Kurzor je na znaku za lomítkem.
     private mutating func appendEscape(_ buf: inout YamlQuoted) throws {
-        guard let ch = byte(row, col) else { throw error("neukončená escape sekvence") }
+        guard let ch = byte(row, col) else { throw error("unterminated escape sequence") }
         col += 1
         if let value = YamlQuoted.simpleEscapes[ch] {
             buf.out.append(value)
@@ -177,7 +177,7 @@ nonisolated extension YamlReader {
         } else if let digits = YamlQuoted.hexEscapes[ch] {
             try appendScalar(joinSurrogates(try readHex(digits)), &buf)
         } else {
-            throw error("neznámá escape sekvence")
+            throw error("unknown escape sequence")
         }
         buf.mark = buf.out.count
     }
@@ -197,7 +197,7 @@ nonisolated extension YamlReader {
         var value: UInt32 = 0
         for _ in 0..<digits {
             guard let ch = byte(row, col), let digit = YamlQuoted.hexValue(ch) else {
-                throw error("neplatná hexadecimální escape sekvence")
+                throw error("invalid hexadecimal escape sequence")
             }
             value = value * 16 + digit
             col += 1
@@ -206,7 +206,7 @@ nonisolated extension YamlReader {
     }
 
     private func appendScalar(_ value: UInt32, _ buf: inout YamlQuoted) throws {
-        guard let scalar = Unicode.Scalar(value) else { throw error("neplatný znak Unicode") }
+        guard let scalar = Unicode.Scalar(value) else { throw error("invalid Unicode character") }
         buf.out.append(contentsOf: String(Character(scalar)).utf8)
     }
 }

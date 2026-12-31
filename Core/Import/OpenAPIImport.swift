@@ -6,7 +6,7 @@ nonisolated struct ImportOptions: Sendable, Equatable {
     /// Složka pro operace bez tagu / segmentu (lokalizuje UI).
     var otherFolder: String
 
-    init(grouping: Grouping = .tag, otherFolder: String = "Ostatní") {
+    init(grouping: Grouping = .tag, otherFolder: String = "Other") {
         self.grouping = grouping
         self.otherFolder = otherFolder
     }

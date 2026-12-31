@@ -26,13 +26,15 @@ actor ProjectRegistry {
     }
 
     func project(_ id: String) throws -> Project {
-        guard let par = projects.first(where: { $0.info.id == id }) else { throw CoreError(.notFound, "project \(id)") }
+        guard let par = projects.first(where: { $0.info.id == id }) else {
+            throw CoreError(.notFound, "project \"\(id)\"")
+        }
         return par
     }
 
     func close(_ id: String) throws {
         guard let i = projects.firstIndex(where: { $0.info.id == id }) else {
-            throw CoreError(.notFound, "project \(id)")
+            throw CoreError(.notFound, "project \"\(id)\"")
         }
         projects.remove(at: i)
     }

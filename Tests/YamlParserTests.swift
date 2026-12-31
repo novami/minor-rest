@@ -88,7 +88,7 @@ struct YamlParserTests {
     @Test func duplicateKeyIsRejectedWithPosition() {
         let error = yamlError("a: 1\nb: 2\na: 3\n")
         #expect(error?.code == .yamlInvalid)
-        #expect(error?.detail.contains("řádek 3, sloupec 1: duplicitní klíč „a“") == true)
+        #expect(error?.detail.contains("line 3, column 1: duplicate key \"a\"") == true)
     }
 
     @Test(arguments: [
@@ -106,7 +106,7 @@ struct YamlParserTests {
         let unique = (1...12).map { "k\($0): \($0)" }.joined(separator: "\n")
         let tree = try YamlParser.parse(unique + "\n")
         #expect(tree?.mapping?.map(\.key) == (1...12).map { "k\($0)" })
-        #expect(yamlError(unique + "\nk7: 0\n")?.detail.contains("duplicitní klíč „k7“") == true)
+        #expect(yamlError(unique + "\nk7: 0\n")?.detail.contains("duplicate key \"k7\"") == true)
     }
 
     @Test(arguments: ["", "# only a comment\n", "---\n", "...\n"])
@@ -128,7 +128,7 @@ struct YamlParserTests {
             Issue.record("tab v odsazení měl selhat")
         } catch let error as CoreError {
             #expect(error.code == .yamlInvalid)
-            #expect(error.detail.hasPrefix("řádek 2, sloupec 1"))
+            #expect(error.detail.hasPrefix("line 2, column 1"))
         } catch {
             Issue.record("neočekávaná chyba: \(error)")
         }
@@ -250,7 +250,7 @@ struct YamlParserTests {
             _ = try YamlParser.parse("a: @x\n")
             Issue.record("chyba se neohlásila")
         } catch let error as CoreError {
-            #expect(error.detail.hasPrefix("řádek 1, sloupec 4"))
+            #expect(error.detail.hasPrefix("line 1, column 4"))
         }
     }
 
@@ -260,7 +260,7 @@ struct YamlParserTests {
             Issue.record("neexistující alias měl selhat")
         } catch let error as CoreError {
             #expect(error.code == .yamlInvalid)
-            #expect(error.detail.hasPrefix("řádek 2, sloupec 4"))
+            #expect(error.detail.hasPrefix("line 2, column 4"))
         } catch {
             Issue.record("neočekávaná chyba: \(error)")
         }
@@ -362,19 +362,19 @@ struct YamlParserLimitsTests {
             text += "l\(level): &l\(level) [\(refs)]\n"
         }
         text += "last: *l7\n"
-        #expect(yamlError(text)?.detail.contains("limit") == true)
+        #expect(yamlError(text)?.detail.contains("aliases expand to more than") == true)
     }
 
     @Test func errorsContainLineAndSnippet() {
         let error = yamlError("a: 1\nb: [1, 2\n")
-        #expect(error?.detail.hasPrefix("řádek 2, sloupec") == true)
-        #expect(error?.detail.hasSuffix("„b: [1, 2“") == true)
+        #expect(error?.detail.hasPrefix("line 2, column") == true)
+        #expect(error?.detail.hasSuffix("\"b: [1, 2\"") == true)
         let long = yamlError("k: [" + String(repeating: "a ", count: 60) + "\n")
-        #expect(long?.detail.contains("…“") == true)
+        #expect(long?.detail.contains("…\"") == true)
     }
 
     @Test func controlCharactersAreRejected() {
-        #expect(yamlError("a: \u{1}\n")?.detail.contains("řídicí znak") == true)
+        #expect(yamlError("a: \u{1}\n")?.detail.contains("control character") == true)
     }
 
     @Test func loneCarriageReturnIsLineBreak() throws {
@@ -419,7 +419,7 @@ struct YamlParserLimitsTests {
             (["k0: &x0 [1]"] + (1..<count).map { "k\($0): &x\($0) [*x\($0 - 1)]" }).joined(separator: "\n")
         }
         #expect(try YamlParser.parse(chain(20)) != nil)
-        #expect(yamlError(chain(200))?.detail.contains("alias překračuje hloubku") == true)
+        #expect(yamlError(chain(200))?.detail.contains("an alias exceeds the depth") == true)
     }
 
     @Test func colonInsidePlainKeyAndIndicatorStartsAreChecked() throws {
