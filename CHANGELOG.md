@@ -4,6 +4,10 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+### Changed
+
+- Tabs of the settings window are in one frame, the selected one has the accent color.
+
 ### Fixed
 
 - Choosing OAuth 2.0 in Auth for the first time did nothing, the type stayed as it was until it was chosen again.
