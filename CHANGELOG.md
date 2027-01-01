@@ -4,6 +4,8 @@ Format after [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions 
 
 ## [Unreleased]
 
+## [0.11.0] - 2027-01-01
+
 ### Changed
 
 - Tabs of the settings window are in one frame, the selected one has the accent color.
